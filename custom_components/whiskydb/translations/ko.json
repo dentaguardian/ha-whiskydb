@@ -152,6 +152,8 @@
         "label_image_url": { "description": "라벨 사진 URL" },
         "price": { "description": "구매 가격" },
         "current_value": { "description": "현재 추정 가치" },
+        "current_value_source": { "description": "시장 가치의 출처(예: \"whisky.de\")" },
+        "current_value_date": { "description": "가격 조사 날짜 (YYYY-MM-DD) — current_value 설정 시 필수" },
         "currency": { "description": "통화 (기본값 EUR)" },
         "purchase_date": { "description": "구매 날짜 (YYYY-MM-DD)" },
         "purchase_location": { "description": "구매 장소" },
@@ -184,6 +186,8 @@
         "tasting_notes": { "description": "테이스팅 노트" },
         "price": { "description": "구매 가격" },
         "current_value": { "description": "현재 추정 가치" },
+        "current_value_source": { "description": "시장 가치의 출처(예: \"whisky.de\")" },
+        "current_value_date": { "description": "가격 조사 날짜 (YYYY-MM-DD) — current_value 설정 시 필수" },
         "favorite": { "description": "즐겨찾기" },
         "rating": { "description": "개인 평점 /5" }
       }

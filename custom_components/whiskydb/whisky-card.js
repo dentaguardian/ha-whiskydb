@@ -9,7 +9,7 @@
 // can be tested with Node (see tests/), without a browser or HA.
 
 const DOMAIN = "whiskydb";
-const VERSION = "1.4.0";
+const VERSION = "1.5.0";
 
 // ── i18n: multilingual UI (German source strings) ──
 // Language dictionaries: German source string -> translation.
@@ -44,6 +44,8 @@ const CARD_I18N = {
   "Ausgewählte Felder übernehmen": "Apply selected fields",
   "Bar": "Bar",
   "Barcode": "Barcode",
+  "Basis: Kaufpreis": "Basis: purchase price",
+  "Basis: Marktwert": "Basis: market value",
   "Batch": "Batch",
   "Bei Freunden": "At friends'",
   "Beste zuerst": "Best first",
@@ -59,6 +61,7 @@ const CARD_I18N = {
   "Diese Verkostung löschen": "Delete this tasting",
   "Diese Verkostung löschen?": "Delete this tasting?",
   "Dieses Exemplar entfernen?": "Remove this bottle?",
+  "Differenz (Markt − Kauf)": "Delta (market − purchase)",
   "Durchschnittsalter (Jahre)": "Average age (years)",
   "Edition": "Edition",
   "Eigene Flasche": "Own bottle",
@@ -107,6 +110,7 @@ const CARD_I18N = {
   "Kaufdatum": "Purchase date",
   "Kaufort": "Purchase location",
   "Kaufpreis": "Purchase price",
+  "Kaufwert (Bestand)": "Purchase value (stock)",
   "Kein Exemplar.": "No bottle.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "No AI API key configured — set it in the integration settings or enter the data manually.",
   "Kein Modell mit diesem API-Key erreichbar.": "No model reachable with this API key.",
@@ -124,6 +128,10 @@ const CARD_I18N = {
   "Lieblingsflasche": "Favourite bottle",
   "Limitierte Edition": "Limited edition",
   "Marke": "Brand",
+  "Marktwert (Bestand)": "Market value (stock)",
+  "Marktwert (Fachhandelspreis)": "Market value (retail price)",
+  "Marktwert-Datum": "Market value date",
+  "Marktwert-Quelle": "Market value source",
   "Mittel": "Medium",
   "Nach Destillerie": "By distillery",
   "Nach Land": "By country",
@@ -142,6 +150,7 @@ const CARD_I18N = {
   "Noch keine geleerten Flaschen oder Samples.": "No emptied bottles or samples yet.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "No finished whiskies yet — mark a bottle as empty or add a tasting outside your collection.",
   "Nosing": "Nosing",
+  "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "Only regular retail prices as market value (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — no promo or portal low prices.",
   "Offizielle Bewertung (/5)": "Official rating (/5)",
   "Offizielle/externe Noten": "Official/external notes",
   "Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)": "Official/external notes (blind — visible only after reveal)",
@@ -180,6 +189,8 @@ const CARD_I18N = {
   "Volumen (ml)": "Volume (ml)",
   "Wasser dazu": "Water added",
   "Wert (aktueller Bestand)": "Value (current stock)",
+  "Wert pro Dram": "Value per dram",
+  "Wert-Metaebene": "Value meta level",
   "Whisky bearbeiten": "Edit whisky",
   "Whisky hinzufügen": "Add whisky",
   "Whisky(s) getrunken": "whisky(s) drunk",
@@ -193,6 +204,7 @@ const CARD_I18N = {
   "[WhiskyDB] getUserMedia nicht verfügbar:": "[WhiskyDB] getUserMedia unavailable:",
   "aus der Sammlung,": "from the collection,",
   "außerhalb)": "outside)",
+  "davon mit Marktwert": "of which with market value",
   "endgültig löschen — inklusive aller Exemplare?": "delete permanently — including all bottles?",
   "falls abweichend von der Destillerie": "if different from the distillery",
   "geöffnet": "opened",
@@ -216,9 +228,11 @@ const CARD_I18N = {
   "z. B. Talisker 18 Years Old": "e.g. Talisker 18 Years Old",
   "z. B. Wohnzimmerschrank": "e.g. living room cabinet",
   "z. B. leicht, mittel, stark": "e.g. light, medium, strong",
+  "z. B. whisky.de": "e.g. whisky.de",
   "Öffnen": "Open",
   "Ø": "Ø",
   "Ø gesamt": "Overall Ø",
+  "€/Dram": "€/dram",
   "✏️ Bearbeiten": "✏️ Edit",
   "➕ Exemplar hinzufügen": "➕ Add bottle",
   "➕ Hinzufügen": "➕ Add",
@@ -281,6 +295,8 @@ const CARD_I18N = {
   "Ausgewählte Felder übernehmen": "Aplicar campos seleccionados",
   "Bar": "Bar",
   "Barcode": "Código de barras",
+  "Basis: Kaufpreis": "Base: precio de compra",
+  "Basis: Marktwert": "Base: valor de mercado",
   "Batch": "Lote",
   "Bei Freunden": "En casa de amigos",
   "Beste zuerst": "Mejores primero",
@@ -296,6 +312,7 @@ const CARD_I18N = {
   "Diese Verkostung löschen": "Eliminar esta degustación",
   "Diese Verkostung löschen?": "¿Eliminar esta degustación?",
   "Dieses Exemplar entfernen?": "¿Retirar esta botella?",
+  "Differenz (Markt − Kauf)": "Diferencia (mercado − compra)",
   "Durchschnittsalter (Jahre)": "Edad media (años)",
   "Edition": "Edición",
   "Eigene Flasche": "Botella propia",
@@ -344,6 +361,7 @@ const CARD_I18N = {
   "Kaufdatum": "Fecha de compra",
   "Kaufort": "Lugar de compra",
   "Kaufpreis": "Precio de compra",
+  "Kaufwert (Bestand)": "Valor de compra (existencias)",
   "Kein Exemplar.": "Sin botella.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "No hay clave de API de IA configurada — introdúcela en los ajustes de la integración o escribe los datos a mano.",
   "Kein Modell mit diesem API-Key erreichbar.": "No hay ningún modelo accesible con esta clave de API.",
@@ -361,6 +379,10 @@ const CARD_I18N = {
   "Lieblingsflasche": "Botella favorita",
   "Limitierte Edition": "Edición limitada",
   "Marke": "Marca",
+  "Marktwert (Bestand)": "Valor de mercado (existencias)",
+  "Marktwert (Fachhandelspreis)": "Valor de mercado (precio de comercio)",
+  "Marktwert-Datum": "Fecha del valor de mercado",
+  "Marktwert-Quelle": "Fuente del valor de mercado",
   "Mittel": "Media",
   "Nach Destillerie": "Por destilería",
   "Nach Land": "Por país",
@@ -379,6 +401,7 @@ const CARD_I18N = {
   "Noch keine geleerten Flaschen oder Samples.": "Aún no hay botellas ni samples vacíos.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Todavía no hay whiskys terminados — marca una botella como terminada o añade una degustación fuera de la colección.",
   "Nosing": "Nariz",
+  "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "Solo precios regulares de tienda especializada como valor de mercado (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — sin precios promocionales ni mínimos de portales.",
   "Offizielle Bewertung (/5)": "Valoración oficial (/5)",
   "Offizielle/externe Noten": "Notas oficiales/externas",
   "Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)": "Notas oficiales/externas (a ciegas — solo tras mostrarlas)",
@@ -417,6 +440,8 @@ const CARD_I18N = {
   "Volumen (ml)": "Volumen (ml)",
   "Wasser dazu": "Agua añadida",
   "Wert (aktueller Bestand)": "Valor (existencias actuales)",
+  "Wert pro Dram": "Valor por dramo",
+  "Wert-Metaebene": "Nivel de metavalor",
   "Whisky bearbeiten": "Editar whisky",
   "Whisky hinzufügen": "Añadir whisky",
   "Whisky(s) getrunken": "whisky(s) bebido(s)",
@@ -430,6 +455,7 @@ const CARD_I18N = {
   "[WhiskyDB] getUserMedia nicht verfügbar:": "[WhiskyDB] getUserMedia no disponible:",
   "aus der Sammlung,": "de la colección,",
   "außerhalb)": "fuera)",
+  "davon mit Marktwert": "de los cuales con valor de mercado",
   "endgültig löschen — inklusive aller Exemplare?": "¿eliminar definitivamente — incluidas todas las botellas?",
   "falls abweichend von der Destillerie": "si difiere de la destilería",
   "geöffnet": "abierta",
@@ -453,9 +479,11 @@ const CARD_I18N = {
   "z. B. Talisker 18 Years Old": "p. ej. Talisker 18 Years Old",
   "z. B. Wohnzimmerschrank": "p. ej. aparador del salón",
   "z. B. leicht, mittel, stark": "p. ej. suave, medio, intenso",
+  "z. B. whisky.de": "p. ej. whisky.de",
   "Öffnen": "Abrir",
   "Ø": "Ø",
   "Ø gesamt": "Ø total",
+  "€/Dram": "€/dramo",
   "✏️ Bearbeiten": "✏️ Editar",
   "➕ Exemplar hinzufügen": "➕ Añadir botella",
   "➕ Hinzufügen": "➕ Añadir",
@@ -518,6 +546,8 @@ const CARD_I18N = {
   "Ausgewählte Felder übernehmen": "Appliquer les champs sélectionnés",
   "Bar": "Bar",
   "Barcode": "Code-barres",
+  "Basis: Kaufpreis": "Base : prix d'achat",
+  "Basis: Marktwert": "Base : valeur de marché",
   "Batch": "Batch",
   "Bei Freunden": "Chez des amis",
   "Beste zuerst": "Meilleures d'abord",
@@ -533,6 +563,7 @@ const CARD_I18N = {
   "Diese Verkostung löschen": "Supprimer cette dégustation",
   "Diese Verkostung löschen?": "Supprimer cette dégustation ?",
   "Dieses Exemplar entfernen?": "Retirer cet exemplaire ?",
+  "Differenz (Markt − Kauf)": "Delta (marché − achat)",
   "Durchschnittsalter (Jahre)": "Âge moyen (années)",
   "Edition": "Édition",
   "Eigene Flasche": "Bouteille perso",
@@ -581,6 +612,7 @@ const CARD_I18N = {
   "Kaufdatum": "Date d'achat",
   "Kaufort": "Lieu d'achat",
   "Kaufpreis": "Prix d'achat",
+  "Kaufwert (Bestand)": "Valeur d'achat (stock)",
   "Kein Exemplar.": "Aucun exemplaire.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Aucune clé d'API IA configurée — renseigne-la dans les paramètres de l'intégration ou saisis les données à la main.",
   "Kein Modell mit diesem API-Key erreichbar.": "Aucun modèle accessible avec cette clé d'API.",
@@ -598,6 +630,10 @@ const CARD_I18N = {
   "Lieblingsflasche": "Bouteille favorite",
   "Limitierte Edition": "Édition limitée",
   "Marke": "Marque",
+  "Marktwert (Bestand)": "Valeur de marché (stock)",
+  "Marktwert (Fachhandelspreis)": "Valeur de marché (prix du commerce)",
+  "Marktwert-Datum": "Date de la valeur de marché",
+  "Marktwert-Quelle": "Source de la valeur de marché",
   "Mittel": "Moyenne",
   "Nach Destillerie": "Par distillerie",
   "Nach Land": "Par pays",
@@ -616,6 +652,7 @@ const CARD_I18N = {
   "Noch keine geleerten Flaschen oder Samples.": "Aucune bouteille ou sample vidée pour l'instant.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Aucun whisky bu pour l'instant — marque une bouteille comme terminée ou ajoute une dégustation hors collection.",
   "Nosing": "Nez",
+  "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "Uniquement des prix réguliers du commerce spécialisé comme valeur de marché (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — pas de prix promo ni de portails.",
   "Offizielle Bewertung (/5)": "Note officielle (/5)",
   "Offizielle/externe Noten": "Notes officielles/externes",
   "Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)": "Notes officielles/externes (à l'aveugle — visibles après révélation)",
@@ -654,6 +691,8 @@ const CARD_I18N = {
   "Volumen (ml)": "Volume (ml)",
   "Wasser dazu": "Eau ajoutée",
   "Wert (aktueller Bestand)": "Valeur (stock actuel)",
+  "Wert pro Dram": "Valeur par dram",
+  "Wert-Metaebene": "Niveau méta de valeur",
   "Whisky bearbeiten": "Modifier le whisky",
   "Whisky hinzufügen": "Ajouter un whisky",
   "Whisky(s) getrunken": "whisky(s) bu(s)",
@@ -667,6 +706,7 @@ const CARD_I18N = {
   "[WhiskyDB] getUserMedia nicht verfügbar:": "[WhiskyDB] getUserMedia indisponible :",
   "aus der Sammlung,": "de la collection,",
   "außerhalb)": "hors collection)",
+  "davon mit Marktwert": "dont avec valeur de marché",
   "endgültig löschen — inklusive aller Exemplare?": "supprimer définitivement — y compris tous les exemplaires ?",
   "falls abweichend von der Destillerie": "si différent de la distillerie",
   "geöffnet": "ouverte",
@@ -690,9 +730,11 @@ const CARD_I18N = {
   "z. B. Talisker 18 Years Old": "ex. Talisker 18 Years Old",
   "z. B. Wohnzimmerschrank": "ex. buffet du salon",
   "z. B. leicht, mittel, stark": "ex. léger, moyen, prononcé",
+  "z. B. whisky.de": "ex. whisky.de",
   "Öffnen": "Ouvrir",
   "Ø": "Ø",
   "Ø gesamt": "Ø global",
+  "€/Dram": "€/dram",
   "✏️ Bearbeiten": "✏️ Modifier",
   "➕ Exemplar hinzufügen": "➕ Ajouter un exemplaire",
   "➕ Hinzufügen": "➕ Ajouter",
@@ -755,6 +797,8 @@ const CARD_I18N = {
   "Ausgewählte Felder übernehmen": "Applica campi selezionati",
   "Bar": "Bar",
   "Barcode": "Codice a barre",
+  "Basis: Kaufpreis": "Base: prezzo d'acquisto",
+  "Basis: Marktwert": "Base: valore di mercato",
   "Batch": "Batch",
   "Bei Freunden": "Da amici",
   "Beste zuerst": "Migliori prima",
@@ -770,6 +814,7 @@ const CARD_I18N = {
   "Diese Verkostung löschen": "Elimina questa degustazione",
   "Diese Verkostung löschen?": "Eliminare questa degustazione?",
   "Dieses Exemplar entfernen?": "Rimuovere questa bottiglia?",
+  "Differenz (Markt − Kauf)": "Delta (mercato − acquisto)",
   "Durchschnittsalter (Jahre)": "Età media (anni)",
   "Edition": "Edizione",
   "Eigene Flasche": "Bottiglia propria",
@@ -818,6 +863,7 @@ const CARD_I18N = {
   "Kaufdatum": "Data di acquisto",
   "Kaufort": "Luogo di acquisto",
   "Kaufpreis": "Prezzo di acquisto",
+  "Kaufwert (Bestand)": "Valore d'acquisto (scorte)",
   "Kein Exemplar.": "Nessuna bottiglia.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Nessuna chiave API IA configurata — inseriscila nelle impostazioni dell'integrazione oppure compila i dati a mano.",
   "Kein Modell mit diesem API-Key erreichbar.": "Nessun modello raggiungibile con questa chiave API.",
@@ -835,6 +881,10 @@ const CARD_I18N = {
   "Lieblingsflasche": "Bottiglia preferita",
   "Limitierte Edition": "Edizione limitata",
   "Marke": "Marca",
+  "Marktwert (Bestand)": "Valore di mercato (scorte)",
+  "Marktwert (Fachhandelspreis)": "Valore di mercato (prezzo del negozio)",
+  "Marktwert-Datum": "Data del valore di mercato",
+  "Marktwert-Quelle": "Fonte del valore di mercato",
   "Mittel": "Media",
   "Nach Destillerie": "Per distilleria",
   "Nach Land": "Per paese",
@@ -853,6 +903,7 @@ const CARD_I18N = {
   "Noch keine geleerten Flaschen oder Samples.": "Nessuna bottiglia o sample vuota.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Ancora nessun whisky terminato — segna una bottiglia come terminata oppure aggiungi una degustazione fuori dalla collezione.",
   "Nosing": "Naso",
+  "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "Solo prezzi regolari del commercio specializzato come valore di mercato (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — niente prezzi promo o minimi dei portali.",
   "Offizielle Bewertung (/5)": "Valutazione ufficiale (/5)",
   "Offizielle/externe Noten": "Note ufficiali/esterne",
   "Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)": "Note ufficiali/esterne (alla cieca — visibili solo dopo la rivelazione)",
@@ -891,6 +942,8 @@ const CARD_I18N = {
   "Volumen (ml)": "Volume (ml)",
   "Wasser dazu": "Acqua aggiunta",
   "Wert (aktueller Bestand)": "Valore (scorta attuale)",
+  "Wert pro Dram": "Valore per dram",
+  "Wert-Metaebene": "Livello meta del valore",
   "Whisky bearbeiten": "Modifica whisky",
   "Whisky hinzufügen": "Aggiungi whisky",
   "Whisky(s) getrunken": "whisky bevuto/i",
@@ -904,6 +957,7 @@ const CARD_I18N = {
   "[WhiskyDB] getUserMedia nicht verfügbar:": "[WhiskyDB] getUserMedia non disponibile:",
   "aus der Sammlung,": "dalla collezione,",
   "außerhalb)": "fuori)",
+  "davon mit Marktwert": "di cui con valore di mercato",
   "endgültig löschen — inklusive aller Exemplare?": "eliminare definitivamente — incluse tutte le bottiglie?",
   "falls abweichend von der Destillerie": "se diverso dalla distilleria",
   "geöffnet": "aperta",
@@ -927,9 +981,11 @@ const CARD_I18N = {
   "z. B. Talisker 18 Years Old": "es. Talisker 18 Years Old",
   "z. B. Wohnzimmerschrank": "es. mobile del salotto",
   "z. B. leicht, mittel, stark": "es. leggero, medio, intenso",
+  "z. B. whisky.de": "es. whisky.de",
   "Öffnen": "Apri",
   "Ø": "Ø",
   "Ø gesamt": "Ø complessivo",
+  "€/Dram": "€/dram",
   "✏️ Bearbeiten": "✏️ Modifica",
   "➕ Exemplar hinzufügen": "➕ Aggiungi bottiglia",
   "➕ Hinzufügen": "➕ Aggiungi",
@@ -992,6 +1048,8 @@ const CARD_I18N = {
   "Ausgewählte Felder übernehmen": "選択したフィールドを適用",
   "Bar": "バー",
   "Barcode": "バーコード",
+  "Basis: Kaufpreis": "基礎: 購入価格",
+  "Basis: Marktwert": "基礎: 市場価値",
   "Batch": "バッチ",
   "Bei Freunden": "友人宅",
   "Beste zuerst": "評価の高い順",
@@ -1007,6 +1065,7 @@ const CARD_I18N = {
   "Diese Verkostung löschen": "このテイスティングを削除",
   "Diese Verkostung löschen?": "このテイスティングを削除しますか？",
   "Dieses Exemplar entfernen?": "このボトルを取り除きますか？",
+  "Differenz (Markt − Kauf)": "差分（市場 − 購入）",
   "Durchschnittsalter (Jahre)": "平均熟成年数 (年)",
   "Edition": "エディション",
   "Eigene Flasche": "自分のボトル",
@@ -1055,6 +1114,7 @@ const CARD_I18N = {
   "Kaufdatum": "購入日",
   "Kaufort": "購入場所",
   "Kaufpreis": "購入価格",
+  "Kaufwert (Bestand)": "購入価額（在庫）",
   "Kein Exemplar.": "ボトルなし。",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "AIのAPIキーが未設定です — 統合の設定で登録するか、手動で入力してください。",
   "Kein Modell mit diesem API-Key erreichbar.": "このAPIキーでアクセスできるモデルがありません。",
@@ -1072,6 +1132,10 @@ const CARD_I18N = {
   "Lieblingsflasche": "お気に入りのボトル",
   "Limitierte Edition": "限定エディション",
   "Marke": "ブランド",
+  "Marktwert (Bestand)": "市場価値（在庫）",
+  "Marktwert (Fachhandelspreis)": "市場価値（小売価格）",
+  "Marktwert-Datum": "市場価値の日付",
+  "Marktwert-Quelle": "市場価値の出典",
   "Mittel": "中",
   "Nach Destillerie": "蒸留所別",
   "Nach Land": "国別",
@@ -1090,6 +1154,7 @@ const CARD_I18N = {
   "Noch keine geleerten Flaschen oder Samples.": "空になったボトル/サンプルはまだありません。",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "まだ飲んだウイスキーがありません — ボトルを空きにするか、コレクション外のテイスティングを追加してください。",
   "Nosing": "ノーズ",
+  "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "市場価値には正規の専門店価格のみ（whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL）— セールやポータル最安値は不可。",
   "Offizielle Bewertung (/5)": "公式評価 (/5)",
   "Offizielle/externe Noten": "公式/外部ノート",
   "Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)": "公式/外部ノート（ブラインド — 開示後のみ表示）",
@@ -1128,6 +1193,8 @@ const CARD_I18N = {
   "Volumen (ml)": "容量 (ml)",
   "Wasser dazu": "加水",
   "Wert (aktueller Bestand)": "価値（現在の在庫）",
+  "Wert pro Dram": "1ドラムあたりの価値",
+  "Wert-Metaebene": "価値メタレベル",
   "Whisky bearbeiten": "ウイスキーを編集",
   "Whisky hinzufügen": "ウイスキーを追加",
   "Whisky(s) getrunken": "本のウイスキーを飲みました",
@@ -1141,6 +1208,7 @@ const CARD_I18N = {
   "[WhiskyDB] getUserMedia nicht verfügbar:": "[WhiskyDB] getUserMediaを利用できません:",
   "aus der Sammlung,": "コレクションから、",
   "außerhalb)": "コレクション外)",
+  "davon mit Marktwert": "うち市場価値あり",
   "endgültig löschen — inklusive aller Exemplare?": "を完全に削除しますか — すべてのボトルも含めて？",
   "falls abweichend von der Destillerie": "蒸留所と異なる場合",
   "geöffnet": "開封",
@@ -1164,9 +1232,11 @@ const CARD_I18N = {
   "z. B. Talisker 18 Years Old": "例：タリスカー18年",
   "z. B. Wohnzimmerschrank": "例：リビングのキャビネット",
   "z. B. leicht, mittel, stark": "例：軽い、中程度、強い",
+  "z. B. whisky.de": "例: whisky.de",
   "Öffnen": "開封する",
   "Ø": "Ø",
   "Ø gesamt": "総合 Ø",
+  "€/Dram": "€/ドラム",
   "✏️ Bearbeiten": "✏️ 編集",
   "➕ Exemplar hinzufügen": "➕ ボトルを追加",
   "➕ Hinzufügen": "➕ 追加",
@@ -1229,6 +1299,8 @@ const CARD_I18N = {
   "Ausgewählte Felder übernehmen": "선택한 항목 적용",
   "Bar": "바",
   "Barcode": "바코드",
+  "Basis: Kaufpreis": "기준: 구매가",
+  "Basis: Marktwert": "기준: 시장 가치",
   "Batch": "배치",
   "Bei Freunden": "친구 집",
   "Beste zuerst": "평점 높은순",
@@ -1244,6 +1316,7 @@ const CARD_I18N = {
   "Diese Verkostung löschen": "이 테이스팅 삭제",
   "Diese Verkostung löschen?": "이 테이스팅을 삭제할까요?",
   "Dieses Exemplar entfernen?": "이 병을 제거할까요?",
+  "Differenz (Markt − Kauf)": "차이(시장 − 구매)",
   "Durchschnittsalter (Jahre)": "평균 숙성 연수 (년)",
   "Edition": "에디션",
   "Eigene Flasche": "내 병",
@@ -1292,6 +1365,7 @@ const CARD_I18N = {
   "Kaufdatum": "구매일",
   "Kaufort": "구매 장소",
   "Kaufpreis": "구매 가격",
+  "Kaufwert (Bestand)": "구매 가치(재고)",
   "Kein Exemplar.": "병이 없습니다.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "AI API 키가 설정되지 않았습니다 — 통합 설정에서 입력하거나 직접 입력해 주세요.",
   "Kein Modell mit diesem API-Key erreichbar.": "이 API 키로 접근 가능한 모델이 없습니다.",
@@ -1309,6 +1383,10 @@ const CARD_I18N = {
   "Lieblingsflasche": "가장 아끼는 병",
   "Limitierte Edition": "한정 에디션",
   "Marke": "브랜드",
+  "Marktwert (Bestand)": "시장 가치(재고)",
+  "Marktwert (Fachhandelspreis)": "시장 가치(소매 가격)",
+  "Marktwert-Datum": "시장 가치 날짜",
+  "Marktwert-Quelle": "시장 가치 출처",
   "Mittel": "중간",
   "Nach Destillerie": "증류소별",
   "Nach Land": "국가별",
@@ -1327,6 +1405,7 @@ const CARD_I18N = {
   "Noch keine geleerten Flaschen oder Samples.": "비어 있는 병이나 샘플이 아직 없습니다.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "아직 마신 위스키가 없습니다 — 병을 빈 병으로 표시하거나 컬렉션 외 테이스팅을 추가하세요.",
   "Nosing": "향",
+  "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "시장 가치는 정가 전문점 가격만 (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — 행사/포털 최저가는 불가.",
   "Offizielle Bewertung (/5)": "공식 평점 (/5)",
   "Offizielle/externe Noten": "공식/외부 노트",
   "Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)": "공식/외부 노트(블라인드 — 공개 후 표시)",
@@ -1365,6 +1444,8 @@ const CARD_I18N = {
   "Volumen (ml)": "용량 (ml)",
   "Wasser dazu": "물 추가",
   "Wert (aktueller Bestand)": "가치 (현재 재고)",
+  "Wert pro Dram": "드램당 가치",
+  "Wert-Metaebene": "가치 메타 레벨",
   "Whisky bearbeiten": "위스키 편집",
   "Whisky hinzufügen": "위스키 추가",
   "Whisky(s) getrunken": "개의 위스키를 마심",
@@ -1378,6 +1459,7 @@ const CARD_I18N = {
   "[WhiskyDB] getUserMedia nicht verfügbar:": "[WhiskyDB] getUserMedia를 사용할 수 없습니다:",
   "aus der Sammlung,": "컬렉션에서,",
   "außerhalb)": "컬렉션 외)",
+  "davon mit Marktwert": "중 시장 가치 있음",
   "endgültig löschen — inklusive aller Exemplare?": "을 완전히 삭제할까요 — 모든 병 포함?",
   "falls abweichend von der Destillerie": "증류소와 다른 경우",
   "geöffnet": "개봉",
@@ -1401,9 +1483,11 @@ const CARD_I18N = {
   "z. B. Talisker 18 Years Old": "예: 탈리스커 18년",
   "z. B. Wohnzimmerschrank": "예: 거실 장식장",
   "z. B. leicht, mittel, stark": "예: 약함, 중간, 강함",
+  "z. B. whisky.de": "예: whisky.de",
   "Öffnen": "개봉하기",
   "Ø": "Ø",
   "Ø gesamt": "종합 Ø",
+  "€/Dram": "€/드램",
   "✏️ Bearbeiten": "✏️ 편집",
   "➕ Exemplar hinzufügen": "➕ 병 추가",
   "➕ Hinzufügen": "➕ 추가",
@@ -1466,6 +1550,8 @@ const CARD_I18N = {
   "Ausgewählte Felder übernehmen": "Geselecteerde velden toepassen",
   "Bar": "Bar",
   "Barcode": "Barcode",
+  "Basis: Kaufpreis": "Basis: aankoopprijs",
+  "Basis: Marktwert": "Basis: marktwaarde",
   "Batch": "Batch",
   "Bei Freunden": "Bij vrienden",
   "Beste zuerst": "Beste eerst",
@@ -1481,6 +1567,7 @@ const CARD_I18N = {
   "Diese Verkostung löschen": "Deze proeverij verwijderen",
   "Diese Verkostung löschen?": "Deze proeverij verwijderen?",
   "Dieses Exemplar entfernen?": "Deze fles verwijderen?",
+  "Differenz (Markt − Kauf)": "Verschil (markt − aankoop)",
   "Durchschnittsalter (Jahre)": "Gemiddelde leeftijd (jaar)",
   "Edition": "Editie",
   "Eigene Flasche": "Eigen fles",
@@ -1529,6 +1616,7 @@ const CARD_I18N = {
   "Kaufdatum": "Aankoopdatum",
   "Kaufort": "Aankooplocatie",
   "Kaufpreis": "Aankooprijs",
+  "Kaufwert (Bestand)": "Aankoopwaarde (voorraad)",
   "Kein Exemplar.": "Geen fles.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Geen AI-API-sleutel ingesteld — stel die in bij de integratie-instellingen of vul de gegevens handmatig in.",
   "Kein Modell mit diesem API-Key erreichbar.": "Geen model bereikbaar met deze API-sleutel.",
@@ -1546,6 +1634,10 @@ const CARD_I18N = {
   "Lieblingsflasche": "Favoriete fles",
   "Limitierte Edition": "Gelimiteerde editie",
   "Marke": "Merk",
+  "Marktwert (Bestand)": "Marktwaarde (voorraad)",
+  "Marktwert (Fachhandelspreis)": "Marktwaarde (winkelprijs)",
+  "Marktwert-Datum": "Datum van de marktwaarde",
+  "Marktwert-Quelle": "Bron van de marktwaarde",
   "Mittel": "Gemiddeld",
   "Nach Destillerie": "Per distilleerderij",
   "Nach Land": "Per land",
@@ -1564,6 +1656,7 @@ const CARD_I18N = {
   "Noch keine geleerten Flaschen oder Samples.": "Nog geen lege flessen of samples.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Nog geen gedronken whisky's — markeer een fles als leeg of voeg een proeverij buiten je collectie toe.",
   "Nosing": "Neus",
+  "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "Alleen reguliere winkelprijzen als marktwaarde (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — geen actie- of portal bodemprijzen.",
   "Offizielle Bewertung (/5)": "Officiële beoordeling (/5)",
   "Offizielle/externe Noten": "Officiële/externe notities",
   "Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)": "Officiële/externe notities (blind — pas na onthulling zichtbaar)",
@@ -1602,6 +1695,8 @@ const CARD_I18N = {
   "Volumen (ml)": "Volume (ml)",
   "Wasser dazu": "Water toegevoegd",
   "Wert (aktueller Bestand)": "Waarde (huidige voorraad)",
+  "Wert pro Dram": "Waarde per dram",
+  "Wert-Metaebene": "Waarde-meta niveau",
   "Whisky bearbeiten": "Whisky bewerken",
   "Whisky hinzufügen": "Whisky toevoegen",
   "Whisky(s) getrunken": "whisky's gedronken",
@@ -1615,6 +1710,7 @@ const CARD_I18N = {
   "[WhiskyDB] getUserMedia nicht verfügbar:": "[WhiskyDB] getUserMedia niet beschikbaar:",
   "aus der Sammlung,": "uit de collectie,",
   "außerhalb)": "buiten)",
+  "davon mit Marktwert": "waarvan met marktwaarde",
   "endgültig löschen — inklusive aller Exemplare?": "definitief verwijderen — inclusief alle flessen?",
   "falls abweichend von der Destillerie": "indien anders dan de distilleerderij",
   "geöffnet": "geopend",
@@ -1638,9 +1734,11 @@ const CARD_I18N = {
   "z. B. Talisker 18 Years Old": "bv. Talisker 18 Years Old",
   "z. B. Wohnzimmerschrank": "bv. woonkamerkast",
   "z. B. leicht, mittel, stark": "bv. licht, medium, sterk",
+  "z. B. whisky.de": "bv. whisky.de",
   "Öffnen": "Openen",
   "Ø": "Ø",
   "Ø gesamt": "Totaal Ø",
+  "€/Dram": "€/dram",
   "✏️ Bearbeiten": "✏️ Bewerken",
   "➕ Exemplar hinzufügen": "➕ Fles toevoegen",
   "➕ Hinzufügen": "➕ Toevoegen",
@@ -1703,6 +1801,8 @@ const CARD_I18N = {
   "Ausgewählte Felder übernehmen": "Zastosuj zaznaczone pola",
   "Bar": "Bar",
   "Barcode": "Kod kreskowy",
+  "Basis: Kaufpreis": "Podstawa: cena zakupu",
+  "Basis: Marktwert": "Podstawa: wartość rynkowa",
   "Batch": "Batch",
   "Bei Freunden": "U znajomych",
   "Beste zuerst": "Najlepsze pierwsze",
@@ -1718,6 +1818,7 @@ const CARD_I18N = {
   "Diese Verkostung löschen": "Usuń tę degustację",
   "Diese Verkostung löschen?": "Usunąć tę degustację?",
   "Dieses Exemplar entfernen?": "Usunąć tę butelkę?",
+  "Differenz (Markt − Kauf)": "Różnica (rynek − zakup)",
   "Durchschnittsalter (Jahre)": "Średni wiek (lata)",
   "Edition": "Edycja",
   "Eigene Flasche": "Własna butelka",
@@ -1766,6 +1867,7 @@ const CARD_I18N = {
   "Kaufdatum": "Data zakupu",
   "Kaufort": "Miejsce zakupu",
   "Kaufpreis": "Cena zakupu",
+  "Kaufwert (Bestand)": "Wartość zakupu (stan)",
   "Kein Exemplar.": "Brak butelki.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Brak skonfigurowanego klucza API dla AI — ustaw go w ustawieniach integracji lub wprowadź dane ręcznie.",
   "Kein Modell mit diesem API-Key erreichbar.": "Brak modelu dostępnego z tym kluczem API.",
@@ -1783,6 +1885,10 @@ const CARD_I18N = {
   "Lieblingsflasche": "Ulubiona butelka",
   "Limitierte Edition": "Edycja limitowana",
   "Marke": "Marka",
+  "Marktwert (Bestand)": "Wartość rynkowa (stan)",
+  "Marktwert (Fachhandelspreis)": "Wartość rynkowa (cena w sklepie)",
+  "Marktwert-Datum": "Data wartości rynkowej",
+  "Marktwert-Quelle": "Źródło wartości rynkowej",
   "Mittel": "Średnie",
   "Nach Destillerie": "Według destylarni",
   "Nach Land": "Według kraju",
@@ -1801,6 +1907,7 @@ const CARD_I18N = {
   "Noch keine geleerten Flaschen oder Samples.": "Nie ma jeszcze opróżnionych butelek ani próbek.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Nie ma jeszcze wypitych whisky — oznacz butelkę jako pustą lub dodaj degustację poza kolekcją.",
   "Nosing": "Nos",
+  "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "Tylko zwykłe ceny sklepów specjalistycznych jako wartość rynkowa (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — bez promocji i najniższych cen portali.",
   "Offizielle Bewertung (/5)": "Oficjalna ocena (/5)",
   "Offizielle/externe Noten": "Oficjalne/zewnętrzne noty",
   "Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)": "Oficjalne/zewnętrzne noty (na ślepo — widoczne po odkryciu)",
@@ -1839,6 +1946,8 @@ const CARD_I18N = {
   "Volumen (ml)": "Pojemność (ml)",
   "Wasser dazu": "Dodana woda",
   "Wert (aktueller Bestand)": "Wartość (aktualne zapasy)",
+  "Wert pro Dram": "Wartość za dram",
+  "Wert-Metaebene": "Meta-poziom wartości",
   "Whisky bearbeiten": "Edytuj whisky",
   "Whisky hinzufügen": "Dodaj whisky",
   "Whisky(s) getrunken": "whisky wypity(ch)",
@@ -1852,6 +1961,7 @@ const CARD_I18N = {
   "[WhiskyDB] getUserMedia nicht verfügbar:": "[WhiskyDB] getUserMedia niedostępne:",
   "aus der Sammlung,": "z kolekcji,",
   "außerhalb)": "poza)",
+  "davon mit Marktwert": "w tym z wartością rynkową",
   "endgültig löschen — inklusive aller Exemplare?": "usunąć trwale — wraz ze wszystkimi butelkami?",
   "falls abweichend von der Destillerie": "jeśli różni się od destylarni",
   "geöffnet": "otwarta",
@@ -1875,9 +1985,11 @@ const CARD_I18N = {
   "z. B. Talisker 18 Years Old": "np. Talisker 18 Years Old",
   "z. B. Wohnzimmerschrank": "np. szafka w salonie",
   "z. B. leicht, mittel, stark": "np. lekki, średni, mocny",
+  "z. B. whisky.de": "np. whisky.de",
   "Öffnen": "Otwórz",
   "Ø": "Ø",
   "Ø gesamt": "Ø łącznie",
+  "€/Dram": "€/dram",
   "✏️ Bearbeiten": "✏️ Edytuj",
   "➕ Exemplar hinzufügen": "➕ Dodaj butelkę",
   "➕ Hinzufügen": "➕ Dodaj",
@@ -1940,6 +2052,8 @@ const CARD_I18N = {
   "Ausgewählte Felder übernehmen": "Aplicar campos selecionados",
   "Bar": "Bar",
   "Barcode": "Código de barras",
+  "Basis: Kaufpreis": "Base: preço de compra",
+  "Basis: Marktwert": "Base: valor de mercado",
   "Batch": "Lote",
   "Bei Freunden": "Na casa de amigos",
   "Beste zuerst": "Melhores primeiro",
@@ -1955,6 +2069,7 @@ const CARD_I18N = {
   "Diese Verkostung löschen": "Excluir esta degustação",
   "Diese Verkostung löschen?": "Excluir esta degustação?",
   "Dieses Exemplar entfernen?": "Remover esta garrafa?",
+  "Differenz (Markt − Kauf)": "Diferença (mercado − compra)",
   "Durchschnittsalter (Jahre)": "Idade média (anos)",
   "Edition": "Edição",
   "Eigene Flasche": "Garrafa própria",
@@ -2003,6 +2118,7 @@ const CARD_I18N = {
   "Kaufdatum": "Data de compra",
   "Kaufort": "Local de compra",
   "Kaufpreis": "Preço de compra",
+  "Kaufwert (Bestand)": "Valor de compra (estoque)",
   "Kein Exemplar.": "Sem garrafa.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Nenhuma chave de API de IA configurada — cadastre-a nas configurações da integração ou insira os dados manualmente.",
   "Kein Modell mit diesem API-Key erreichbar.": "Nenhum modelo acessível com esta chave de API.",
@@ -2020,6 +2136,10 @@ const CARD_I18N = {
   "Lieblingsflasche": "Garrafa favorita",
   "Limitierte Edition": "Edição limitada",
   "Marke": "Marca",
+  "Marktwert (Bestand)": "Valor de mercado (estoque)",
+  "Marktwert (Fachhandelspreis)": "Valor de mercado (preço de varejo)",
+  "Marktwert-Datum": "Data do valor de mercado",
+  "Marktwert-Quelle": "Fonte do valor de mercado",
   "Mittel": "Média",
   "Nach Destillerie": "Por destilaria",
   "Nach Land": "Por país",
@@ -2038,6 +2158,7 @@ const CARD_I18N = {
   "Noch keine geleerten Flaschen oder Samples.": "Ainda não há garrafas ou samples vazios.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Ainda não há whiskys concluídos — marque uma garrafa como vazia ou adicione uma degustação fora da coleção.",
   "Nosing": "Nariz",
+  "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "Apenas preços regulares de varejo como valor de mercado (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — sem preços promocionais ou mínimos de portais.",
   "Offizielle Bewertung (/5)": "Avaliação oficial (/5)",
   "Offizielle/externe Noten": "Notas oficiais/externas",
   "Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)": "Notas oficiais/externas (às cegas — visíveis só após revelar)",
@@ -2076,6 +2197,8 @@ const CARD_I18N = {
   "Volumen (ml)": "Volume (ml)",
   "Wasser dazu": "Água adicionada",
   "Wert (aktueller Bestand)": "Valor (estoque atual)",
+  "Wert pro Dram": "Valor por dramo",
+  "Wert-Metaebene": "Nível meta de valor",
   "Whisky bearbeiten": "Editar whisky",
   "Whisky hinzufügen": "Adicionar whisky",
   "Whisky(s) getrunken": "whisky(s) consumido(s)",
@@ -2089,6 +2212,7 @@ const CARD_I18N = {
   "[WhiskyDB] getUserMedia nicht verfügbar:": "[WhiskyDB] getUserMedia indisponível:",
   "aus der Sammlung,": "da coleção,",
   "außerhalb)": "fora)",
+  "davon mit Marktwert": "dos quais com valor de mercado",
   "endgültig löschen — inklusive aller Exemplare?": "excluir definitivamente — incluindo todas as garrafas?",
   "falls abweichend von der Destillerie": "se diferente da destilaria",
   "geöffnet": "aberta",
@@ -2112,9 +2236,11 @@ const CARD_I18N = {
   "z. B. Talisker 18 Years Old": "ex.: Talisker 18 Years Old",
   "z. B. Wohnzimmerschrank": "ex.: armário da sala",
   "z. B. leicht, mittel, stark": "ex.: leve, médio, forte",
+  "z. B. whisky.de": "ex. whisky.de",
   "Öffnen": "Abrir",
   "Ø": "Ø",
   "Ø gesamt": "Ø geral",
+  "€/Dram": "€/dramo",
   "✏️ Bearbeiten": "✏️ Editar",
   "➕ Exemplar hinzufügen": "➕ Adicionar garrafa",
   "➕ Hinzufügen": "➕ Adicionar",
@@ -2177,6 +2303,8 @@ const CARD_I18N = {
   "Ausgewählte Felder übernehmen": "应用所选字段",
   "Bar": "酒吧",
   "Barcode": "条形码",
+  "Basis: Kaufpreis": "基准：购买价",
+  "Basis: Marktwert": "基准：市场价值",
   "Batch": "批次",
   "Bei Freunden": "朋友家",
   "Beste zuerst": "评分最高优先",
@@ -2192,6 +2320,7 @@ const CARD_I18N = {
   "Diese Verkostung löschen": "删除此次品鉴",
   "Diese Verkostung löschen?": "删除此次品鉴?",
   "Dieses Exemplar entfernen?": "移除此瓶?",
+  "Differenz (Markt − Kauf)": "差额（市场 − 购买）",
   "Durchschnittsalter (Jahre)": "平均酒龄(年)",
   "Edition": "版本",
   "Eigene Flasche": "自己的酒瓶",
@@ -2240,6 +2369,7 @@ const CARD_I18N = {
   "Kaufdatum": "购买日期",
   "Kaufort": "购买地点",
   "Kaufpreis": "购买价格",
+  "Kaufwert (Bestand)": "购买总值（库存）",
   "Kein Exemplar.": "暂无瓶记录。",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "未配置 AI API 密钥 — 请在集成设置中填写,或手动输入数据。",
   "Kein Modell mit diesem API-Key erreichbar.": "该 API 密钥无法访问任何模型。",
@@ -2257,6 +2387,10 @@ const CARD_I18N = {
   "Lieblingsflasche": "最爱瓶",
   "Limitierte Edition": "限量版",
   "Marke": "品牌",
+  "Marktwert (Bestand)": "市场总值（库存）",
+  "Marktwert (Fachhandelspreis)": "市场价值（零售价）",
+  "Marktwert-Datum": "市场价值日期",
+  "Marktwert-Quelle": "市场价值来源",
   "Mittel": "中",
   "Nach Destillerie": "按蒸馏厂",
   "Nach Land": "按国家",
@@ -2275,6 +2409,7 @@ const CARD_I18N = {
   "Noch keine geleerten Flaschen oder Samples.": "还没有喝空的酒瓶或样品。",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "还没有喝过的威士忌 — 把一瓶标记为已喝完,或添加一次收藏之外的品鉴。",
   "Nosing": "香气",
+  "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "市场价值只取正规专卖店价格（whisky.de、whisky.com、whiskyfass.de、Whisky-Erlebnis-OL）— 不含促销价或比价网站最低价。",
   "Offizielle Bewertung (/5)": "官方评分 (/5)",
   "Offizielle/externe Noten": "官方/外部笔记",
   "Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)": "官方/外部笔记（盲品 — 揭示后才显示）",
@@ -2313,6 +2448,8 @@ const CARD_I18N = {
   "Volumen (ml)": "容量(ml)",
   "Wasser dazu": "加水",
   "Wert (aktueller Bestand)": "价值(当前库存)",
+  "Wert pro Dram": "每杯(2.5cl)价值",
+  "Wert-Metaebene": "价值汇总层",
   "Whisky bearbeiten": "编辑威士忌",
   "Whisky hinzufügen": "添加威士忌",
   "Whisky(s) getrunken": "瓶威士忌已喝完",
@@ -2326,6 +2463,7 @@ const CARD_I18N = {
   "[WhiskyDB] getUserMedia nicht verfügbar:": "[WhiskyDB] getUserMedia 不可用:",
   "aus der Sammlung,": "来自收藏,",
   "außerhalb)": "收藏之外)",
+  "davon mit Marktwert": "其中已录入市场价",
   "endgültig löschen — inklusive aller Exemplare?": " — 永久删除,包括所有瓶记录?",
   "falls abweichend von der Destillerie": "如与蒸馏厂不同",
   "geöffnet": "已开瓶",
@@ -2349,9 +2487,11 @@ const CARD_I18N = {
   "z. B. Talisker 18 Years Old": "如 Talisker 18 Years Old",
   "z. B. Wohnzimmerschrank": "如客厅酒柜",
   "z. B. leicht, mittel, stark": "如轻柔、中等、强劲",
+  "z. B. whisky.de": "例如 whisky.de",
   "Öffnen": "开瓶",
   "Ø": "Ø",
   "Ø gesamt": "综合 Ø",
+  "€/Dram": "€/杯（2.5cl）",
   "✏️ Bearbeiten": "✏️ 编辑",
   "➕ Exemplar hinzufügen": "➕ 添加一瓶",
   "➕ Hinzufügen": "➕ 添加",
@@ -2414,6 +2554,8 @@ const CARD_I18N = {
   "Ausgewählte Felder übernehmen": "套用所選欄位",
   "Bar": "酒吧",
   "Barcode": "條碼",
+  "Basis: Kaufpreis": "基準：購買價",
+  "Basis: Marktwert": "基準：市場價值",
   "Batch": "批次",
   "Bei Freunden": "朋友家",
   "Beste zuerst": "評分最高優先",
@@ -2429,6 +2571,7 @@ const CARD_I18N = {
   "Diese Verkostung löschen": "刪除此次品嚐",
   "Diese Verkostung löschen?": "刪除此次品嚐?",
   "Dieses Exemplar entfernen?": "移除此瓶?",
+  "Differenz (Markt − Kauf)": "差額（市場 − 購買）",
   "Durchschnittsalter (Jahre)": "平均酒齡(年)",
   "Edition": "版本",
   "Eigene Flasche": "自己的酒瓶",
@@ -2477,6 +2620,7 @@ const CARD_I18N = {
   "Kaufdatum": "購買日期",
   "Kaufort": "購買地點",
   "Kaufpreis": "購買價格",
+  "Kaufwert (Bestand)": "購買總值（庫存）",
   "Kein Exemplar.": "暫無瓶紀錄。",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "尚未設定 AI API 金鑰 — 請在整合設定中填寫,或手動輸入資料。",
   "Kein Modell mit diesem API-Key erreichbar.": "此 API 金鑰無法連上任何模型。",
@@ -2494,6 +2638,10 @@ const CARD_I18N = {
   "Lieblingsflasche": "最愛瓶",
   "Limitierte Edition": "限量版",
   "Marke": "品牌",
+  "Marktwert (Bestand)": "市場總值（庫存）",
+  "Marktwert (Fachhandelspreis)": "市場價值（零售價）",
+  "Marktwert-Datum": "市場價值日期",
+  "Marktwert-Quelle": "市場價值來源",
   "Mittel": "中",
   "Nach Destillerie": "按蒸餾廠",
   "Nach Land": "按國家",
@@ -2512,6 +2660,7 @@ const CARD_I18N = {
   "Noch keine geleerten Flaschen oder Samples.": "還沒有喝空的酒瓶或樣品。",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "還沒有喝過的威士忌 — 將一瓶標記為已喝完,或新增一次收藏之外的品嚐。",
   "Nosing": "香氣",
+  "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "市場價值只取正規專賣店價格（whisky.de、whisky.com、whiskyfass.de、Whisky-Erlebnis-OL）— 不含促銷價或比價網站最低價。",
   "Offizielle Bewertung (/5)": "官方評分 (/5)",
   "Offizielle/externe Noten": "官方/外部筆記",
   "Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)": "官方/外部筆記（盲品 — 揭示後才顯示）",
@@ -2550,6 +2699,8 @@ const CARD_I18N = {
   "Volumen (ml)": "容量(ml)",
   "Wasser dazu": "加水",
   "Wert (aktueller Bestand)": "價值(目前庫存)",
+  "Wert pro Dram": "每杯(2.5cl)價值",
+  "Wert-Metaebene": "價值匯總層",
   "Whisky bearbeiten": "編輯威士忌",
   "Whisky hinzufügen": "新增威士忌",
   "Whisky(s) getrunken": "瓶威士忌已喝完",
@@ -2563,6 +2714,7 @@ const CARD_I18N = {
   "[WhiskyDB] getUserMedia nicht verfügbar:": "[WhiskyDB] getUserMedia 無法使用:",
   "aus der Sammlung,": "來自收藏,",
   "außerhalb)": "收藏之外)",
+  "davon mit Marktwert": "其中已錄入市場價",
   "endgültig löschen — inklusive aller Exemplare?": " — 永久刪除,包含所有瓶紀錄?",
   "falls abweichend von der Destillerie": "如與蒸餾廠不同",
   "geöffnet": "已開瓶",
@@ -2586,9 +2738,11 @@ const CARD_I18N = {
   "z. B. Talisker 18 Years Old": "如 Talisker 18 Years Old",
   "z. B. Wohnzimmerschrank": "如客廳酒櫃",
   "z. B. leicht, mittel, stark": "如輕柔、中等、強勁",
+  "z. B. whisky.de": "例如 whisky.de",
   "Öffnen": "開瓶",
   "Ø": "Ø",
   "Ø gesamt": "綜合 Ø",
+  "€/Dram": "€/杯（2.5cl）",
   "✏️ Bearbeiten": "✏️ 編輯",
   "➕ Exemplar hinzufügen": "➕ 新增一瓶",
   "➕ Hinzufügen": "➕ 新增",
@@ -2763,9 +2917,12 @@ const FORM_SECTIONS = [
   },
   {
     title: tr("💰 Persönliche Sammlung"), key: "collection",
+    note: tr("Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise."),
     fields: [
       { key: "price", label: tr("Kaufpreis"), type: "number", step: "0.01" },
-      { key: "current_value", label: tr("Aktueller geschätzter Wert"), type: "number", step: "0.01" },
+      { key: "current_value", label: tr("Marktwert (Fachhandelspreis)"), type: "number", step: "0.01" },
+      { key: "current_value_source", label: tr("Marktwert-Quelle"), type: "text", placeholder: tr("z. B. whisky.de") },
+      { key: "current_value_date", label: tr("Marktwert-Datum"), type: "date" },
       { key: "currency", label: tr("Währung"), type: "text", placeholder: "EUR" },
       { key: "purchase_date", label: tr("Kaufdatum"), type: "date" },
       { key: "purchase_location", label: tr("Kaufort"), type: "text" },
@@ -3055,6 +3212,48 @@ function possessionKind(w, cellars) {
   return "bottle";
 }
 
+// ── Value meta level (v2.4.0) ───────────────────────────────────────────────
+// €/dram per bottle (2.5 cl rule): price ÷ (volume_ml ÷ 25). Basis is the
+// PURCHASE price when present, otherwise the MARKET value — the basis is
+// returned so the UI can show transparently what it was computed from.
+function dramPrice(w) {
+  const meta = (w && w.whisky_meta) || {};
+  const volRaw = String(meta.volume_ml === null || meta.volume_ml === undefined ? "" : meta.volume_ml).trim();
+  const vol = Number(volRaw.replace(",", "."));
+  if (!Number.isFinite(vol) || vol <= 0) return { basis: null, eurPerDram: null };
+  const price = Number(w && w.price) || 0;
+  const cv = Number(w && w.current_value) || 0;
+  const basisVal = price > 0 ? price : cv;
+  if (!basisVal) return { basis: null, eurPerDram: null };
+  return {
+    basis: price > 0 ? "price" : "current_value",
+    eurPerDram: Math.round((basisVal / (vol / 25)) * 100) / 100,
+  };
+}
+
+/**
+ * Value aggregates of the remaining stock (sealed + opened, finished excluded)
+ * — COMPUTED ONLY, never stored. Purchase value sums `price`, market value sums
+ * `current_value` over the records that actually have one (marketCount /
+ * marketTotal make the coverage visible). Delta = market − purchase in € and %.
+ */
+function valueStats(whiskies) {
+  let purchase = 0, market = 0, marketCount = 0;
+  const list = whiskies || [];
+  for (const w of list) {
+    const n = (w.slots || []).filter((s) => (s.bottle_status || "sealed") !== "finished").length;
+    const price = Number(w.price) || 0;
+    const cv = Number(w.current_value) || 0;
+    if (price > 0) purchase += price * n;
+    if (cv > 0) { market += cv * n; marketCount++; }
+  }
+  purchase = Math.round(purchase * 100) / 100;
+  market = Math.round(market * 100) / 100;
+  const delta = Math.round((market - purchase) * 100) / 100;
+  const deltaPct = purchase > 0 ? Math.round(((market - purchase) / purchase) * 1000) / 10 : null;
+  return { purchaseValue: purchase, marketValue: market, marketCount, marketTotal: list.length, delta, deltaPct };
+}
+
 /** Ligne "Islay · Single Malt" / "16 ans · 43 %" pour la tuile, en omettant les champs absents. */
 function metaLine(parts) {
   return parts.filter((p) => p !== null && p !== undefined && String(p).trim() !== "").join(" · ");
@@ -3282,6 +3481,7 @@ function computeStats(whiskies) {
       const p = (w.whisky_meta || {}).peated;
       return p === true ? tr("torfig") : p === false ? tr("nicht torfig") : null;
     }),
+    ...valueStats(list),
   };
 }
 
@@ -3550,6 +3750,15 @@ class WhiskyCard extends HTMLElement {
         <div class="wc-stat-tile"><div class="wc-stat-num">${s.collectionValue} €</div><div class="wc-stat-label">${tr("Wert (aktueller Bestand)")}</div></div>
         <div class="wc-stat-tile"><div class="wc-stat-num">${s.averageAge || "—"}</div><div class="wc-stat-label">${tr("Durchschnittsalter (Jahre)")}</div></div>
       </div>
+      <fieldset class="wc-section">
+        <legend>💰 ${tr("Wert-Metaebene")}</legend>
+        <div class="wc-detail-row"><span class="wc-detail-label">${tr("Kaufwert (Bestand)")}</span>
+          <span class="wc-detail-value">${s.purchaseValue.toFixed(2)} €</span></div>
+        <div class="wc-detail-row"><span class="wc-detail-label">${tr("Marktwert (Bestand)")}</span>
+          <span class="wc-detail-value">${s.marketValue.toFixed(2)} € · ${tr("davon mit Marktwert")}: ${s.marketCount} / ${s.marketTotal}</span></div>
+        <div class="wc-detail-row"><span class="wc-detail-label">${tr("Differenz (Markt − Kauf)")}</span>
+          <span class="wc-detail-value">${s.delta >= 0 ? "+" : ""}${s.delta.toFixed(2)} €${s.deltaPct !== null ? ` (${s.deltaPct >= 0 ? "+" : ""}${s.deltaPct} %)` : ""}</span></div>
+      </fieldset>
       ${barsBlock(tr("Nach Land"), s.byCountry)}
       ${barsBlock(tr("Nach Region"), s.byRegion)}
       ${barsBlock(tr("Nach Destillerie"), s.byDistillery)}
@@ -3598,6 +3807,14 @@ class WhiskyCard extends HTMLElement {
         ${SCORE_DIMS.filter((d) => agg.dims[d.key] !== undefined).map((d) => `
           <div class="wc-detail-row"><span class="wc-detail-label">${d.label}</span>
             <span class="wc-detail-value">${tr("Ø")} ${agg.dims[d.key].toFixed(2)} / 5</span></div>`).join("")}
+      </fieldset>` : "";
+    // €/dram per bottle with transparent basis (purchase price if present, else market value)
+    const dram = dramPrice(w);
+    const dramHTML = dram.eurPerDram !== null ? `
+      <fieldset class="wc-section">
+        <legend>💰 ${tr("Wert pro Dram")}</legend>
+        <div class="wc-detail-row"><span class="wc-detail-label">${tr("€/Dram")}</span>
+          <span class="wc-detail-value">${dram.eurPerDram.toFixed(2)} € · ${dram.basis === "price" ? tr("Basis: Kaufpreis") : tr("Basis: Marktwert")}</span></div>
       </fieldset>` : "";
     const img = w.image_url
       ? `<img class="wc-detail-img" src="${escapeHtml(w.image_url)}" alt="" />`
@@ -3669,6 +3886,7 @@ class WhiskyCard extends HTMLElement {
       <div class="wc-slots">${slotsHTML}</div>
       <button type="button" class="wc-btn" id="wc-detail-add-slot">${tr("➕ Exemplar hinzufügen")}</button>
       ${sectionsHTML}
+      ${dramHTML}
       ${tastingHTML}
       ${aggHTML}
     `;
@@ -3806,6 +4024,7 @@ class WhiskyCard extends HTMLElement {
     const sectionsHTML = [...sections, ...extra].map((s) => `
       <fieldset class="wc-section">
         <legend>${s.title}</legend>
+        ${s.note ? `<p class="wc-photo-hint">${s.note}</p>` : ""}
         <div class="wc-grid">${s.fields.map(renderField).join("")}</div>
       </fieldset>
     `).join("");
@@ -4526,5 +4745,6 @@ if (typeof module !== "undefined" && module.exports) {
     TASTING_SOURCES, TASTING_SOURCE_LABELS, SCORE_DIMS, SCORE_WEIGHTS,
     roundQuarterUp, computeTastingScore, tastingScoreBadge,
     whiskyTastingAggregate, sortTastings, filterTastings, possessionKind,
+    dramPrice, valueStats,
   };
 }

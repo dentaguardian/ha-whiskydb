@@ -152,6 +152,8 @@
         "label_image_url": { "description": "URL des Etikettfotos" },
         "price": { "description": "Kaufpreis" },
         "current_value": { "description": "Aktueller geschätzter Wert" },
+        "current_value_source": { "description": "Quelle des Marktwerts (z. B. „whisky.de“)" },
+        "current_value_date": { "description": "Datum der Preisrecherche (JJJJ-MM-TT) — Pflicht, wenn current_value gesetzt ist" },
         "currency": { "description": "Währung (Standard EUR)" },
         "purchase_date": { "description": "Kaufdatum (JJJJ-MM-TT)" },
         "purchase_location": { "description": "Kaufort" },
@@ -184,6 +186,8 @@
         "tasting_notes": { "description": "Verkostungsnotizen" },
         "price": { "description": "Kaufpreis" },
         "current_value": { "description": "Aktueller geschätzter Wert" },
+        "current_value_source": { "description": "Quelle des Marktwerts (z. B. „whisky.de“)" },
+        "current_value_date": { "description": "Datum der Preisrecherche (JJJJ-MM-TT) — Pflicht, wenn current_value gesetzt ist" },
         "favorite": { "description": "Liebling" },
         "rating": { "description": "Persönliche Bewertung /5" }
       }

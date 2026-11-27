@@ -154,9 +154,36 @@ def _apply_tasting_scores(entry: dict) -> None:
 # Routing to whisky_meta is internal.
 COMMON_FIELDS = [
     "image_url", "label_image_url", "price", "current_value", "currency",
+    "current_value_source", "current_value_date",
     "purchase_date", "purchase_location", "storage_location", "notes",
     "favorite", "rating", "barcode", "external_id", "external_url",
 ]
+
+# Market value rule (v2.4.0): current_value is a researched MARKET price, kept
+# strictly separate from the purchase price. Only regular retail prices count
+# (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL — no promo/portal
+# low prices; documented in services.yaml + card hint). current_value_date is
+# REQUIRED whenever current_value > 0.
+_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _validate_value_fields(record: dict) -> None:
+    """Enforces the market-value rule on a whisky record: a current_value > 0
+    must carry a current_value_date (YYYY-MM-DD); source should name a regular
+    retail source. Raises HomeAssistantError otherwise."""
+    try:
+        cv = float(record.get("current_value") or 0)
+    except (TypeError, ValueError):
+        cv = 0.0
+    if cv <= 0:
+        return
+    date = str(record.get("current_value_date") or "").strip()
+    if not date:
+        raise HomeAssistantError(
+            "current_value requires current_value_date (YYYY-MM-DD) — market values "
+            "must be traceable to a research date.")
+    if not _DATE_RE.match(date):
+        raise HomeAssistantError(f"current_value_date must be YYYY-MM-DD, got '{date}'.")
 META_FIELDS = [
     "distillery", "bottler", "brand", "expression",
     "country", "region", "distillery_location",
@@ -297,6 +324,8 @@ def _new_whisky_record(name: str, whisky_meta: dict | None = None, **fields) -> 
         "label_image_url":  fields.get("label_image_url", ""),
         "price":            float(fields.get("price", 0) or 0),
         "current_value":    float(fields.get("current_value", 0) or 0),
+        "current_value_source": str(fields.get("current_value_source", "") or "").strip(),
+        "current_value_date":   str(fields.get("current_value_date", "") or "").strip(),
         "currency":         fields.get("currency", "EUR"),
         "purchase_date":    fields.get("purchase_date", ""),
         "purchase_location":fields.get("purchase_location", ""),
@@ -1171,6 +1200,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         meta = {k: call.data[k] for k in META_FIELDS if k in call.data}
         common = {k: call.data[k] for k in COMMON_FIELDS if k in call.data}
         record = _new_whisky_record(name, whisky_meta=meta, slots=slots, **common)
+        _validate_value_fields(record)
         d["whiskies"].append(record)
         await _persist(d)
         hass.bus.async_fire(f"{DOMAIN}_bottle_added", {"whisky_id": record["id"], "name": name})
@@ -1190,6 +1220,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         for k in META_FIELDS:
             if k in call.data:
                 w["whisky_meta"][k] = call.data[k]
+        _validate_value_fields(w)
         await _persist(d)
 
     async def svc_remove_whisky(call: ServiceCall) -> None:

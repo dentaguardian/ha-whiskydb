@@ -152,6 +152,8 @@
         "label_image_url": { "description": "URL de la photo de l'étiquette" },
         "price": { "description": "Prix d'achat" },
         "current_value": { "description": "Valeur estimée actuelle" },
+        "current_value_source": { "description": "Source de la valeur de marché (ex. \"whisky.de\")" },
+        "current_value_date": { "description": "Date de la recherche de prix (AAAA-MM-JJ) — obligatoire si current_value est renseigné" },
         "currency": { "description": "Devise (par défaut EUR)" },
         "purchase_date": { "description": "Date d'achat (AAAA-MM-JJ)" },
         "purchase_location": { "description": "Lieu d'achat" },
@@ -184,6 +186,8 @@
         "tasting_notes": { "description": "Notes de dégustation" },
         "price": { "description": "Prix d'achat" },
         "current_value": { "description": "Valeur estimée actuelle" },
+        "current_value_source": { "description": "Source de la valeur de marché (ex. \"whisky.de\")" },
+        "current_value_date": { "description": "Date de la recherche de prix (AAAA-MM-JJ) — obligatoire si current_value est renseigné" },
         "favorite": { "description": "Coup de cœur" },
         "rating": { "description": "Note personnelle /5" }
       }

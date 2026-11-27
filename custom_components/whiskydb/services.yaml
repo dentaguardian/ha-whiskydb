@@ -170,7 +170,12 @@ add_whisky:
     price:
       description: "Purchase price"
     current_value:
-      description: "Current estimated value"
+      description: "Current MARKET value (researched regular retail price — whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL; no promo/portal low prices). Kept strictly separate from the purchase price. Requires current_value_date."
+    current_value_source:
+      description: "Source of the market value (e.g. \"whisky.de\")"
+      example: "whisky.de"
+    current_value_date:
+      description: "Date of the price research (YYYY-MM-DD) — required when current_value is set"
     currency:
       description: "Currency (default EUR)"
     purchase_date:
@@ -228,7 +233,11 @@ update_whisky:
     price:
       description: "Purchase price"
     current_value:
-      description: "Current estimated value"
+      description: "Current MARKET value (researched regular retail price — no promo/portal low prices). Kept strictly separate from the purchase price. Requires current_value_date when set."
+    current_value_source:
+      description: "Source of the market value (e.g. \"whisky.de\")"
+    current_value_date:
+      description: "Date of the price research (YYYY-MM-DD) — required when current_value is set"
     favorite:
       description: "Favourite"
     rating:

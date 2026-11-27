@@ -152,6 +152,8 @@
         "label_image_url": { "description": "Label photo URL" },
         "price": { "description": "Purchase price" },
         "current_value": { "description": "Current estimated value" },
+        "current_value_source": { "description": "Source of the market value (e.g. \"whisky.de\")" },
+        "current_value_date": { "description": "Date of the price research (YYYY-MM-DD) — required when current_value is set" },
         "currency": { "description": "Currency (default EUR)" },
         "purchase_date": { "description": "Purchase date (YYYY-MM-DD)" },
         "purchase_location": { "description": "Place of purchase" },
@@ -184,6 +186,8 @@
         "tasting_notes": { "description": "Tasting notes" },
         "price": { "description": "Purchase price" },
         "current_value": { "description": "Current estimated value" },
+        "current_value_source": { "description": "Source of the market value (e.g. \"whisky.de\")" },
+        "current_value_date": { "description": "Date of the price research (YYYY-MM-DD) — required when current_value is set" },
         "favorite": { "description": "Favourite" },
         "rating": { "description": "Personal rating /5" }
       }

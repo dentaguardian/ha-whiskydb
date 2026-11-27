@@ -152,6 +152,8 @@
         "label_image_url": { "description": "URL van de etiketfoto" },
         "price": { "description": "Aankoopprijs" },
         "current_value": { "description": "Huidige geschatte waarde" },
+        "current_value_source": { "description": "Bron van de marktwaarde (bv. \"whisky.de\")" },
+        "current_value_date": { "description": "Datum van het prijsonderzoek (JJJJ-MM-DD) — verplicht als current_value is ingevuld" },
         "currency": { "description": "Valuta (standaard EUR)" },
         "purchase_date": { "description": "Aankoopdatum (JJJJ-MM-DD)" },
         "purchase_location": { "description": "Aankoopplaats" },
@@ -184,6 +186,8 @@
         "tasting_notes": { "description": "Proefnotities" },
         "price": { "description": "Aankoopprijs" },
         "current_value": { "description": "Huidige geschatte waarde" },
+        "current_value_source": { "description": "Bron van de marktwaarde (bv. \"whisky.de\")" },
+        "current_value_date": { "description": "Datum van het prijsonderzoek (JJJJ-MM-DD) — verplicht als current_value is ingevuld" },
         "favorite": { "description": "Favoriet" },
         "rating": { "description": "Persoonlijke beoordeling /5" }
       }

@@ -152,6 +152,8 @@
         "label_image_url": { "description": "标签照片 URL" },
         "price": { "description": "购买价格" },
         "current_value": { "description": "当前估值" },
+        "current_value_source": { "description": "市场价值的来源（例如 \"whisky.de\"）" },
+        "current_value_date": { "description": "价格调研日期 (YYYY-MM-DD) — 设置 current_value 时必填" },
         "currency": { "description": "货币（默认 EUR）" },
         "purchase_date": { "description": "购买日期（YYYY-MM-DD）" },
         "purchase_location": { "description": "购买地点" },
@@ -184,6 +186,8 @@
         "tasting_notes": { "description": "品鉴笔记" },
         "price": { "description": "购买价格" },
         "current_value": { "description": "当前估值" },
+        "current_value_source": { "description": "市场价值的来源（例如 \"whisky.de\"）" },
+        "current_value_date": { "description": "价格调研日期 (YYYY-MM-DD) — 设置 current_value 时必填" },
         "favorite": { "description": "收藏" },
         "rating": { "description": "个人评分 /5" }
       }

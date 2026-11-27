@@ -152,6 +152,8 @@
         "label_image_url": { "description": "ラベル写真URL" },
         "price": { "description": "購入価格" },
         "current_value": { "description": "現在の推定価値" },
+        "current_value_source": { "description": "市場価値の出典（例: \"whisky.de\"）" },
+        "current_value_date": { "description": "価格調査日 (YYYY-MM-DD) — current_value 設定時は必須" },
         "currency": { "description": "通貨（デフォルト EUR）" },
         "purchase_date": { "description": "購入日（YYYY-MM-DD）" },
         "purchase_location": { "description": "購入場所" },
@@ -184,6 +186,8 @@
         "tasting_notes": { "description": "テイスティングノート" },
         "price": { "description": "購入価格" },
         "current_value": { "description": "現在の推定価値" },
+        "current_value_source": { "description": "市場価値の出典（例: \"whisky.de\"）" },
+        "current_value_date": { "description": "価格調査日 (YYYY-MM-DD) — current_value 設定時は必須" },
         "favorite": { "description": "お気に入り" },
         "rating": { "description": "個人的評価 /5" }
       }

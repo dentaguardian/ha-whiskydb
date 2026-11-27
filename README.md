@@ -129,6 +129,15 @@ Overview of all services: `whiskydb.add_rack`, `whiskydb.add_whisky`,
 `whiskydb.add_tasting` and more (see `services.yaml` or Developer Tools →
 Actions in Home Assistant).
 
+## What changed in v2.4.0
+
+**Value meta level** — purchase price and market value are now strictly separated and traceable:
+
+- New fields `current_value_source` (e.g. `whisky.de`) and `current_value_date` (YYYY-MM-DD) on whisky records, editable via card form and `add_whisky`/`update_whisky`. Rule enforced by the backend: **`current_value` requires `current_value_date`**. Only regular retail prices count as market value (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL — no promo/portal low prices; noted in the form).
+- **€/dram per bottle** (2.5 cl rule: price ÷ (volume_ml ÷ 25)) in the detail view, with transparent basis: purchase price when present, otherwise market value (e.g. a gifted bottle shows €/dram on market basis).
+- **Statistics panel**: purchase value vs. market value of the remaining stock, plus the derived delta in € and % — computed only, never stored. The market sum only covers records that actually have a `current_value`, and the coverage is shown (`davon mit Marktwert: 14 / 40`).
+- The existing `sensor.whiskydb_collection_value` and all services keep their behavior (no breaking change). The migration of researched market prices out of `price` into `current_value` is a separate, explicitly approved data step.
+
 ## What changed in v2.3.0
 
 The tasting diary is now a **first-class, separate flow** — tastings are events, not possessions:

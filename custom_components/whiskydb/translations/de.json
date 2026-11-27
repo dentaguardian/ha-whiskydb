@@ -265,8 +265,8 @@
       }
     },
     "add_tasting": {
-      "name": "Verkostung hinzufügen (ohne Sammlung)",
-      "description": "Fügt einen Eintrag ins Verkostungstagebuch für einen nur PROBIERTEN Whisky (bei Freunden, in der Bar, auf einer Verkostung), ohne je eine Flasche besessen zu haben. Hat KEINEN Einfluss auf die Sammlung (Whiskies, Regale, Sensoren): Diese Einträge leben in einer separaten Liste und erscheinen in der Karte im Tab \"🥂 Getrunkene\" zusammen mit den geleerten Flaschen. Löst das Ereignis whiskydb_tasting_added aus.",
+      "name": "Verkostung hinzufügen",
+      "description": "Fügt einen Eintrag ins Verkostungstagebuch (tasting_log) ein. Eine Verkostung ist ein Ereignis, kein Besitz: sie kann mit einer Sammlungs-Flasche verknüpft sein (linked_whisky_id) oder freistehen (Sample, Bar, Fremdflasche — siehe source). Kein Einfluss auf die Sammlungs-Sensoren; Anzeige im Tab „🥂 Verkostungen\" der Karte. Feuert whiskydb_tasting_added.",
       "fields": {
         "name": { "description": "Name des verkosteten Whiskys" },
         "distillery": { "description": "Destillerie" },
@@ -276,7 +276,60 @@
         "place": { "description": "Ort der Verkostung (z. B. \"Bei Marc\", \"Bar Le Malt\")" },
         "tasted_date": { "description": "Verkostungsdatum (JJJJ-MM-TT, Standard heute)" },
         "rating": { "description": "Persönliche Bewertung /5" },
-        "comment": { "description": "Verkostungskommentar" }
+        "comment": { "description": "Verkostungskommentar" },
+        "source": { "description": "Woher der verkostete Whisky stammt: own_bottle, sample, bar, friend, festival, shop, other" },
+        "linked_whisky_id": { "description": "ID einer Sammlungs-Flasche, mit der diese Verkostung verknüpft ist (leer = freistehend)" },
+        "occasion": { "description": "Anlass (z. B. Geburtstag, Clubabend)" },
+        "company": { "description": "Gesellschaft / Verkostungsrunde" },
+        "glass": { "description": "Verwendetes Glas (z. B. Glencairn, Tulpe)" },
+        "water": { "description": "Wasser dazu (ja/nein)" },
+        "opened_minutes": { "description": "Wie lange die Flasche vor der Verkostung offen war (Minuten)" },
+        "score_nose": { "description": "Nase, 0-5 in 0,25er-Schritten" },
+        "score_taste": { "description": "Geschmack, 0-5 in 0,25er-Schritten" },
+        "score_finish": { "description": "Abgang, 0-5 in 0,25er-Schritten" },
+        "score_complexity": { "description": "Komplexität/Tiefe, 0-5 in 0,25er-Schritten" },
+        "score_presentation": { "description": "Aufmachung (Flasche, Etikett, Verpackung), 0-5 in 0,25er-Schritten" },
+        "nose_notes": { "description": "Eigene Nasennoten" },
+        "palate_notes": { "description": "Eigene Gaumennoten" },
+        "finish_notes": { "description": "Eigene Abgangsnonen" },
+        "official_notes": { "description": "Offizielle/externe Noten — in der Karte verborgen, bis sie ausdrücklich aufgedeckt werden (erst blind verkosten)" },
+        "official_rating": { "description": "Offizielle/externe Bewertung (/5)" },
+        "notes_revealed": { "description": "Ob die offiziellen Noten bereits aufgedeckt sind" }
+      }
+    },
+    "update_tasting": {
+      "name": "Verkostung aktualisieren",
+      "description": "Aktualisiert Felder eines vorhandenen Verkostungstagebuch-Eintrags (v2.3.0). Nur übergebene Schlüssel werden geändert; Einzelscores werden neu normalisiert und die gewichtete Gesamtwertung (score_total/score_exact: Geschmack 35 %, Abgang 25 %, Nase 20 %, Komplexität 12 %, Aufmachung 8 %) neu berechnet. Feuert whiskydb_tasting_updated.",
+      "fields": {
+        "tasting_id": { "description": "ID des Verkostungseintrags" },
+
+        "name": { "description": "Name des verkosteten Whiskys" },
+        "distillery": { "description": "Destillerie" },
+        "whisky_type": { "description": "Typ: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Sonstige" },
+        "region": { "description": "Region" },
+        "country": { "description": "Land" },
+        "place": { "description": "Ort der Verkostung (z. B. \"Bei Marc\", \"Bar Le Malt\")" },
+        "tasted_date": { "description": "Verkostungsdatum (JJJJ-MM-TT, Standard heute)" },
+        "rating": { "description": "Persönliche Bewertung /5" },
+        "comment": { "description": "Verkostungskommentar" },
+        "source": { "description": "Woher der verkostete Whisky stammt: own_bottle, sample, bar, friend, festival, shop, other" },
+        "linked_whisky_id": { "description": "ID einer Sammlungs-Flasche, mit der diese Verkostung verknüpft ist (leer = freistehend)" },
+        "occasion": { "description": "Anlass (z. B. Geburtstag, Clubabend)" },
+        "company": { "description": "Gesellschaft / Verkostungsrunde" },
+        "glass": { "description": "Verwendetes Glas (z. B. Glencairn, Tulpe)" },
+        "water": { "description": "Wasser dazu (ja/nein)" },
+        "opened_minutes": { "description": "Wie lange die Flasche vor der Verkostung offen war (Minuten)" },
+        "score_nose": { "description": "Nase, 0-5 in 0,25er-Schritten" },
+        "score_taste": { "description": "Geschmack, 0-5 in 0,25er-Schritten" },
+        "score_finish": { "description": "Abgang, 0-5 in 0,25er-Schritten" },
+        "score_complexity": { "description": "Komplexität/Tiefe, 0-5 in 0,25er-Schritten" },
+        "score_presentation": { "description": "Aufmachung (Flasche, Etikett, Verpackung), 0-5 in 0,25er-Schritten" },
+        "nose_notes": { "description": "Eigene Nasennoten" },
+        "palate_notes": { "description": "Eigene Gaumennoten" },
+        "finish_notes": { "description": "Eigene Abgangsnonen" },
+        "official_notes": { "description": "Offizielle/externe Noten — in der Karte verborgen, bis sie ausdrücklich aufgedeckt werden (erst blind verkosten)" },
+        "official_rating": { "description": "Offizielle/externe Bewertung (/5)" },
+        "notes_revealed": { "description": "Ob die offiziellen Noten bereits aufgedeckt sind" }
       }
     },
     "remove_tasting": {

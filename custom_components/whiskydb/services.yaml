@@ -350,13 +350,18 @@ update_remaining:
       example: "20"
 
 add_tasting:
-  name: "Add tasting (outside the collection)"
-  description: "Adds an entry to the tasting diary for a whisky you only TASTED (at friends', in a bar, at a tasting) without ever owning a bottle. Has NO effect on the collection (whiskies, racks, sensors): these entries live in a separate list and appear in the card's \"🥂\" tab together with the finished bottles. Fires the whiskydb_tasting_added event."
+  name: "Add tasting"
+  description: "Adds an entry to the tasting diary (tasting_log). A tasting is an event, not a possession: it can be linked to a collection whisky (linked_whisky_id) or stand free (sample, bar, friend's bottle — see source). Has NO effect on the collection (whiskies, racks, sensors): these entries live in a separate list and appear in the card's \"🥂 Verkostungen\" tab. Fires the whiskydb_tasting_added event."
   fields:
     name:
       description: "Name of the tasted whisky"
       required: true
       example: "Talisker 18 Years Old"
+    source:
+      description: "Where the tasted whisky came from: own_bottle, sample, bar, friend, festival, shop, other"
+      example: "sample"
+    linked_whisky_id:
+      description: "ID of a collection whisky this tasting is linked to (empty = free-standing tasting)"
     distillery:
       description: "Distillery"
     whisky_type:
@@ -370,8 +375,107 @@ add_tasting:
       example: "At Marc's"
     tasted_date:
       description: "Tasting date (YYYY-MM-DD, default today)"
+    occasion:
+      description: "Occasion (e.g. birthday, club evening)"
+    company:
+      description: "Company / tasting group"
+    glass:
+      description: "Glass used (e.g. Glencairn, tulip)"
+    water:
+      description: "Water added (yes/no)"
+    opened_minutes:
+      description: "How long the bottle had been open before tasting (minutes)"
+    score_nose:
+      description: "Nose score, 0-5 in 0.25 steps"
+      example: "4.25"
+    score_taste:
+      description: "Taste score, 0-5 in 0.25 steps"
+      example: "4.5"
+    score_finish:
+      description: "Finish score, 0-5 in 0.25 steps"
+      example: "4"
+    score_complexity:
+      description: "Complexity/depth score, 0-5 in 0.25 steps"
+      example: "4"
+    score_presentation:
+      description: "Presentation score (bottle, label, packaging), 0-5 in 0.25 steps"
+      example: "3"
+    nose_notes:
+      description: "Own nose notes"
+    palate_notes:
+      description: "Own palate notes"
+    finish_notes:
+      description: "Own finish notes"
+    official_notes:
+      description: "Official / external tasting notes — hidden in the card until explicitly revealed (blind tasting first)"
+    official_rating:
+      description: "Official / external rating (/5)"
+    notes_revealed:
+      description: "Whether the official notes have been revealed"
     rating:
-      description: "Personal rating /5"
+      description: "Legacy personal rating /5 (kept for backward compatibility; the card uses the sub-scores instead)"
+    comment:
+      description: "Tasting comment"
+
+update_tasting:
+  name: "Update tasting"
+  description: "Updates fields of an existing tasting diary entry (v2.3.0). Only the keys present are changed; sub-scores are re-normalised and the weighted total score (score_total/score_exact: taste 35%, finish 25%, nose 20%, complexity 12%, presentation 8%) is recomputed. Fires the whiskydb_tasting_updated event."
+  fields:
+    tasting_id:
+      description: "ID of the tasting entry"
+      required: true
+    name:
+      description: "Name of the tasted whisky"
+    source:
+      description: "Where the tasted whisky came from: own_bottle, sample, bar, friend, festival, shop, other"
+    linked_whisky_id:
+      description: "ID of a collection whisky this tasting is linked to (empty string = unlink)"
+    distillery:
+      description: "Distillery"
+    whisky_type:
+      description: "Type: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Other"
+    region:
+      description: "Region"
+    country:
+      description: "Country"
+    place:
+      description: "Place of tasting"
+    tasted_date:
+      description: "Tasting date (YYYY-MM-DD)"
+    occasion:
+      description: "Occasion"
+    company:
+      description: "Company / tasting group"
+    glass:
+      description: "Glass used"
+    water:
+      description: "Water added (yes/no)"
+    opened_minutes:
+      description: "How long the bottle had been open before tasting (minutes)"
+    score_nose:
+      description: "Nose score, 0-5 in 0.25 steps"
+    score_taste:
+      description: "Taste score, 0-5 in 0.25 steps"
+    score_finish:
+      description: "Finish score, 0-5 in 0.25 steps"
+    score_complexity:
+      description: "Complexity/depth score, 0-5 in 0.25 steps"
+    score_presentation:
+      description: "Presentation score (bottle, label, packaging), 0-5 in 0.25 steps"
+    nose_notes:
+      description: "Own nose notes"
+    palate_notes:
+      description: "Own palate notes"
+    finish_notes:
+      description: "Own finish notes"
+    official_notes:
+      description: "Official / external tasting notes"
+    official_rating:
+      description: "Official / external rating (/5)"
+    notes_revealed:
+      description: "Reveal state of the official notes (true = revealed)"
+    rating:
+      description: "Legacy personal rating /5"
     comment:
       description: "Tasting comment"
 

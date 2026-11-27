@@ -265,8 +265,8 @@
       }
     },
     "add_tasting": {
-      "name": "Aggiungi degustazione (fuori collezione)",
-      "description": "Aggiunge una voce al diario delle degustazioni per un whisky solo DEGUSTATO (da amici, al bar, a una degustazione) senza aver mai posseduto una bottiglia. NON ha effetto sulla collezione (whisky, scaffali, sensori): queste voci vivono in una lista separata e appaiono nella scheda nella scheda \"🥂\" insieme alle bottiglie finite. Genera l'evento whiskydb_tasting_added.",
+      "name": "Aggiungi degustazione",
+      "description": "Aggiunge una voce al diario delle degustazioni (tasting_log). Una degustazione è un evento, non un possesso: può essere collegata a una bottiglia della collezione (linked_whisky_id) oppure libera (sample, bar, bottiglia altrui — vedi source). Nessun effetto sui sensori della collezione; mostrato nella scheda \"🥂\". Emette whiskydb_tasting_added.",
       "fields": {
         "name": { "description": "Nome del whisky degustato" },
         "distillery": { "description": "Distilleria" },
@@ -276,7 +276,60 @@
         "place": { "description": "Luogo della degustazione (es. \"Da Marc\", \"Bar Le Malt\")" },
         "tasted_date": { "description": "Data della degustazione (AAAA-MM-GG, predefinito oggi)" },
         "rating": { "description": "Valutazione personale /5" },
-        "comment": { "description": "Commento di degustazione" }
+        "comment": { "description": "Commento di degustazione" },
+        "source": { "description": "Provenienza del whisky assaggiato: own_bottle, sample, bar, friend, festival, shop, other" },
+        "linked_whisky_id": { "description": "ID di una bottiglia della collezione a cui è legato questo assaggio (vuoto = assaggio libero)" },
+        "occasion": { "description": "Occasione (es. compleanno, serata del club)" },
+        "company": { "description": "Compagnia / gruppo di degustazione" },
+        "glass": { "description": "Bicchiere usato (es. Glencairn, tulipano)" },
+        "water": { "description": "Acqua aggiunta (sì/no)" },
+        "opened_minutes": { "description": "Quanto tempo la bottiglia era aperta prima dell'assaggio (minuti)" },
+        "score_nose": { "description": "Naso, 0-5 in passi da 0,25" },
+        "score_taste": { "description": "Gusto, 0-5 in passi da 0,25" },
+        "score_finish": { "description": "Finale, 0-5 in passi da 0,25" },
+        "score_complexity": { "description": "Complessità/profondità, 0-5 in passi da 0,25" },
+        "score_presentation": { "description": "Presentazione (bottiglia, etichetta, confezione), 0-5 in passi da 0,25" },
+        "nose_notes": { "description": "Note personali al naso" },
+        "palate_notes": { "description": "Note personali al palato" },
+        "finish_notes": { "description": "Note personali di finale" },
+        "official_notes": { "description": "Note ufficiali/esterne — nascoste nella scheda finché non vengono rivelate (prima assaggio alla cieca)" },
+        "official_rating": { "description": "Valutazione ufficiale/esterna (/5)" },
+        "notes_revealed": { "description": "Se le note ufficiali sono state rivelate" }
+      }
+    },
+    "update_tasting": {
+      "name": "Aggiorna degustazione",
+      "description": "Aggiorna i campi di una voce esistente del diario degustazioni (v2.3.0). Vengono modificate solo le chiavi presenti; i sotto-punteggi vengono rinormalizzati e il totale ponderato (score_total/score_exact) ricalcolato. Emette whiskydb_tasting_updated.",
+      "fields": {
+        "tasting_id": { "description": "ID della voce di assaggio" },
+
+        "name": { "description": "Nome del whisky degustato" },
+        "distillery": { "description": "Distilleria" },
+        "whisky_type": { "description": "Tipo: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Altro" },
+        "region": { "description": "Regione" },
+        "country": { "description": "Paese" },
+        "place": { "description": "Luogo della degustazione (es. \"Da Marc\", \"Bar Le Malt\")" },
+        "tasted_date": { "description": "Data della degustazione (AAAA-MM-GG, predefinito oggi)" },
+        "rating": { "description": "Valutazione personale /5" },
+        "comment": { "description": "Commento di degustazione" },
+        "source": { "description": "Provenienza del whisky assaggiato: own_bottle, sample, bar, friend, festival, shop, other" },
+        "linked_whisky_id": { "description": "ID di una bottiglia della collezione a cui è legato questo assaggio (vuoto = assaggio libero)" },
+        "occasion": { "description": "Occasione (es. compleanno, serata del club)" },
+        "company": { "description": "Compagnia / gruppo di degustazione" },
+        "glass": { "description": "Bicchiere usato (es. Glencairn, tulipano)" },
+        "water": { "description": "Acqua aggiunta (sì/no)" },
+        "opened_minutes": { "description": "Quanto tempo la bottiglia era aperta prima dell'assaggio (minuti)" },
+        "score_nose": { "description": "Naso, 0-5 in passi da 0,25" },
+        "score_taste": { "description": "Gusto, 0-5 in passi da 0,25" },
+        "score_finish": { "description": "Finale, 0-5 in passi da 0,25" },
+        "score_complexity": { "description": "Complessità/profondità, 0-5 in passi da 0,25" },
+        "score_presentation": { "description": "Presentazione (bottiglia, etichetta, confezione), 0-5 in passi da 0,25" },
+        "nose_notes": { "description": "Note personali al naso" },
+        "palate_notes": { "description": "Note personali al palato" },
+        "finish_notes": { "description": "Note personali di finale" },
+        "official_notes": { "description": "Note ufficiali/esterne — nascoste nella scheda finché non vengono rivelate (prima assaggio alla cieca)" },
+        "official_rating": { "description": "Valutazione ufficiale/esterna (/5)" },
+        "notes_revealed": { "description": "Se le note ufficiali sono state rivelate" }
       }
     },
     "remove_tasting": {

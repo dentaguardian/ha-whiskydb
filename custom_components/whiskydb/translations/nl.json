@@ -265,8 +265,8 @@
       }
     },
     "add_tasting": {
-      "name": "Proeverij toevoegen (buiten de collectie)",
-      "description": "Voegt een item toe aan het proefdagboek voor een whisky die je alleen hebt GEPROEFD (bij vrienden, in een bar, op een proeverij) zonder ooit een fles te hebben bezeten. Heeft GEEN invloed op de collectie (whisky's, rekken, sensoren): deze items staan in een aparte lijst en verschijnen in de kaart in het tabblad \"🥂\" samen met de leeggedronken flessen. Veroorzaakt de gebeurtenis whiskydb_tasting_added.",
+      "name": "Proeverij toevoegen",
+      "description": "Voegt een invoer toe aan het proefdagboek (tasting_log). Een proeverij is een gebeurtenis, geen bezit: hij kan gekoppeld zijn aan een collectie-fles (linked_whisky_id) of los staan (sample, bar, fles van een vriend — zie source). Geen effect op de collectie-sensoren;weergegeven in het \"🥂\"-tabblad van de kaart. Vuurt whiskydb_tasting_added.",
       "fields": {
         "name": { "description": "Naam van de geproefde whisky" },
         "distillery": { "description": "Distilleerderij" },
@@ -276,7 +276,60 @@
         "place": { "description": "Locatie van de proeverij (bijv. \"Bij Marc\", \"Bar Le Malt\")" },
         "tasted_date": { "description": "Proefdatum (JJJJ-MM-DD, standaard vandaag)" },
         "rating": { "description": "Persoonlijke beoordeling /5" },
-        "comment": { "description": "Proefopmerking" }
+        "comment": { "description": "Proefopmerking" },
+        "source": { "description": "Herkomst van de geproeide whisky: own_bottle, sample, bar, friend, festival, shop, other" },
+        "linked_whisky_id": { "description": "ID van een collectie-fles waarmee deze proeverij is gekoppeld (leeg = losse proeverij)" },
+        "occasion": { "description": "Gelegenheid (bv. verjaardag, clubavond)" },
+        "company": { "description": "Gezelschap / proefgroep" },
+        "glass": { "description": "Gebruikt glas (bv. Glencairn, tulp)" },
+        "water": { "description": "Water toegevoegd (ja/nee)" },
+        "opened_minutes": { "description": "Hoe lang de fles open was vóór het proeven (minuten)" },
+        "score_nose": { "description": "Neus, 0-5 in stappen van 0,25" },
+        "score_taste": { "description": "Smaak, 0-5 in stappen van 0,25" },
+        "score_finish": { "description": "Afdronk, 0-5 in stappen van 0,25" },
+        "score_complexity": { "description": "Complexiteit/diepte, 0-5 in stappen van 0,25" },
+        "score_presentation": { "description": "Presentatie (fles, etiket, verpakking), 0-5 in stappen van 0,25" },
+        "nose_notes": { "description": "Eigen neusnotas" },
+        "palate_notes": { "description": "Eigen smaaknotas" },
+        "finish_notes": { "description": "Eigen afdronknotas" },
+        "official_notes": { "description": "Officiële/externe notities — verborgen in de kaart tot ze expliciet worden getoond (eerst blind proeven)" },
+        "official_rating": { "description": "Officiële/externe beoordeling (/5)" },
+        "notes_revealed": { "description": "Of de officiële notities al zijn getoond" }
+      }
+    },
+    "update_tasting": {
+      "name": "Proeverij bijwerken",
+      "description": "Werkt velden van een bestaand proefdagboek-item bij (v2.3.0). Alleen aanwezige sleutels worden gewijzigd; sub-scores worden opnieuw genormaliseerd en de gewogen totaalscore (score_total/score_exact) herberekend. Vuurt whiskydb_tasting_updated.",
+      "fields": {
+        "tasting_id": { "description": "ID van de proeverij" },
+
+        "name": { "description": "Naam van de geproefde whisky" },
+        "distillery": { "description": "Distilleerderij" },
+        "whisky_type": { "description": "Type: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Overig" },
+        "region": { "description": "Regio" },
+        "country": { "description": "Land" },
+        "place": { "description": "Locatie van de proeverij (bijv. \"Bij Marc\", \"Bar Le Malt\")" },
+        "tasted_date": { "description": "Proefdatum (JJJJ-MM-DD, standaard vandaag)" },
+        "rating": { "description": "Persoonlijke beoordeling /5" },
+        "comment": { "description": "Proefopmerking" },
+        "source": { "description": "Herkomst van de geproeide whisky: own_bottle, sample, bar, friend, festival, shop, other" },
+        "linked_whisky_id": { "description": "ID van een collectie-fles waarmee deze proeverij is gekoppeld (leeg = losse proeverij)" },
+        "occasion": { "description": "Gelegenheid (bv. verjaardag, clubavond)" },
+        "company": { "description": "Gezelschap / proefgroep" },
+        "glass": { "description": "Gebruikt glas (bv. Glencairn, tulp)" },
+        "water": { "description": "Water toegevoegd (ja/nee)" },
+        "opened_minutes": { "description": "Hoe lang de fles open was vóór het proeven (minuten)" },
+        "score_nose": { "description": "Neus, 0-5 in stappen van 0,25" },
+        "score_taste": { "description": "Smaak, 0-5 in stappen van 0,25" },
+        "score_finish": { "description": "Afdronk, 0-5 in stappen van 0,25" },
+        "score_complexity": { "description": "Complexiteit/diepte, 0-5 in stappen van 0,25" },
+        "score_presentation": { "description": "Presentatie (fles, etiket, verpakking), 0-5 in stappen van 0,25" },
+        "nose_notes": { "description": "Eigen neusnotas" },
+        "palate_notes": { "description": "Eigen smaaknotas" },
+        "finish_notes": { "description": "Eigen afdronknotas" },
+        "official_notes": { "description": "Officiële/externe notities — verborgen in de kaart tot ze expliciet worden getoond (eerst blind proeven)" },
+        "official_rating": { "description": "Officiële/externe beoordeling (/5)" },
+        "notes_revealed": { "description": "Of de officiële notities al zijn getoond" }
       }
     },
     "remove_tasting": {

@@ -265,8 +265,8 @@
       }
     },
     "add_tasting": {
-      "name": "新增品飲紀錄（藏品外）",
-      "description": "為您只在別處品飲過（朋友家、酒吧、品飲會）而從未擁有過瓶的威士忌新增品飲日記條目。對藏品（威士忌、酒架、感應器）沒有任何影響：這些條目存放在獨立的清單中，與已喝完的瓶一起顯示在卡片的 \"🥂\" 分頁中。觸發 whiskydb_tasting_added 事件。",
+      "name": "新增品飲紀錄",
+      "description": "向品飲日誌（tasting_log）新增一筆紀錄。品飲是活動而非擁有：可關聯到收藏酒瓶（linked_whisky_id），也可自由紀錄（sample、酒吧、朋友的酒 — 見 source）。不影響收藏感測器；顯示在卡片的「🥂」分頁。觸發 whiskydb_tasting_added 事件。",
       "fields": {
         "name": { "description": "品飲的威士忌名稱" },
         "distillery": { "description": "蒸餾廠" },
@@ -276,7 +276,60 @@
         "place": { "description": "品飲地點（例如 \"在 Marc 家\"、\"Le Malt 酒吧\"）" },
         "tasted_date": { "description": "品飲日期（YYYY-MM-DD，預設今天）" },
         "rating": { "description": "個人評分 /5" },
-        "comment": { "description": "品飲備註" }
+        "comment": { "description": "品飲備註" },
+        "source": { "description": "品飲威士忌的來源: own_bottle, sample, bar, friend, festival, shop, other" },
+        "linked_whisky_id": { "description": "與此次品飲關聯的收藏酒瓶 ID（留空 = 不關聯）" },
+        "occasion": { "description": "場合（例如生日、俱樂部之夜）" },
+        "company": { "description": "同行者 / 品飲小組" },
+        "glass": { "description": "使用的酒杯（例如 Glencairn、鬱金香杯）" },
+        "water": { "description": "是否加水（是/否）" },
+        "opened_minutes": { "description": "品飲前酒瓶已開封的時間（分鐘）" },
+        "score_nose": { "description": "香氣, 0-5，級距 0.25" },
+        "score_taste": { "description": "口感, 0-5，級距 0.25" },
+        "score_finish": { "description": "餘韻, 0-5，級距 0.25" },
+        "score_complexity": { "description": "複雜度/層次, 0-5，級距 0.25" },
+        "score_presentation": { "description": "外觀（酒瓶、標籤、包裝）, 0-5，級距 0.25" },
+        "nose_notes": { "description": "自己的香氣筆記" },
+        "palate_notes": { "description": "自己的口感筆記" },
+        "finish_notes": { "description": "自己的餘韻筆記" },
+        "official_notes": { "description": "官方/外部品飲筆記 — 在卡片中預設隱藏，需明確「揭示」（先盲品）" },
+        "official_rating": { "description": "官方/外部評分 (/5)" },
+        "notes_revealed": { "description": "官方筆記是否已揭示" }
+      }
+    },
+    "update_tasting": {
+      "name": "更新品飲紀錄",
+      "description": "更新現有品飲日誌條目的欄位（v2.3.0）。僅修改傳入的鍵；子評分會重新正規化，並重新計算加權總分（score_total/score_exact）。觸發 whiskydb_tasting_updated 事件。",
+      "fields": {
+        "tasting_id": { "description": "品飲條目 ID" },
+
+        "name": { "description": "品飲的威士忌名稱" },
+        "distillery": { "description": "蒸餾廠" },
+        "whisky_type": { "description": "類型：Single Malt、Blended Malt、Blended Whisky、Single Grain、Bourbon、Rye、Tennessee Whiskey、Corn Whiskey、Irish Single Malt、Irish Pot Still、Japanese Whisky、World Whisky、其他" },
+        "region": { "description": "產區" },
+        "country": { "description": "國家" },
+        "place": { "description": "品飲地點（例如 \"在 Marc 家\"、\"Le Malt 酒吧\"）" },
+        "tasted_date": { "description": "品飲日期（YYYY-MM-DD，預設今天）" },
+        "rating": { "description": "個人評分 /5" },
+        "comment": { "description": "品飲備註" },
+        "source": { "description": "品飲威士忌的來源: own_bottle, sample, bar, friend, festival, shop, other" },
+        "linked_whisky_id": { "description": "與此次品飲關聯的收藏酒瓶 ID（留空 = 不關聯）" },
+        "occasion": { "description": "場合（例如生日、俱樂部之夜）" },
+        "company": { "description": "同行者 / 品飲小組" },
+        "glass": { "description": "使用的酒杯（例如 Glencairn、鬱金香杯）" },
+        "water": { "description": "是否加水（是/否）" },
+        "opened_minutes": { "description": "品飲前酒瓶已開封的時間（分鐘）" },
+        "score_nose": { "description": "香氣, 0-5，級距 0.25" },
+        "score_taste": { "description": "口感, 0-5，級距 0.25" },
+        "score_finish": { "description": "餘韻, 0-5，級距 0.25" },
+        "score_complexity": { "description": "複雜度/層次, 0-5，級距 0.25" },
+        "score_presentation": { "description": "外觀（酒瓶、標籤、包裝）, 0-5，級距 0.25" },
+        "nose_notes": { "description": "自己的香氣筆記" },
+        "palate_notes": { "description": "自己的口感筆記" },
+        "finish_notes": { "description": "自己的餘韻筆記" },
+        "official_notes": { "description": "官方/外部品飲筆記 — 在卡片中預設隱藏，需明確「揭示」（先盲品）" },
+        "official_rating": { "description": "官方/外部評分 (/5)" },
+        "notes_revealed": { "description": "官方筆記是否已揭示" }
       }
     },
     "remove_tasting": {

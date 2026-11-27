@@ -265,8 +265,8 @@
       }
     },
     "add_tasting": {
-      "name": "テイスティングを追加（コレクション外）",
-      "description": "一度もボトルを所有したことのない、味わっただけのウイスキー（友人宅、バー、テイスティング会など）のテイスティング日記エントリーを追加します。コレクション（ウイスキー、ラック、センサー）には影響しません：これらのエントリーは別のリストに保存され、カードの \"🥂\" タブに飲み切ったボトルと一緒に表示されます。whiskydb_tasting_added イベントを発火します。",
+      "name": "テイスティングを追加",
+      "description": "テイスティング日誌（tasting_log）にエントリを追加します。テイスティングは所有ではなく出来事です。コレクションのボトルに紐づけることも（linked_whisky_id）、紐づけず自由に記録することもできます（sample、bar、友人のボトル — source を参照）。コレクションのセンサーには影響しません。カードの「🥂」タブに表示されます。whiskydb_tasting_added を発行します。",
       "fields": {
         "name": { "description": "テイスティングしたウイスキーの名前" },
         "distillery": { "description": "蒸留所" },
@@ -276,7 +276,60 @@
         "place": { "description": "テイスティングの場所（例：\"マルクの家\"、\"バー Le Malt\"）" },
         "tasted_date": { "description": "テイスティング日（YYYY-MM-DD、デフォルトは今日）" },
         "rating": { "description": "個人的評価 /5" },
-        "comment": { "description": "テイスティングコメント" }
+        "comment": { "description": "テイスティングコメント" },
+        "source": { "description": "試飲したウイスキーの入手元: own_bottle, sample, bar, friend, festival, shop, other" },
+        "linked_whisky_id": { "description": "このテイスティングに紐づくコレクションのボトルID（空 = 紐づけなし）" },
+        "occasion": { "description": "機会（例: 誕生日、クラブの夜）" },
+        "company": { "description": "同席者 / テイスティンググループ" },
+        "glass": { "description": "使用したグラス（例: グレンケアン、チューリップ）" },
+        "water": { "description": "加水の有無（はい/いいえ）" },
+        "opened_minutes": { "description": "テイスティング前にボトルが開いていた時間（分）" },
+        "score_nose": { "description": "ノーズ, 0-5 を 0.25 刻み" },
+        "score_taste": { "description": "味わい, 0-5 を 0.25 刻み" },
+        "score_finish": { "description": "フィニッシュ, 0-5 を 0.25 刻み" },
+        "score_complexity": { "description": "複雑さ/深み, 0-5 を 0.25 刻み" },
+        "score_presentation": { "description": "外観（ボトル・ラベル・パッケージ）, 0-5 を 0.25 刻み" },
+        "nose_notes": { "description": "自分の香りのメモ" },
+        "palate_notes": { "description": "自分の味わいのメモ" },
+        "finish_notes": { "description": "自分のフィニッシュのメモ" },
+        "official_notes": { "description": "公式/外部のテイスティングノート — ブラインド試飲のため、カード上では明示的に開示するまで非表示" },
+        "official_rating": { "description": "公式/外部の評価 (/5)" },
+        "notes_revealed": { "description": "公式ノートを開示済みかどうか" }
+      }
+    },
+    "update_tasting": {
+      "name": "テイスティングを更新",
+      "description": "既存のテイスティング日誌エントリのフィールドを更新します（v2.3.0）。渡されたキーのみ変更され、サブスコアは再正規化され、重み付き合計（score_total/score_exact）が再計算されます。whiskydb_tasting_updated を発行します。",
+      "fields": {
+        "tasting_id": { "description": "テイスティングエントリのID" },
+
+        "name": { "description": "テイスティングしたウイスキーの名前" },
+        "distillery": { "description": "蒸留所" },
+        "whisky_type": { "description": "タイプ：シングルモルト、ブレンデッドモルト、ブレンデッドウイスキー、シングルグレーン、バーボン、ライ、テネシーウイスキー、コーンウイスキー、アイリッシュシングルモルト、アイリッシュポットスチル、ジャパニーズウイスキー、ワールドウイスキー、その他" },
+        "region": { "description": "地域" },
+        "country": { "description": "国" },
+        "place": { "description": "テイスティングの場所（例：\"マルクの家\"、\"バー Le Malt\"）" },
+        "tasted_date": { "description": "テイスティング日（YYYY-MM-DD、デフォルトは今日）" },
+        "rating": { "description": "個人的評価 /5" },
+        "comment": { "description": "テイスティングコメント" },
+        "source": { "description": "試飲したウイスキーの入手元: own_bottle, sample, bar, friend, festival, shop, other" },
+        "linked_whisky_id": { "description": "このテイスティングに紐づくコレクションのボトルID（空 = 紐づけなし）" },
+        "occasion": { "description": "機会（例: 誕生日、クラブの夜）" },
+        "company": { "description": "同席者 / テイスティンググループ" },
+        "glass": { "description": "使用したグラス（例: グレンケアン、チューリップ）" },
+        "water": { "description": "加水の有無（はい/いいえ）" },
+        "opened_minutes": { "description": "テイスティング前にボトルが開いていた時間（分）" },
+        "score_nose": { "description": "ノーズ, 0-5 を 0.25 刻み" },
+        "score_taste": { "description": "味わい, 0-5 を 0.25 刻み" },
+        "score_finish": { "description": "フィニッシュ, 0-5 を 0.25 刻み" },
+        "score_complexity": { "description": "複雑さ/深み, 0-5 を 0.25 刻み" },
+        "score_presentation": { "description": "外観（ボトル・ラベル・パッケージ）, 0-5 を 0.25 刻み" },
+        "nose_notes": { "description": "自分の香りのメモ" },
+        "palate_notes": { "description": "自分の味わいのメモ" },
+        "finish_notes": { "description": "自分のフィニッシュのメモ" },
+        "official_notes": { "description": "公式/外部のテイスティングノート — ブラインド試飲のため、カード上では明示的に開示するまで非表示" },
+        "official_rating": { "description": "公式/外部の評価 (/5)" },
+        "notes_revealed": { "description": "公式ノートを開示済みかどうか" }
       }
     },
     "remove_tasting": {

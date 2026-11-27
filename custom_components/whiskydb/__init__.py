@@ -17,6 +17,7 @@ import asyncio
 import base64
 import json
 import logging
+import math
 import os
 import re
 import uuid
@@ -79,6 +80,71 @@ CASK_TYPE_SUGGESTIONS = [
 # see _mk_slot below: you can own several bottles of the same whisky in
 # different states).
 BOTTLE_STATUS_VALUES = ("sealed", "opened", "finished")
+
+# ── Tasting diary (tasting_log) ─────────────────────────────────────────────
+# A tasting is an EVENT, not a possession: it may be linked to a collection
+# whisky (linked_whisky_id) or stand completely free (sample, bar, friend's
+# bottle). All extension fields are optional; entries written before v2.3.0
+# keep working unchanged (legacy "rating" 0-5 stays untouched, never refilled).
+TASTING_SOURCES = ("own_bottle", "sample", "bar", "friend", "festival", "shop", "other")
+
+# Sub-scores 0-5 in 0.25 steps; the total is the WEIGHTED mean, rounded to the
+# nearest 0.25 (ties round UP). Weights sum to 1.0. Quality stays purely
+# sensory: price-performance and repurchase wish are separate (wishlist)
+# fields and deliberately NOT part of the score.
+SCORE_WEIGHTS = {
+    "score_nose": 0.20,
+    "score_taste": 0.35,
+    "score_finish": 0.25,
+    "score_complexity": 0.12,
+    "score_presentation": 0.08,
+}
+SCORE_FIELDS = tuple(SCORE_WEIGHTS)
+
+TASTING_TEXT_FIELDS = (
+    "name", "distillery", "whisky_type", "region", "country", "place",
+    "tasted_date", "comment", "source", "linked_whisky_id",
+    "occasion", "company", "glass",
+    "nose_notes", "palate_notes", "finish_notes", "official_notes",
+)
+TASTING_NUM_FIELDS = (
+    "rating", "official_rating", "opened_minutes",
+) + SCORE_FIELDS
+TASTING_BOOL_FIELDS = ("water", "notes_revealed")
+
+
+def _round_quarter_up(x: float) -> float:
+    """Nearest 0.25 step, ties round UP: floor(x*4 + 0.5) / 4."""
+    return math.floor(x * 4 + 0.5 + 1e-9) / 4
+
+
+def _score_value(raw) -> float | None:
+    """Parses a 0-5 sub-score (0.25 steps enforced, ties up); None if unset/invalid."""
+    if raw is None or str(raw).strip() == "":
+        return None
+    try:
+        v = float(str(raw).replace(",", "."))
+    except (TypeError, ValueError):
+        return None
+    if not 0 <= v <= 5:
+        return None
+    return _round_quarter_up(v)
+
+
+def _apply_tasting_scores(entry: dict) -> None:
+    """Recomputes score_total (0.25-rounded) and score_exact (2 decimals) from
+    the sub-scores. Missing sub-scores are skipped and the weights renormalise
+    over the ones present. No sub-score at all -> both None."""
+    vals = {k: _score_value(entry.get(k)) for k in SCORE_FIELDS}
+    vals = {k: v for k, v in vals.items() if v is not None}
+    if not vals:
+        entry["score_total"] = None
+        entry["score_exact"] = None
+        return
+    wsum = sum(SCORE_WEIGHTS[k] for k in vals)
+    exact = sum(SCORE_WEIGHTS[k] * vals[k] for k in vals) / wsum
+    entry["score_exact"] = round(exact, 2)
+    entry["score_total"] = _round_quarter_up(exact)
 
 # ── Fields editable via the add_whisky/update_whisky services ───────────────
 # Split into two groups: COMMON (record level, shared with any future
@@ -1291,43 +1357,129 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 "remaining_percent": pct, "threshold": threshold,
             })
 
-    async def svc_add_tasting(call: ServiceCall) -> None:
-        """Adds a tasting NOT linked to the collection.
+    def _tasting_entry_from_call(call: ServiceCall, entry_id: str) -> dict:
+        """Builds a tasting_log entry from a service call. All fields except the
+        name are optional; unknown keys are ignored. Sub-scores are normalised
+        to 0-5 / 0.25 steps and the weighted total is derived (score_total /
+        score_exact) — see _apply_tasting_scores."""
+        name = str(call.data.get("name", "") or "").strip()
+        source = str(call.data.get("source", "") or "").strip()
+        if source and source not in TASTING_SOURCES:
+            raise HomeAssistantError(
+                f"Invalid source '{source}' — must be one of: {', '.join(TASTING_SOURCES)}")
+        entry = {"id": entry_id, "name": name}
+        for k in TASTING_TEXT_FIELDS:
+            if k == "name":
+                continue
+            if k in call.data:
+                entry[k] = str(call.data[k] or "").strip()
+        for k in TASTING_NUM_FIELDS:
+            if k not in call.data:
+                continue
+            raw = call.data[k]
+            if k == "rating":
+                # Legacy 0-5 rating: kept for backward compatibility, never refilled
+                # by the card UI (which uses the sub-scores instead).
+                try:
+                    entry[k] = round(float(str(raw).replace(",", ".")), 1)
+                except (TypeError, ValueError):
+                    entry[k] = 0
+            elif k in SCORE_FIELDS:
+                v = _score_value(raw)
+                if v is not None:
+                    entry[k] = v
+            elif k == "opened_minutes":
+                try:
+                    entry[k] = max(0, int(float(str(raw).replace(",", "."))))
+                except (TypeError, ValueError):
+                    pass
+            else:
+                try:
+                    entry[k] = round(float(str(raw).replace(",", ".")), 2)
+                except (TypeError, ValueError):
+                    pass
+        for k in TASTING_BOOL_FIELDS:
+            if k in call.data:
+                entry[k] = bool(call.data[k])
+        entry.setdefault("tasted_date", datetime.now().strftime("%Y-%m-%d"))
+        _apply_tasting_scores(entry)
+        return entry
 
-        Unlike finish_bottle (which closes a bottle you actually owned),
-        this entry records a whisky you merely TASTED — at a friend's
-        place, at a bar, at a tasting — without ever owning a bottle.
-        Feeds the same "Drunk" tab in the card, but in a separate list
-        (tasting_log), never in whiskies[]: no impact on the collection
-        sensors (sensor.whiskydb_total, whiskydb_collection_value, etc.).
+    async def svc_add_tasting(call: ServiceCall) -> None:
+        """Adds a tasting entry to the diary (tasting_log).
+
+        A tasting is an event, not a possession: it can be linked to a
+        collection whisky (linked_whisky_id) or stand free (sample, bar,
+        friend's bottle — source field). It never touches whiskies[] and has
+        NO impact on the collection sensors (sensor.whiskydb_total,
+        whiskydb_collection_value, etc.).
         """
         d = _get()
-        name = str(call.data.get("name", "")).strip()
-        if not name:
+        if not str(call.data.get("name", "") or "").strip():
             raise HomeAssistantError("The whisky name is required.")
-        rating = call.data.get("rating", 0)
-        try:
-            rating = round(float(str(rating).replace(",", ".")), 1)
-        except (TypeError, ValueError):
-            rating = 0
-        entry = {
-            "id":           _uid(),
-            "name":         name,
-            "distillery":   str(call.data.get("distillery", "") or "").strip(),
-            "whisky_type":  call.data.get("whisky_type", ""),
-            "region":       str(call.data.get("region", "") or "").strip(),
-            "country":      str(call.data.get("country", "") or "").strip(),
-            "place":        str(call.data.get("place", "") or "").strip(),
-            "tasted_date":  call.data.get("tasted_date") or datetime.now().strftime("%Y-%m-%d"),
-            "rating":       rating,
-            "comment":      str(call.data.get("comment", "") or "").strip(),
-        }
+        entry = _tasting_entry_from_call(call, _uid())
         log = d.setdefault("tasting_log", [])
         log.append(entry)
         # Keep the last 1000 tastings (same limit as Millésime).
         d["tasting_log"] = log[-1000:]
         await _persist(d)
-        hass.bus.async_fire(f"{DOMAIN}_tasting_added", {"tasting_id": entry["id"], "name": name})
+        hass.bus.async_fire(f"{DOMAIN}_tasting_added", {"tasting_id": entry["id"], "name": entry["name"]})
+
+    async def svc_update_tasting(call: ServiceCall) -> None:
+        """Updates fields of an existing tasting_log entry (new in v2.3.0).
+
+        Only keys present in call.data are touched — an absent key never
+        clears a stored value. Sub-scores are re-normalised and the weighted
+        total (score_total / score_exact) recomputed. Fires
+        whiskydb_tasting_updated. Used by the card for editing and for the
+        blind-tasting reveal (notes_revealed).
+        """
+        d = _get()
+        tid = call.data["tasting_id"]
+        entry = next((t for t in d.get("tasting_log", []) if t.get("id") == tid), None)
+        if entry is None:
+            raise HomeAssistantError(f"Unknown tasting_id: {tid}")
+        source = str(call.data.get("source", "") or "").strip()
+        if "source" in call.data and source and source not in TASTING_SOURCES:
+            raise HomeAssistantError(
+                f"Invalid source '{source}' — must be one of: {', '.join(TASTING_SOURCES)}")
+        for k in TASTING_TEXT_FIELDS:
+            if k in call.data:
+                entry[k] = str(call.data[k] or "").strip()
+        for k in TASTING_NUM_FIELDS:
+            if k not in call.data:
+                continue
+            raw = call.data[k]
+            if raw is None:
+                entry.pop(k, None)  # explicit clear
+                continue
+            if k == "rating":
+                try:
+                    entry[k] = round(float(str(raw).replace(",", ".")), 1)
+                except (TypeError, ValueError):
+                    entry[k] = 0
+            elif k in SCORE_FIELDS:
+                v = _score_value(raw)
+                if v is not None:
+                    entry[k] = v
+                else:
+                    entry.pop(k, None)
+            elif k == "opened_minutes":
+                try:
+                    entry[k] = max(0, int(float(str(raw).replace(",", "."))))
+                except (TypeError, ValueError):
+                    pass
+            else:
+                try:
+                    entry[k] = round(float(str(raw).replace(",", ".")), 2)
+                except (TypeError, ValueError):
+                    pass
+        for k in TASTING_BOOL_FIELDS:
+            if k in call.data:
+                entry[k] = bool(call.data[k])
+        _apply_tasting_scores(entry)
+        await _persist(d)
+        hass.bus.async_fire(f"{DOMAIN}_tasting_updated", {"tasting_id": tid, "name": entry.get("name", "")})
 
     async def svc_remove_tasting(call: ServiceCall) -> None:
         """Deletes an entry from the tasting diary (whisky tasted outside the collection)."""
@@ -1353,6 +1505,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.services.async_register(DOMAIN, "finish_bottle",  svc_finish_bottle)
     hass.services.async_register(DOMAIN, "update_remaining", svc_update_remaining)
     hass.services.async_register(DOMAIN, "add_tasting",    svc_add_tasting)
+    hass.services.async_register(DOMAIN, "update_tasting", svc_update_tasting)
     hass.services.async_register(DOMAIN, "remove_tasting", svc_remove_tasting)
 
     _LOGGER.info("WhiskyDB v%s started (%d entries)", VERSION, len(data.get("whiskies", [])))

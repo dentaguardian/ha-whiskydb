@@ -265,8 +265,8 @@
       }
     },
     "add_tasting": {
-      "name": "Añadir cata (fuera de la colección)",
-      "description": "Añade una entrada al diario de catas para un whisky solo CATEADO (con amigos, en un bar, en una cata) sin haber poseído nunca una botella. NO afecta a la colección (whiskies, estantes, sensores): estas entradas viven en una lista separada y aparecen en la pestaña \"🥂\" de la tarjeta junto con las botellas terminadas. Emite el evento whiskydb_tasting_added.",
+      "name": "Añadir cata",
+      "description": "Añade una entrada al diario de catas (tasting_log). Una cata es un evento, no una posesión: puede vincularse a una botella de la colección (linked_whisky_id) o ser suelta (sample, bar, botella ajena — ver source). Sin efecto en los sensores de la colección; se muestra en la pestaña \"🥂\" de la tarjeta. Emite whiskydb_tasting_added.",
       "fields": {
         "name": { "description": "Nombre del whisky catado" },
         "distillery": { "description": "Destilería" },
@@ -276,7 +276,60 @@
         "place": { "description": "Lugar de la cata (p. ej. \"En casa de Marc\", \"Bar Le Malt\")" },
         "tasted_date": { "description": "Fecha de la cata (AAAA-MM-DD, por defecto hoy)" },
         "rating": { "description": "Valoración personal /5" },
-        "comment": { "description": "Comentario de cata" }
+        "comment": { "description": "Comentario de cata" },
+        "source": { "description": "Origen del whisky probado: own_bottle, sample, bar, friend, festival, shop, other" },
+        "linked_whisky_id": { "description": "ID de una botella de la colección a la que se vincula esta cata (vacío = cata suelta)" },
+        "occasion": { "description": "ocasión (p. ej. cumpleaños, noche de club)" },
+        "company": { "description": "Compañía / grupo de cata" },
+        "glass": { "description": "Copa utilizada (p. ej. Glencairn, tulipa)" },
+        "water": { "description": "Agua añadida (sí/no)" },
+        "opened_minutes": { "description": "Cuánto tiempo llevaba la botella abierta antes de la cata (minutos)" },
+        "score_nose": { "description": "Nariz, 0-5 en pasos de 0,25" },
+        "score_taste": { "description": "Sabor, 0-5 en pasos de 0,25" },
+        "score_finish": { "description": "Final, 0-5 en pasos de 0,25" },
+        "score_complexity": { "description": "Complejidad/profundidad, 0-5 en pasos de 0,25" },
+        "score_presentation": { "description": "Presentación (botella, etiqueta, embalaje), 0-5 en pasos de 0,25" },
+        "nose_notes": { "description": "Notas propias de nariz" },
+        "palate_notes": { "description": "Notas propias de paladar" },
+        "finish_notes": { "description": "Notas propias de final" },
+        "official_notes": { "description": "Notas oficiales/externas — ocultas en la tarjeta hasta mostrarlas explícitamente (primero cata a ciegas)" },
+        "official_rating": { "description": "Valoración oficial/externa (/5)" },
+        "notes_revealed": { "description": "Si las notas oficiales ya se han mostrado" }
+      }
+    },
+    "update_tasting": {
+      "name": "Actualizar cata",
+      "description": "Actualiza campos de una entrada existente del diario de catas (v2.3.0). Solo se cambian las claves presentes; las sub-puntuaciones se renormalizan y se recalcula la puntuación total ponderada (score_total/score_exact). Emite whiskydb_tasting_updated.",
+      "fields": {
+        "tasting_id": { "description": "ID de la entrada de cata" },
+
+        "name": { "description": "Nombre del whisky catado" },
+        "distillery": { "description": "Destilería" },
+        "whisky_type": { "description": "Tipo: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Otro" },
+        "region": { "description": "Región" },
+        "country": { "description": "País" },
+        "place": { "description": "Lugar de la cata (p. ej. \"En casa de Marc\", \"Bar Le Malt\")" },
+        "tasted_date": { "description": "Fecha de la cata (AAAA-MM-DD, por defecto hoy)" },
+        "rating": { "description": "Valoración personal /5" },
+        "comment": { "description": "Comentario de cata" },
+        "source": { "description": "Origen del whisky probado: own_bottle, sample, bar, friend, festival, shop, other" },
+        "linked_whisky_id": { "description": "ID de una botella de la colección a la que se vincula esta cata (vacío = cata suelta)" },
+        "occasion": { "description": "ocasión (p. ej. cumpleaños, noche de club)" },
+        "company": { "description": "Compañía / grupo de cata" },
+        "glass": { "description": "Copa utilizada (p. ej. Glencairn, tulipa)" },
+        "water": { "description": "Agua añadida (sí/no)" },
+        "opened_minutes": { "description": "Cuánto tiempo llevaba la botella abierta antes de la cata (minutos)" },
+        "score_nose": { "description": "Nariz, 0-5 en pasos de 0,25" },
+        "score_taste": { "description": "Sabor, 0-5 en pasos de 0,25" },
+        "score_finish": { "description": "Final, 0-5 en pasos de 0,25" },
+        "score_complexity": { "description": "Complejidad/profundidad, 0-5 en pasos de 0,25" },
+        "score_presentation": { "description": "Presentación (botella, etiqueta, embalaje), 0-5 en pasos de 0,25" },
+        "nose_notes": { "description": "Notas propias de nariz" },
+        "palate_notes": { "description": "Notas propias de paladar" },
+        "finish_notes": { "description": "Notas propias de final" },
+        "official_notes": { "description": "Notas oficiales/externas — ocultas en la tarjeta hasta mostrarlas explícitamente (primero cata a ciegas)" },
+        "official_rating": { "description": "Valoración oficial/externa (/5)" },
+        "notes_revealed": { "description": "Si las notas oficiales ya se han mostrado" }
       }
     },
     "remove_tasting": {

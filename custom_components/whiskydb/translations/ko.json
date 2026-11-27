@@ -265,8 +265,8 @@
       }
     },
     "add_tasting": {
-      "name": "테이스팅 추가 (컬렉션 외)",
-      "description": "병을 소유한 적 없이 단지 맛만 본 위스키(친구 집, 바, 시음회 등)를 테이스팅 일지에 추가합니다. 컬렉션(위스키, 렉, 센서)에는 영향을 주지 않습니다: 이 항목은 별도 목록에 저장되며 카드의 \"🥂\" 탭에 다 마신 병과 함께 표시됩니다. whiskydb_tasting_added 이벤트를 발생시킵니다.",
+      "name": "테이스팅 추가",
+      "description": "시음 일지(tasting_log)에 항목을 추가합니다. 시음은 소유가 아닌 행사입니다. 컬렉션 보틀과 연결하거나(linked_whisky_id) 자유롭게 기록할 수 있습니다(sample, bar, 친구의 병 — source 참조). 컬렉션 센서에 영향 없음. 카드의 \"🥂\" 탭에 표시됩니다. whiskydb_tasting_added 이벤트를 발생시킵니다.",
       "fields": {
         "name": { "description": "시음한 위스키 이름" },
         "distillery": { "description": "증류소" },
@@ -276,7 +276,60 @@
         "place": { "description": "시음 장소 (예: \"마르크네 집\", \"Le Malt 바\")" },
         "tasted_date": { "description": "시음 날짜 (YYYY-MM-DD, 기본값 오늘)" },
         "rating": { "description": "개인 평점 /5" },
-        "comment": { "description": "테이스팅 메모" }
+        "comment": { "description": "테이스팅 메모" },
+        "source": { "description": "시음한 위스키의 출처: own_bottle, sample, bar, friend, festival, shop, other" },
+        "linked_whisky_id": { "description": "이 테이스팅과 연결된 컬렉션 보틀 ID (빈 값 = 연결 없음)" },
+        "occasion": { "description": "계기 (예: 생일, 클럽 모임)" },
+        "company": { "description": "동행 / 테이스팅 그룹" },
+        "glass": { "description": "사용한 잔 (예: 글렌케언, 튤립)" },
+        "water": { "description": "물 추가 여부 (예/아니오)" },
+        "opened_minutes": { "description": "시음 전 병이 열려 있던 시간(분)" },
+        "score_nose": { "description": "향, 0-5를 0.25 단위" },
+        "score_taste": { "description": "맛, 0-5를 0.25 단위" },
+        "score_finish": { "description": "피니시, 0-5를 0.25 단위" },
+        "score_complexity": { "description": "복잡성/깊이, 0-5를 0.25 단위" },
+        "score_presentation": { "description": "외관(병, 라벨, 포장), 0-5를 0.25 단위" },
+        "nose_notes": { "description": "직접 작성한 향 노트" },
+        "palate_notes": { "description": "직접 작성한 맛 노트" },
+        "finish_notes": { "description": "직접 작성한 피니시 노트" },
+        "official_notes": { "description": "공식/외부 테이스팅 노트 — 블라인드 시음 후 카드에서 명시적으로 공개할 때까지 숨김" },
+        "official_rating": { "description": "공식/외부 평점 (/5)" },
+        "notes_revealed": { "description": "공식 노트가 이미 공개되었는지 여부" }
+      }
+    },
+    "update_tasting": {
+      "name": "테이스팅 업데이트",
+      "description": "기존 시음 일지 항목의 필드를 업데이트합니다(v2.3.0). 전달된 키만 변경되며, 하위 점수는 재정규화되고 가중 합계(score_total/score_exact)가 다시 계산됩니다. whiskydb_tasting_updated 이벤트를 발생시킵니다.",
+      "fields": {
+        "tasting_id": { "description": "시음 항목 ID" },
+
+        "name": { "description": "시음한 위스키 이름" },
+        "distillery": { "description": "증류소" },
+        "whisky_type": { "description": "종류: 싱글몰트, 블렌디드 몰트, 블렌디드 위스키, 싱글 그레인, 버번, 라이, 테네시 위스키, 콘 위스키, 아이리시 싱글몰트, 아이리시 포트 스틸, 재패니즈 위스키, 월드 위스키, 기타" },
+        "region": { "description": "지역" },
+        "country": { "description": "국가" },
+        "place": { "description": "시음 장소 (예: \"마르크네 집\", \"Le Malt 바\")" },
+        "tasted_date": { "description": "시음 날짜 (YYYY-MM-DD, 기본값 오늘)" },
+        "rating": { "description": "개인 평점 /5" },
+        "comment": { "description": "테이스팅 메모" },
+        "source": { "description": "시음한 위스키의 출처: own_bottle, sample, bar, friend, festival, shop, other" },
+        "linked_whisky_id": { "description": "이 테이스팅과 연결된 컬렉션 보틀 ID (빈 값 = 연결 없음)" },
+        "occasion": { "description": "계기 (예: 생일, 클럽 모임)" },
+        "company": { "description": "동행 / 테이스팅 그룹" },
+        "glass": { "description": "사용한 잔 (예: 글렌케언, 튤립)" },
+        "water": { "description": "물 추가 여부 (예/아니오)" },
+        "opened_minutes": { "description": "시음 전 병이 열려 있던 시간(분)" },
+        "score_nose": { "description": "향, 0-5를 0.25 단위" },
+        "score_taste": { "description": "맛, 0-5를 0.25 단위" },
+        "score_finish": { "description": "피니시, 0-5를 0.25 단위" },
+        "score_complexity": { "description": "복잡성/깊이, 0-5를 0.25 단위" },
+        "score_presentation": { "description": "외관(병, 라벨, 포장), 0-5를 0.25 단위" },
+        "nose_notes": { "description": "직접 작성한 향 노트" },
+        "palate_notes": { "description": "직접 작성한 맛 노트" },
+        "finish_notes": { "description": "직접 작성한 피니시 노트" },
+        "official_notes": { "description": "공식/외부 테이스팅 노트 — 블라인드 시음 후 카드에서 명시적으로 공개할 때까지 숨김" },
+        "official_rating": { "description": "공식/외부 평점 (/5)" },
+        "notes_revealed": { "description": "공식 노트가 이미 공개되었는지 여부" }
       }
     },
     "remove_tasting": {

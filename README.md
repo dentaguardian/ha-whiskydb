@@ -129,6 +129,18 @@ Overview of all services: `whiskydb.add_rack`, `whiskydb.add_whisky`,
 `whiskydb.add_tasting` and more (see `services.yaml` or Developer Tools →
 Actions in Home Assistant).
 
+## What changed in v2.3.0
+
+The tasting diary is now a **first-class, separate flow** — tastings are events, not possessions:
+
+- New card tab **🥂 Verkostungen** shows only the tasting diary (`tasting_log`), newest first (optionally best first), with a source filter (own bottle / sample / bar / at friends' / festival / shop / other). The **🥂 Getrunkene** tab now shows only emptied possessions (finished bottles and samples of your own collection) — no more mixing, no double display.
+- The **🥂 Verkostung** button is always visible in the card header (not buried in a tab), and the tasting form is its own dialog — clearly separated from adding a bottle to the collection.
+- Tastings can be **linked to a collection whisky** (`linked_whisky_id`) or stand completely free, and now capture the full tasting context: occasion, company, glass, water added, how long the bottle had been open (`opened_minutes`), and structured own notes (nose / palate / finish).
+- **New rating schema**: five sub-scores 0–5 in 0.25 steps (nose 20 %, taste 35 %, finish 25 %, complexity 12 %, presentation 8 %); the weighted total is stored as `score_total` (rounded to 0.25, ties up) and `score_exact`. Bottles aggregate the `score_total` of all their linked tastings (`Ø exact → rounded`, with count and per-dimension means in the detail view). The star display is replaced by a `X.XX / 5` badge; the legacy `rating` field is kept untouched for old data. Sorting: higher = better.
+- **Blind tasting**: official/external notes (`official_notes`, `official_rating`) are hidden in the card until explicitly revealed per tasting (`notes_revealed`).
+- New service **`whiskydb/update_tasting`** (edit tastings, set the reveal state); `whiskydb/add_tasting` accepts all new fields. All new fields are optional — existing data keeps working unchanged. Websocket commands stay admin-free.
+- All new UI strings in all 12 languages; service descriptions in all 12 `translations/*.json`.
+
 ## What changed in v2.2.1
 
 Live refresh of the Lovelace card now works for **every user, not just admins**:

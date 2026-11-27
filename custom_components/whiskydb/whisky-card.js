@@ -9,7 +9,7 @@
 // can be tested with Node (see tests/), without a browser or HA.
 
 const DOMAIN = "whiskydb";
-const VERSION = "1.3.1";
+const VERSION = "1.4.0";
 
 // ── i18n: multilingual UI (German source strings) ──
 // Language dictionaries: German source string -> translation.
@@ -26,6 +26,7 @@ const CARD_I18N = {
   "Aktualisieren": "Update",
   "Aktueller geschätzter Wert": "Current estimated value",
   "Alkoholgehalt (% vol)": "Alcohol content (% vol)",
+  "Alle Arten": "All types",
   "Alle Status": "All statuses",
   "Alle Typen": "All types",
   "Allgemeine Notizen": "General notes",
@@ -33,13 +34,20 @@ const CARD_I18N = {
   "Alter (Jahre)": "Age (years)",
   "Analysiert das Etikett per KI — prüfe die Ergebnisse, bevor du speicherst.": "Analyses the label with AI — check the results before saving.",
   "Anfangsstatus": "Initial status",
+  "Anlass": "Occasion",
   "Antwort abgeschnitten — bitte mit einem schärferen Foto erneut versuchen.": "Response truncated — please try again with a sharper photo.",
   "Antwort der KI nicht lesbar — bitte erneut versuchen.": "AI response unreadable — please try again.",
   "Anzahl": "Quantity",
+  "Art": "Type",
   "Auf dem Foto wurden keine verwertbaren Informationen erkannt — bitte von Hand ergänzen.": "No usable information was recognised on the photo — please fill in manually.",
+  "Aufmachung": "Presentation",
   "Ausgewählte Felder übernehmen": "Apply selected fields",
+  "Bar": "Bar",
   "Barcode": "Barcode",
   "Batch": "Batch",
+  "Bei Freunden": "At friends'",
+  "Beste zuerst": "Best first",
+  "Bewertung": "Rating",
   "Bewertung (/5)": "Rating (/5)",
   "Bis dahin funktioniert der Weg über die Galerie.": "Until then, the gallery route keeps working.",
   "Datum": "Date",
@@ -53,9 +61,11 @@ const CARD_I18N = {
   "Dieses Exemplar entfernen?": "Remove this bottle?",
   "Durchschnittsalter (Jahre)": "Average age (years)",
   "Edition": "Edition",
+  "Eigene Flasche": "Own bottle",
   "Einträge": "Entries",
   "Einträge,": "entries,",
   "Einträgen angezeigt (": "entries shown (",
+  "Einzelscores (0–5, 0,25er-Schritte)": "Sub-scores (0–5, 0.25 steps)",
   "Enddatum unbekannt": "End date unknown",
   "Entfernen": "Remove",
   "Ergebnisse der Erkennung": "Recognition results",
@@ -69,7 +79,9 @@ const CARD_I18N = {
   "Feld(er) erkannt und automatisch übernommen — bitte prüfen und speichern.": "field(s) recognised and applied automatically — please review and save.",
   "Feld(er) übernommen — bitte prüfen und speichern.": "field(s) applied — please review and save.",
   "Felder werden automatisch in das Formular unten übernommen (außer bereits manuell ausgefüllte) — Häkchen anpassen, dann „Übernehmen“. Nichts wird gespeichert, bevor du das Formular abschickst.": "Fields are applied automatically to the form below (except those already filled in manually) — adjust the checkboxes, then click “Apply”. Nothing is saved until you submit the form.",
+  "Festival": "Festival",
   "Finish (Cask Finish)": "Finish (Cask Finish)",
+  "Flasche": "Bottle",
   "Flaschen": "Bottles",
   "Flaschen)": "bottles)",
   "Flaschennummer": "Bottle number",
@@ -82,7 +94,10 @@ const CARD_I18N = {
   "Gaumen": "Palate",
   "Gesamtkonfidenz:": "Overall confidence:",
   "Gesamtzahl produzierter Flaschen": "Total bottles produced",
+  "Geschmack": "Taste",
+  "Gesellschaft": "Company",
   "Geöffnet": "Opened",
+  "Glas": "Glass",
   "Hinzufügen": "Add",
   "Hoch": "High",
   "Ja": "Yes",
@@ -96,8 +111,11 @@ const CARD_I18N = {
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "No AI API key configured — set it in the integration settings or enter the data manually.",
   "Kein Modell mit diesem API-Key erreichbar.": "No model reachable with this API key.",
   "Keine Einträge entsprechen diesen Filtern.": "No entries match these filters.",
+  "Keine Verknüpfung": "No link",
   "Kommentar": "Comment",
+  "Komplexität": "Complexity",
   "Kühlfiltration": "Chill filtered",
+  "Laden": "Shop",
   "Lagerort": "Storage location",
   "Land": "Country",
   "Leer": "Empty",
@@ -115,11 +133,18 @@ const CARD_I18N = {
   "Nase": "Nose",
   "Natürliche Farbe": "Natural colour",
   "Nein": "No",
+  "Neueste zuerst": "Newest first",
   "Nicht angegeben": "Not specified",
   "Nicht einsortiert": "Not placed in rack",
   "Niedrig": "Low",
   "Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.": "No whisky yet — click ➕ Add to start your collection.",
+  "Noch keine Verkostungen — lege eine über „🥂 Verkostung“ an.": "No tastings yet — add one via \"🥂 Tasting\".",
+  "Noch keine geleerten Flaschen oder Samples.": "No emptied bottles or samples yet.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "No finished whiskies yet — mark a bottle as empty or add a tasting outside your collection.",
+  "Nosing": "Nosing",
+  "Offizielle Bewertung (/5)": "Official rating (/5)",
+  "Offizielle/externe Noten": "Official/external notes",
+  "Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)": "Official/external notes (blind — visible only after reveal)",
   "Ort der Verkostung": "Tasting location",
   "Persönliche Anmerkungen": "Personal notes",
   "Persönliche Bewertung (/5)": "Personal rating (/5)",
@@ -129,7 +154,9 @@ const CARD_I18N = {
   "Region": "Region",
   "Reifungsdauer (Jahre)": "Maturation (years)",
   "Reifungsübersicht": "Maturation summary",
+  "Sample": "Sample",
   "Schließen": "Close",
+  "Sonstiges": "Other",
   "Speichern": "Save",
   "Standort der Destillerie": "Distillery location",
   "Tageslimit des KI-Anbieters überschritten — versuch es morgen erneut oder gib die Daten von Hand ein.": "AI provider daily limit exceeded — try again tomorrow or enter the data manually.",
@@ -142,11 +169,16 @@ const CARD_I18N = {
   "Unbekannter Fehler.": "Unknown error.",
   "Ungültiger Füllstand (0 bis 100).": "Invalid fill level (0 to 100).",
   "Verbindungen (https) möglich. Das ist kein Fehler von WhiskyDB — ": "connections (https). This is not a WhiskyDB issue — ",
+  "Verknüpft mit": "Linked to",
+  "Verknüpfung zur Sammlung": "Link to collection",
   "Verkostet am": "Tasted on",
   "Verkostung": "Tasting",
+  "Verkostung als eigenes Ereignis — verknüpft mit einer Sammlungsflasche oder freistehend (Sample, Bar, Fremdflasche).": "A tasting as its own event — linked to a collection bottle or free-standing (sample, bar, someone else's bottle).",
+  "Verkostungen": "tastings",
   "Versiegelt": "Sealed",
   "Verwaltung deiner Whisky-Sammlung: detaillierte Einträge, Fotoerkennung per KI, Statistiken.": "Manage your whisky collection: detailed entries, AI photo recognition, statistics.",
   "Volumen (ml)": "Volume (ml)",
+  "Wasser dazu": "Water added",
   "Wert (aktueller Bestand)": "Value (current stock)",
   "Whisky bearbeiten": "Edit whisky",
   "Whisky hinzufügen": "Add whisky",
@@ -154,6 +186,7 @@ const CARD_I18N = {
   "WhiskyDB — Sammlung": "WhiskyDB — Collection",
   "Whiskybase-ID (optional)": "Whiskybase ID (optional)",
   "Whiskybase-Link (optional)": "Whiskybase link (optional)",
+  "Wie lange offen (Min.)": "Open for (min)",
   "Währung": "Currency",
   "Zeitüberschreitung — bitte erneut versuchen.": "Timed out — please try again.",
   "Zur Sammlung hinzufügen": "Add to collection",
@@ -184,12 +217,15 @@ const CARD_I18N = {
   "z. B. Wohnzimmerschrank": "e.g. living room cabinet",
   "z. B. leicht, mittel, stark": "e.g. light, medium, strong",
   "Öffnen": "Open",
+  "Ø": "Ø",
+  "Ø gesamt": "Overall Ø",
   "✏️ Bearbeiten": "✏️ Edit",
   "➕ Exemplar hinzufügen": "➕ Add bottle",
   "➕ Hinzufügen": "➕ Add",
   "⭐ Notizen & Medien": "⭐ Notes & media",
   "🌍 Herkunft": "🌍 Origin",
   "🏷️ Klassifikation": "🏷️ Classification",
+  "👃 Eigene Notizen": "👃 Own notes",
   "👃 Verkostung": "👃 Tasting",
   "💰 Persönliche Sammlung": "💰 Personal collection",
   "📊 Sammlungs-Statistiken": "📊 Collection statistics",
@@ -200,6 +236,7 @@ const CARD_I18N = {
   "📷 Foto aufnehmen": "📷 Take photo",
   "🔎 Foto wird analysiert…": "🔎 Photo is being analysed…",
   "🔎 Name, Destillerie, Region…": "🔎 Name, distillery, region…",
+  "🔓 Offizielle Noten aufdecken": "🔓 Reveal official notes",
   "🔗 Externe Referenzen": "🔗 External references",
   "🔬 Eigenschaften": "🔬 Properties",
   "🖼️ Galerie": "🖼️ Gallery",
@@ -207,7 +244,10 @@ const CARD_I18N = {
   "🛢️ Fassreifung": "🛢️ Cask maturation",
   "🥂 Außerhalb der Sammlung": "🥂 Outside the collection",
   "🥂 Getrunkene": "🥂 Finished",
+  "🥂 Verkostung": "🥂 Tasting",
+  "🥂 Verkostung bearbeiten": "🥂 Edit tasting",
   "🥂 Verkostung hinzufügen": "🥂 Add tasting",
+  "🥂 Verkostungen": "🥂 Tastings",
   "🥃 Identität": "🥃 Identity",
   "🥃 Sammlung": "🥃 Collection",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Collection"
@@ -223,6 +263,7 @@ const CARD_I18N = {
   "Aktualisieren": "Actualizar",
   "Aktueller geschätzter Wert": "Valor actual estimado",
   "Alkoholgehalt (% vol)": "Gradación alcohólica (% vol)",
+  "Alle Arten": "Todos los tipos",
   "Alle Status": "Todos los estados",
   "Alle Typen": "Todos los tipos",
   "Allgemeine Notizen": "Notas generales",
@@ -230,13 +271,20 @@ const CARD_I18N = {
   "Alter (Jahre)": "Edad (años)",
   "Analysiert das Etikett per KI — prüfe die Ergebnisse, bevor du speicherst.": "Analiza la etiqueta con IA — comprueba los resultados antes de guardar.",
   "Anfangsstatus": "Estado inicial",
+  "Anlass": "ocasión",
   "Antwort abgeschnitten — bitte mit einem schärferen Foto erneut versuchen.": "Respuesta truncada — inténtalo de nuevo con una foto más nítida.",
   "Antwort der KI nicht lesbar — bitte erneut versuchen.": "Respuesta de la IA ilegible — inténtalo de nuevo.",
   "Anzahl": "Cantidad",
+  "Art": "Tipo",
   "Auf dem Foto wurden keine verwertbaren Informationen erkannt — bitte von Hand ergänzen.": "No se reconoció información aprovechable en la foto — complétala manualmente.",
+  "Aufmachung": "Presentación",
   "Ausgewählte Felder übernehmen": "Aplicar campos seleccionados",
+  "Bar": "Bar",
   "Barcode": "Código de barras",
   "Batch": "Lote",
+  "Bei Freunden": "En casa de amigos",
+  "Beste zuerst": "Mejores primero",
+  "Bewertung": "Valoración",
   "Bewertung (/5)": "Valoración (/5)",
   "Bis dahin funktioniert der Weg über die Galerie.": "Mientras tanto, la vía de la galería sigue funcionando.",
   "Datum": "Fecha",
@@ -250,9 +298,11 @@ const CARD_I18N = {
   "Dieses Exemplar entfernen?": "¿Retirar esta botella?",
   "Durchschnittsalter (Jahre)": "Edad media (años)",
   "Edition": "Edición",
+  "Eigene Flasche": "Botella propia",
   "Einträge": "Entradas",
   "Einträge,": "entradas,",
   "Einträgen angezeigt (": "entradas mostradas (",
+  "Einzelscores (0–5, 0,25er-Schritte)": "Subpuntuaciones (0–5, pasos de 0,25)",
   "Enddatum unbekannt": "Fecha de fin desconocida",
   "Entfernen": "Retirar",
   "Ergebnisse der Erkennung": "Resultados del reconocimiento",
@@ -266,7 +316,9 @@ const CARD_I18N = {
   "Feld(er) erkannt und automatisch übernommen — bitte prüfen und speichern.": "campo(s) reconocido(s) y aplicado(s) automáticamente — revisa y guarda.",
   "Feld(er) übernommen — bitte prüfen und speichern.": "campo(s) aplicado(s) — revisa y guarda.",
   "Felder werden automatisch in das Formular unten übernommen (außer bereits manuell ausgefüllte) — Häkchen anpassen, dann „Übernehmen“. Nichts wird gespeichert, bevor du das Formular abschickst.": "Los campos se aplican automáticamente al formulario de abajo (excepto los ya rellenados a mano) — ajusta las casillas y pulsa «Aplicar». No se guarda nada hasta que envíes el formulario.",
+  "Festival": "Festival",
   "Finish (Cask Finish)": "Finish (Cask Finish)",
+  "Flasche": "Botella",
   "Flaschen": "Botellas",
   "Flaschen)": "botellas)",
   "Flaschennummer": "Número de botella",
@@ -279,7 +331,10 @@ const CARD_I18N = {
   "Gaumen": "Paladar",
   "Gesamtkonfidenz:": "Confianza global:",
   "Gesamtzahl produzierter Flaschen": "Botellas totales producidas",
+  "Geschmack": "Sabor",
+  "Gesellschaft": "Compañía",
   "Geöffnet": "Abierta",
+  "Glas": "Copa",
   "Hinzufügen": "Añadir",
   "Hoch": "Alta",
   "Ja": "Sí",
@@ -293,8 +348,11 @@ const CARD_I18N = {
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "No hay clave de API de IA configurada — introdúcela en los ajustes de la integración o escribe los datos a mano.",
   "Kein Modell mit diesem API-Key erreichbar.": "No hay ningún modelo accesible con esta clave de API.",
   "Keine Einträge entsprechen diesen Filtern.": "Ninguna entrada coincide con estos filtros.",
+  "Keine Verknüpfung": "Sin vínculo",
   "Kommentar": "Comentario",
+  "Komplexität": "Complejidad",
   "Kühlfiltration": "Filtrado en frío",
+  "Laden": "Tienda",
   "Lagerort": "Lugar de almacenaje",
   "Land": "País",
   "Leer": "Terminada",
@@ -312,11 +370,18 @@ const CARD_I18N = {
   "Nase": "Nariz",
   "Natürliche Farbe": "Color natural",
   "Nein": "No",
+  "Neueste zuerst": "Más recientes primero",
   "Nicht angegeben": "Sin especificar",
   "Nicht einsortiert": "Sin ubicar",
   "Niedrig": "Baja",
   "Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.": "Todavía no hay ningún whisky — pulsa ➕ Añadir para empezar tu colección.",
+  "Noch keine Verkostungen — lege eine über „🥂 Verkostung“ an.": "Aún no hay catas — añade una con \"🥂 Cata\".",
+  "Noch keine geleerten Flaschen oder Samples.": "Aún no hay botellas ni samples vacíos.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Todavía no hay whiskys terminados — marca una botella como terminada o añade una degustación fuera de la colección.",
+  "Nosing": "Nariz",
+  "Offizielle Bewertung (/5)": "Valoración oficial (/5)",
+  "Offizielle/externe Noten": "Notas oficiales/externas",
+  "Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)": "Notas oficiales/externas (a ciegas — solo tras mostrarlas)",
   "Ort der Verkostung": "Lugar de la degustación",
   "Persönliche Anmerkungen": "Notas personales",
   "Persönliche Bewertung (/5)": "Valoración personal (/5)",
@@ -326,7 +391,9 @@ const CARD_I18N = {
   "Region": "Región",
   "Reifungsdauer (Jahre)": "Duración de crianza (años)",
   "Reifungsübersicht": "Resumen de crianza",
+  "Sample": "Sample",
   "Schließen": "Cerrar",
+  "Sonstiges": "Otro",
   "Speichern": "Guardar",
   "Standort der Destillerie": "Ubicación de la destilería",
   "Tageslimit des KI-Anbieters überschritten — versuch es morgen erneut oder gib die Daten von Hand ein.": "Límite diario del proveedor de IA superado — inténtalo mañana o escribe los datos a mano.",
@@ -339,11 +406,16 @@ const CARD_I18N = {
   "Unbekannter Fehler.": "Error desconocido.",
   "Ungültiger Füllstand (0 bis 100).": "Nivel de llenado no válido (0 a 100).",
   "Verbindungen (https) möglich. Das ist kein Fehler von WhiskyDB — ": "conexiones seguras (https). No es un fallo de WhiskyDB — ",
+  "Verknüpft mit": "Vinculado a",
+  "Verknüpfung zur Sammlung": "Vínculo con la colección",
   "Verkostet am": "Degustado el",
   "Verkostung": "Degustación",
+  "Verkostung als eigenes Ereignis — verknüpft mit einer Sammlungsflasche oder freistehend (Sample, Bar, Fremdflasche).": "Una cata como evento propio — vinculada a una botella de la colección o suelta (sample, bar, botella ajena).",
+  "Verkostungen": "catas",
   "Versiegelt": "Sellada",
   "Verwaltung deiner Whisky-Sammlung: detaillierte Einträge, Fotoerkennung per KI, Statistiken.": "Gestiona tu colección de whiskys: entradas detalladas, reconocimiento de fotos con IA, estadísticas.",
   "Volumen (ml)": "Volumen (ml)",
+  "Wasser dazu": "Agua añadida",
   "Wert (aktueller Bestand)": "Valor (existencias actuales)",
   "Whisky bearbeiten": "Editar whisky",
   "Whisky hinzufügen": "Añadir whisky",
@@ -351,6 +423,7 @@ const CARD_I18N = {
   "WhiskyDB — Sammlung": "WhiskyDB — Colección",
   "Whiskybase-ID (optional)": "ID de Whiskybase (opcional)",
   "Whiskybase-Link (optional)": "Enlace de Whiskybase (opcional)",
+  "Wie lange offen (Min.)": "Tiempo abierta (min)",
   "Währung": "Moneda",
   "Zeitüberschreitung — bitte erneut versuchen.": "Tiempo de espera agotado — inténtalo de nuevo.",
   "Zur Sammlung hinzufügen": "Añadir a la colección",
@@ -381,12 +454,15 @@ const CARD_I18N = {
   "z. B. Wohnzimmerschrank": "p. ej. aparador del salón",
   "z. B. leicht, mittel, stark": "p. ej. suave, medio, intenso",
   "Öffnen": "Abrir",
+  "Ø": "Ø",
+  "Ø gesamt": "Ø total",
   "✏️ Bearbeiten": "✏️ Editar",
   "➕ Exemplar hinzufügen": "➕ Añadir botella",
   "➕ Hinzufügen": "➕ Añadir",
   "⭐ Notizen & Medien": "⭐ Notas y multimedia",
   "🌍 Herkunft": "🌍 Origen",
   "🏷️ Klassifikation": "🏷️ Clasificación",
+  "👃 Eigene Notizen": "👃 Notas propias",
   "👃 Verkostung": "👃 Degustación",
   "💰 Persönliche Sammlung": "💰 Colección personal",
   "📊 Sammlungs-Statistiken": "📊 Estadísticas de la colección",
@@ -397,6 +473,7 @@ const CARD_I18N = {
   "📷 Foto aufnehmen": "📷 Hacer foto",
   "🔎 Foto wird analysiert…": "🔎 Analizando la foto…",
   "🔎 Name, Destillerie, Region…": "🔎 Nombre, destilería, región…",
+  "🔓 Offizielle Noten aufdecken": "🔓 Mostrar notas oficiales",
   "🔗 Externe Referenzen": "🔗 Referencias externas",
   "🔬 Eigenschaften": "🔬 Propiedades",
   "🖼️ Galerie": "🖼️ Galería",
@@ -404,7 +481,10 @@ const CARD_I18N = {
   "🛢️ Fassreifung": "🛢️ Crianza en barrica",
   "🥂 Außerhalb der Sammlung": "🥂 Fuera de la colección",
   "🥂 Getrunkene": "🥂 Whisky bebido",
+  "🥂 Verkostung": "🥂 Cata",
+  "🥂 Verkostung bearbeiten": "🥂 Editar cata",
   "🥂 Verkostung hinzufügen": "🥂 Añadir degustación",
+  "🥂 Verkostungen": "🥂 Catas",
   "🥃 Identität": "🥃 Identidad",
   "🥃 Sammlung": "🥃 Colección",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Colección"
@@ -420,6 +500,7 @@ const CARD_I18N = {
   "Aktualisieren": "Mettre à jour",
   "Aktueller geschätzter Wert": "Valeur actuelle estimée",
   "Alkoholgehalt (% vol)": "Taux d'alcool (% vol)",
+  "Alle Arten": "Tous les types",
   "Alle Status": "Tous les statuts",
   "Alle Typen": "Tous les types",
   "Allgemeine Notizen": "Notes générales",
@@ -427,13 +508,20 @@ const CARD_I18N = {
   "Alter (Jahre)": "Âge (années)",
   "Analysiert das Etikett per KI — prüfe die Ergebnisse, bevor du speicherst.": "Analyse l'étiquette par IA — vérifie les résultats avant d'enregistrer.",
   "Anfangsstatus": "Statut initial",
+  "Anlass": "Occasion",
   "Antwort abgeschnitten — bitte mit einem schärferen Foto erneut versuchen.": "Réponse tronquée — veuillez réessayer avec une photo plus nette.",
   "Antwort der KI nicht lesbar — bitte erneut versuchen.": "Réponse de l'IA illisible — veuillez réessayer.",
   "Anzahl": "Quantité",
+  "Art": "Type",
   "Auf dem Foto wurden keine verwertbaren Informationen erkannt — bitte von Hand ergänzen.": "Aucune information exploitable reconnue sur la photo — veuillez compléter à la main.",
+  "Aufmachung": "Présentation",
   "Ausgewählte Felder übernehmen": "Appliquer les champs sélectionnés",
+  "Bar": "Bar",
   "Barcode": "Code-barres",
   "Batch": "Batch",
+  "Bei Freunden": "Chez des amis",
+  "Beste zuerst": "Meilleures d'abord",
+  "Bewertung": "Note",
   "Bewertung (/5)": "Note (/5)",
   "Bis dahin funktioniert der Weg über die Galerie.": "D'ici là, le passage par la galerie fonctionne.",
   "Datum": "Date",
@@ -447,9 +535,11 @@ const CARD_I18N = {
   "Dieses Exemplar entfernen?": "Retirer cet exemplaire ?",
   "Durchschnittsalter (Jahre)": "Âge moyen (années)",
   "Edition": "Édition",
+  "Eigene Flasche": "Bouteille perso",
   "Einträge": "Entrées",
   "Einträge,": "entrées,",
   "Einträgen angezeigt (": "entrées affichées (",
+  "Einzelscores (0–5, 0,25er-Schritte)": "Sous-scores (0–5, pas de 0,25)",
   "Enddatum unbekannt": "Date de fin inconnue",
   "Entfernen": "Retirer",
   "Ergebnisse der Erkennung": "Résultats de la reconnaissance",
@@ -463,7 +553,9 @@ const CARD_I18N = {
   "Feld(er) erkannt und automatisch übernommen — bitte prüfen und speichern.": "champ(s) reconnu(s) et appliqué(s) automatiquement — vérifie puis enregistre.",
   "Feld(er) übernommen — bitte prüfen und speichern.": "champ(s) appliqué(s) — vérifie puis enregistre.",
   "Felder werden automatisch in das Formular unten übernommen (außer bereits manuell ausgefüllte) — Häkchen anpassen, dann „Übernehmen“. Nichts wird gespeichert, bevor du das Formular abschickst.": "Les champs sont reportés automatiquement dans le formulaire ci-dessous (sauf ceux déjà remplis à la main) — ajuste les cases, puis « Appliquer ». Rien n'est enregistré avant l'envoi du formulaire.",
+  "Festival": "Festival",
   "Finish (Cask Finish)": "Finish (Cask Finish)",
+  "Flasche": "Bouteille",
   "Flaschen": "Bouteilles",
   "Flaschen)": "bouteilles)",
   "Flaschennummer": "Numéro de bouteille",
@@ -476,7 +568,10 @@ const CARD_I18N = {
   "Gaumen": "Bouche",
   "Gesamtkonfidenz:": "Confiance globale :",
   "Gesamtzahl produzierter Flaschen": "Nombre total de bouteilles produites",
+  "Geschmack": "Goût",
+  "Gesellschaft": "Compagnie",
   "Geöffnet": "Ouverte",
+  "Glas": "Verre",
   "Hinzufügen": "Ajouter",
   "Hoch": "Haute",
   "Ja": "Oui",
@@ -490,8 +585,11 @@ const CARD_I18N = {
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Aucune clé d'API IA configurée — renseigne-la dans les paramètres de l'intégration ou saisis les données à la main.",
   "Kein Modell mit diesem API-Key erreichbar.": "Aucun modèle accessible avec cette clé d'API.",
   "Keine Einträge entsprechen diesen Filtern.": "Aucune entrée ne correspond à ces filtres.",
+  "Keine Verknüpfung": "Aucun lien",
   "Kommentar": "Commentaire",
+  "Komplexität": "Complexité",
   "Kühlfiltration": "Filtrage à froid",
+  "Laden": "Magasin",
   "Lagerort": "Lieu de stockage",
   "Land": "Pays",
   "Leer": "Terminée",
@@ -509,11 +607,18 @@ const CARD_I18N = {
   "Nase": "Nez",
   "Natürliche Farbe": "Couleur naturelle",
   "Nein": "Non",
+  "Neueste zuerst": "Plus récentes d'abord",
   "Nicht angegeben": "Non renseigné",
   "Nicht einsortiert": "Non rangé",
   "Niedrig": "Basse",
   "Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.": "Aucun whisky pour l'instant — clique sur ➕ Ajouter pour démarrer ta collection.",
+  "Noch keine Verkostungen — lege eine über „🥂 Verkostung“ an.": "Pas encore de dégustations — ajoutez-en une via « 🥂 Dégustation ».",
+  "Noch keine geleerten Flaschen oder Samples.": "Aucune bouteille ou sample vidée pour l'instant.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Aucun whisky bu pour l'instant — marque une bouteille comme terminée ou ajoute une dégustation hors collection.",
+  "Nosing": "Nez",
+  "Offizielle Bewertung (/5)": "Note officielle (/5)",
+  "Offizielle/externe Noten": "Notes officielles/externes",
+  "Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)": "Notes officielles/externes (à l'aveugle — visibles après révélation)",
   "Ort der Verkostung": "Lieu de dégustation",
   "Persönliche Anmerkungen": "Remarques personnelles",
   "Persönliche Bewertung (/5)": "Note personnelle (/5)",
@@ -523,7 +628,9 @@ const CARD_I18N = {
   "Region": "Région",
   "Reifungsdauer (Jahre)": "Durée d'élevage (années)",
   "Reifungsübersicht": "Résumé de l'élevage",
+  "Sample": "Sample",
   "Schließen": "Fermer",
+  "Sonstiges": "Autre",
   "Speichern": "Enregistrer",
   "Standort der Destillerie": "Localisation de la distillerie",
   "Tageslimit des KI-Anbieters überschritten — versuch es morgen erneut oder gib die Daten von Hand ein.": "Limite quotidienne du fournisseur d'IA dépassée — réessaie demain ou saisis les données à la main.",
@@ -536,11 +643,16 @@ const CARD_I18N = {
   "Unbekannter Fehler.": "Erreur inconnue.",
   "Ungültiger Füllstand (0 bis 100).": "Niveau restant invalide (0 à 100).",
   "Verbindungen (https) möglich. Das ist kein Fehler von WhiskyDB — ": "connexion sécurisée (https). Ce n'est pas un défaut de WhiskyDB — ",
+  "Verknüpft mit": "Lié à",
+  "Verknüpfung zur Sammlung": "Lien vers la collection",
   "Verkostet am": "Dégusté le",
   "Verkostung": "Dégustation",
+  "Verkostung als eigenes Ereignis — verknüpft mit einer Sammlungsflasche oder freistehend (Sample, Bar, Fremdflasche).": "Une dégustation comme événement à part — liée à une bouteille de la collection ou libre (sample, bar, bouteille d'autrui).",
+  "Verkostungen": "dégustations",
   "Versiegelt": "Scellée",
   "Verwaltung deiner Whisky-Sammlung: detaillierte Einträge, Fotoerkennung per KI, Statistiken.": "Gère ta collection de whiskys : entrées détaillées, reconnaissance photo par IA, statistiques.",
   "Volumen (ml)": "Volume (ml)",
+  "Wasser dazu": "Eau ajoutée",
   "Wert (aktueller Bestand)": "Valeur (stock actuel)",
   "Whisky bearbeiten": "Modifier le whisky",
   "Whisky hinzufügen": "Ajouter un whisky",
@@ -548,6 +660,7 @@ const CARD_I18N = {
   "WhiskyDB — Sammlung": "WhiskyDB — Collection",
   "Whiskybase-ID (optional)": "ID Whiskybase (optionnel)",
   "Whiskybase-Link (optional)": "Lien Whiskybase (optionnel)",
+  "Wie lange offen (Min.)": "Ouverte depuis (min)",
   "Währung": "Devise",
   "Zeitüberschreitung — bitte erneut versuchen.": "Délai dépassé — veuillez réessayer.",
   "Zur Sammlung hinzufügen": "Ajouter à la collection",
@@ -578,12 +691,15 @@ const CARD_I18N = {
   "z. B. Wohnzimmerschrank": "ex. buffet du salon",
   "z. B. leicht, mittel, stark": "ex. léger, moyen, prononcé",
   "Öffnen": "Ouvrir",
+  "Ø": "Ø",
+  "Ø gesamt": "Ø global",
   "✏️ Bearbeiten": "✏️ Modifier",
   "➕ Exemplar hinzufügen": "➕ Ajouter un exemplaire",
   "➕ Hinzufügen": "➕ Ajouter",
   "⭐ Notizen & Medien": "⭐ Notes & médias",
   "🌍 Herkunft": "🌍 Origine",
   "🏷️ Klassifikation": "🏷️ Classification",
+  "👃 Eigene Notizen": "👃 Notes personnelles",
   "👃 Verkostung": "👃 Dégustation",
   "💰 Persönliche Sammlung": "💰 Collection personnelle",
   "📊 Sammlungs-Statistiken": "📊 Statistiques de la collection",
@@ -594,6 +710,7 @@ const CARD_I18N = {
   "📷 Foto aufnehmen": "📷 Prendre une photo",
   "🔎 Foto wird analysiert…": "🔎 Analyse de la photo…",
   "🔎 Name, Destillerie, Region…": "🔎 Nom, distillerie, région…",
+  "🔓 Offizielle Noten aufdecken": "🔓 Révéler les notes officielles",
   "🔗 Externe Referenzen": "🔗 Références externes",
   "🔬 Eigenschaften": "🔬 Caractéristiques",
   "🖼️ Galerie": "🖼️ Galerie",
@@ -601,7 +718,10 @@ const CARD_I18N = {
   "🛢️ Fassreifung": "🛢️ Élevage en fût",
   "🥂 Außerhalb der Sammlung": "🥂 Hors collection",
   "🥂 Getrunkene": "🥂 Whisky bu",
+  "🥂 Verkostung": "🥂 Dégustation",
+  "🥂 Verkostung bearbeiten": "🥂 Modifier la dégustation",
   "🥂 Verkostung hinzufügen": "🥂 Ajouter une dégustation",
+  "🥂 Verkostungen": "🥂 Dégustations",
   "🥃 Identität": "🥃 Identité",
   "🥃 Sammlung": "🥃 Collection",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Collection"
@@ -617,6 +737,7 @@ const CARD_I18N = {
   "Aktualisieren": "Aggiorna",
   "Aktueller geschätzter Wert": "Valore attuale stimato",
   "Alkoholgehalt (% vol)": "Gradazione alcolica (% vol)",
+  "Alle Arten": "Tutti i tipi",
   "Alle Status": "Tutti gli stati",
   "Alle Typen": "Tutti i tipi",
   "Allgemeine Notizen": "Note generali",
@@ -624,13 +745,20 @@ const CARD_I18N = {
   "Alter (Jahre)": "Età (anni)",
   "Analysiert das Etikett per KI — prüfe die Ergebnisse, bevor du speicherst.": "Analizza l'etichetta con l'IA — controlla i risultati prima di salvare.",
   "Anfangsstatus": "Stato iniziale",
+  "Anlass": "Occasione",
   "Antwort abgeschnitten — bitte mit einem schärferen Foto erneut versuchen.": "Risposta troncata — riprova con una foto più nitida.",
   "Antwort der KI nicht lesbar — bitte erneut versuchen.": "Risposta dell'IA illeggibile — riprova.",
   "Anzahl": "Quantità",
+  "Art": "Tipo",
   "Auf dem Foto wurden keine verwertbaren Informationen erkannt — bitte von Hand ergänzen.": "Nessuna informazione utile riconosciuta nella foto — completala a mano.",
+  "Aufmachung": "Presentazione",
   "Ausgewählte Felder übernehmen": "Applica campi selezionati",
+  "Bar": "Bar",
   "Barcode": "Codice a barre",
   "Batch": "Batch",
+  "Bei Freunden": "Da amici",
+  "Beste zuerst": "Migliori prima",
+  "Bewertung": "Valutazione",
   "Bewertung (/5)": "Valutazione (/5)",
   "Bis dahin funktioniert der Weg über die Galerie.": "Nel frattempo, il percorso via galleria continua a funzionare.",
   "Datum": "Data",
@@ -644,9 +772,11 @@ const CARD_I18N = {
   "Dieses Exemplar entfernen?": "Rimuovere questa bottiglia?",
   "Durchschnittsalter (Jahre)": "Età media (anni)",
   "Edition": "Edizione",
+  "Eigene Flasche": "Bottiglia propria",
   "Einträge": "Voci",
   "Einträge,": "voci,",
   "Einträgen angezeigt (": "voci mostrate (",
+  "Einzelscores (0–5, 0,25er-Schritte)": "Sotto-punteggi (0–5, passi da 0,25)",
   "Enddatum unbekannt": "Data di fine sconosciuta",
   "Entfernen": "Rimuovi",
   "Ergebnisse der Erkennung": "Risultati del riconoscimento",
@@ -660,7 +790,9 @@ const CARD_I18N = {
   "Feld(er) erkannt und automatisch übernommen — bitte prüfen und speichern.": "campo/i riconosciuto/i e applicato/i automaticamente — controlla e salva.",
   "Feld(er) übernommen — bitte prüfen und speichern.": "campo/i applicato/i — controlla e salva.",
   "Felder werden automatisch in das Formular unten übernommen (außer bereits manuell ausgefüllte) — Häkchen anpassen, dann „Übernehmen“. Nichts wird gespeichert, bevor du das Formular abschickst.": "I campi vengono riportati automaticamente nel modulo qui sotto (tranne quelli già compilati a mano) — regola le spunte, poi premi «Applica». Nulla viene salvato prima di inviare il modulo.",
+  "Festival": "Festival",
   "Finish (Cask Finish)": "Finish (Cask Finish)",
+  "Flasche": "Bottiglia",
   "Flaschen": "Bottiglie",
   "Flaschen)": "bottiglie)",
   "Flaschennummer": "Numero di bottiglia",
@@ -673,7 +805,10 @@ const CARD_I18N = {
   "Gaumen": "Palato",
   "Gesamtkonfidenz:": "Confidenza globale:",
   "Gesamtzahl produzierter Flaschen": "Bottiglie totali prodotte",
+  "Geschmack": "Gusto",
+  "Gesellschaft": "Compagnia",
   "Geöffnet": "Aperta",
+  "Glas": "Bicchiere",
   "Hinzufügen": "Aggiungi",
   "Hoch": "Alta",
   "Ja": "Sì",
@@ -687,8 +822,11 @@ const CARD_I18N = {
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Nessuna chiave API IA configurata — inseriscila nelle impostazioni dell'integrazione oppure compila i dati a mano.",
   "Kein Modell mit diesem API-Key erreichbar.": "Nessun modello raggiungibile con questa chiave API.",
   "Keine Einträge entsprechen diesen Filtern.": "Nessuna voce corrisponde a questi filtri.",
+  "Keine Verknüpfung": "Nessun collegamento",
   "Kommentar": "Commento",
+  "Komplexität": "Complessità",
   "Kühlfiltration": "Filtrazione a freddo",
+  "Laden": "Negozio",
   "Lagerort": "Luogo di conservazione",
   "Land": "Paese",
   "Leer": "Terminata",
@@ -706,11 +844,18 @@ const CARD_I18N = {
   "Nase": "Naso",
   "Natürliche Farbe": "Colore naturale",
   "Nein": "No",
+  "Neueste zuerst": "Più recenti prima",
   "Nicht angegeben": "Non specificato",
   "Nicht einsortiert": "Non riposta",
   "Niedrig": "Bassa",
   "Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.": "Ancora nessun whisky — premi ➕ Aggiungi per iniziare la tua collezione.",
+  "Noch keine Verkostungen — lege eine über „🥂 Verkostung“ an.": "Nessuna degustazione — aggiungine una con \"🥂 Degustazione\".",
+  "Noch keine geleerten Flaschen oder Samples.": "Nessuna bottiglia o sample vuota.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Ancora nessun whisky terminato — segna una bottiglia come terminata oppure aggiungi una degustazione fuori dalla collezione.",
+  "Nosing": "Naso",
+  "Offizielle Bewertung (/5)": "Valutazione ufficiale (/5)",
+  "Offizielle/externe Noten": "Note ufficiali/esterne",
+  "Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)": "Note ufficiali/esterne (alla cieca — visibili solo dopo la rivelazione)",
   "Ort der Verkostung": "Luogo della degustazione",
   "Persönliche Anmerkungen": "Note personali",
   "Persönliche Bewertung (/5)": "Valutazione personale (/5)",
@@ -720,7 +865,9 @@ const CARD_I18N = {
   "Region": "Regione",
   "Reifungsdauer (Jahre)": "Durata di invecchiamento (anni)",
   "Reifungsübersicht": "Riepilogo invecchiamento",
+  "Sample": "Sample",
   "Schließen": "Chiudi",
+  "Sonstiges": "Altro",
   "Speichern": "Salva",
   "Standort der Destillerie": "Località della distilleria",
   "Tageslimit des KI-Anbieters überschritten — versuch es morgen erneut oder gib die Daten von Hand ein.": "Limite giornaliero del fornitore IA superato — riprova domani oppure compila i dati a mano.",
@@ -733,11 +880,16 @@ const CARD_I18N = {
   "Unbekannter Fehler.": "Errore sconosciuto.",
   "Ungültiger Füllstand (0 bis 100).": "Livello non valido (da 0 a 100).",
   "Verbindungen (https) möglich. Das ist kein Fehler von WhiskyDB — ": "connessioni sicure (https). Non è un difetto di WhiskyDB — ",
+  "Verknüpft mit": "Collegato a",
+  "Verknüpfung zur Sammlung": "Collegamento alla collezione",
   "Verkostet am": "Degustato il",
   "Verkostung": "Degustazione",
+  "Verkostung als eigenes Ereignis — verknüpft mit einer Sammlungsflasche oder freistehend (Sample, Bar, Fremdflasche).": "Una degustazione come evento a sé — collegata a una bottiglia della collezione o libera (sample, bar, bottiglia altrui).",
+  "Verkostungen": "degustazioni",
   "Versiegelt": "Sigillata",
   "Verwaltung deiner Whisky-Sammlung: detaillierte Einträge, Fotoerkennung per KI, Statistiken.": "Gestisci la tua collezione di whisky: voci dettagliate, riconoscimento foto via IA, statistiche.",
   "Volumen (ml)": "Volume (ml)",
+  "Wasser dazu": "Acqua aggiunta",
   "Wert (aktueller Bestand)": "Valore (scorta attuale)",
   "Whisky bearbeiten": "Modifica whisky",
   "Whisky hinzufügen": "Aggiungi whisky",
@@ -745,6 +897,7 @@ const CARD_I18N = {
   "WhiskyDB — Sammlung": "WhiskyDB — Collezione",
   "Whiskybase-ID (optional)": "ID Whiskybase (opzionale)",
   "Whiskybase-Link (optional)": "Link Whiskybase (opzionale)",
+  "Wie lange offen (Min.)": "Aperta da (min)",
   "Währung": "Valuta",
   "Zeitüberschreitung — bitte erneut versuchen.": "Timeout — riprova.",
   "Zur Sammlung hinzufügen": "Aggiungi alla collezione",
@@ -775,12 +928,15 @@ const CARD_I18N = {
   "z. B. Wohnzimmerschrank": "es. mobile del salotto",
   "z. B. leicht, mittel, stark": "es. leggero, medio, intenso",
   "Öffnen": "Apri",
+  "Ø": "Ø",
+  "Ø gesamt": "Ø complessivo",
   "✏️ Bearbeiten": "✏️ Modifica",
   "➕ Exemplar hinzufügen": "➕ Aggiungi bottiglia",
   "➕ Hinzufügen": "➕ Aggiungi",
   "⭐ Notizen & Medien": "⭐ Note e media",
   "🌍 Herkunft": "🌍 Origine",
   "🏷️ Klassifikation": "🏷️ Classificazione",
+  "👃 Eigene Notizen": "👃 Note personali",
   "👃 Verkostung": "👃 Degustazione",
   "💰 Persönliche Sammlung": "💰 Collezione personale",
   "📊 Sammlungs-Statistiken": "📊 Statistiche della collezione",
@@ -791,6 +947,7 @@ const CARD_I18N = {
   "📷 Foto aufnehmen": "📷 Scatta foto",
   "🔎 Foto wird analysiert…": "🔎 Analisi della foto…",
   "🔎 Name, Destillerie, Region…": "🔎 Nome, distilleria, regione…",
+  "🔓 Offizielle Noten aufdecken": "🔓 Rivela note ufficiali",
   "🔗 Externe Referenzen": "🔗 Riferimenti esterni",
   "🔬 Eigenschaften": "🔬 Caratteristiche",
   "🖼️ Galerie": "🖼️ Galleria",
@@ -798,7 +955,10 @@ const CARD_I18N = {
   "🛢️ Fassreifung": "🛢️ Invecchiamento in botte",
   "🥂 Außerhalb der Sammlung": "🥂 Fuori dalla collezione",
   "🥂 Getrunkene": "🥂 Whisky bevuti",
+  "🥂 Verkostung": "🥂 Degustazione",
+  "🥂 Verkostung bearbeiten": "🥂 Modifica degustazione",
   "🥂 Verkostung hinzufügen": "🥂 Aggiungi degustazione",
+  "🥂 Verkostungen": "🥂 Degustazioni",
   "🥃 Identität": "🥃 Identità",
   "🥃 Sammlung": "🥃 Collezione",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Collezione"
@@ -814,6 +974,7 @@ const CARD_I18N = {
   "Aktualisieren": "更新",
   "Aktueller geschätzter Wert": "現在の推定価値",
   "Alkoholgehalt (% vol)": "アルコール度数 (% vol)",
+  "Alle Arten": "すべての種類",
   "Alle Status": "すべてのステータス",
   "Alle Typen": "すべてのタイプ",
   "Allgemeine Notizen": "一般メモ",
@@ -821,13 +982,20 @@ const CARD_I18N = {
   "Alter (Jahre)": "熟成年数 (年)",
   "Analysiert das Etikett per KI — prüfe die Ergebnisse, bevor du speicherst.": "AIでラベルを解析します — 保存前に結果をご確認ください。",
   "Anfangsstatus": "初期ステータス",
+  "Anlass": "機会",
   "Antwort abgeschnitten — bitte mit einem schärferen Foto erneut versuchen.": "応答が途切れました — より鮮明な写真でもう一度お試しください。",
   "Antwort der KI nicht lesbar — bitte erneut versuchen.": "AIの応答を読み取れません — もう一度お試しください。",
   "Anzahl": "本数",
+  "Art": "種類",
   "Auf dem Foto wurden keine verwertbaren Informationen erkannt — bitte von Hand ergänzen.": "写真から利用可能な情報を認識できませんでした — 手動で入力してください。",
+  "Aufmachung": "外観",
   "Ausgewählte Felder übernehmen": "選択したフィールドを適用",
+  "Bar": "バー",
   "Barcode": "バーコード",
   "Batch": "バッチ",
+  "Bei Freunden": "友人宅",
+  "Beste zuerst": "評価の高い順",
+  "Bewertung": "評価",
   "Bewertung (/5)": "評価 (/5)",
   "Bis dahin funktioniert der Weg über die Galerie.": "それまでの間はギャラリーからの選択が利用できます。",
   "Datum": "日付",
@@ -841,9 +1009,11 @@ const CARD_I18N = {
   "Dieses Exemplar entfernen?": "このボトルを取り除きますか？",
   "Durchschnittsalter (Jahre)": "平均熟成年数 (年)",
   "Edition": "エディション",
+  "Eigene Flasche": "自分のボトル",
   "Einträge": "登録数",
   "Einträge,": "件、",
   "Einträgen angezeigt (": "件を表示 (",
+  "Einzelscores (0–5, 0,25er-Schritte)": "サブスコア (0–5、0.25刻み)",
   "Enddatum unbekannt": "終了日不明",
   "Entfernen": "取り除く",
   "Ergebnisse der Erkennung": "認識結果",
@@ -857,7 +1027,9 @@ const CARD_I18N = {
   "Feld(er) erkannt und automatisch übernommen — bitte prüfen und speichern.": "件のフィールドを認識して自動適用しました — 確認して保存してください。",
   "Feld(er) übernommen — bitte prüfen und speichern.": "件のフィールドを適用しました — 確認して保存してください。",
   "Felder werden automatisch in das Formular unten übernommen (außer bereits manuell ausgefüllte) — Häkchen anpassen, dann „Übernehmen“. Nichts wird gespeichert, bevor du das Formular abschickst.": "フィールドは下のフォームに自動反映されます（手動入力済みの項目を除く）— チェックを調整して「適用」を押してください。フォームを送信するまで保存されません。",
+  "Festival": "フェスティバル",
   "Finish (Cask Finish)": "フィニッシュ (カスクフィニッシュ)",
+  "Flasche": "ボトル",
   "Flaschen": "ボトル",
   "Flaschen)": "本)",
   "Flaschennummer": "ボトル番号",
@@ -870,7 +1042,10 @@ const CARD_I18N = {
   "Gaumen": "口当たり",
   "Gesamtkonfidenz:": "総合信頼度:",
   "Gesamtzahl produzierter Flaschen": "生産本数",
+  "Geschmack": "味わい",
+  "Gesellschaft": "同席者",
   "Geöffnet": "開封",
+  "Glas": "グラス",
   "Hinzufügen": "追加",
   "Hoch": "高",
   "Ja": "はい",
@@ -884,8 +1059,11 @@ const CARD_I18N = {
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "AIのAPIキーが未設定です — 統合の設定で登録するか、手動で入力してください。",
   "Kein Modell mit diesem API-Key erreichbar.": "このAPIキーでアクセスできるモデルがありません。",
   "Keine Einträge entsprechen diesen Filtern.": "このフィルターに一致する登録はありません。",
+  "Keine Verknüpfung": "リンクなし",
   "Kommentar": "コメント",
+  "Komplexität": "複雑さ",
   "Kühlfiltration": "チルフィルター",
+  "Laden": "店頭",
   "Lagerort": "保管場所",
   "Land": "国",
   "Leer": "空き",
@@ -903,11 +1081,18 @@ const CARD_I18N = {
   "Nase": "香り",
   "Natürliche Farbe": "天然着色なし",
   "Nein": "いいえ",
+  "Neueste zuerst": "新しい順",
   "Nicht angegeben": "未入力",
   "Nicht einsortiert": "未配置",
   "Niedrig": "低",
   "Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.": "まだウイスキーがありません — ➕ 追加を押してコレクションを始めましょう。",
+  "Noch keine Verkostungen — lege eine über „🥂 Verkostung“ an.": "まだテイスティングがありません — 「🥂 テイスティング」から追加してください。",
+  "Noch keine geleerten Flaschen oder Samples.": "空になったボトル/サンプルはまだありません。",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "まだ飲んだウイスキーがありません — ボトルを空きにするか、コレクション外のテイスティングを追加してください。",
+  "Nosing": "ノーズ",
+  "Offizielle Bewertung (/5)": "公式評価 (/5)",
+  "Offizielle/externe Noten": "公式/外部ノート",
+  "Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)": "公式/外部ノート（ブラインド — 開示後のみ表示）",
   "Ort der Verkostung": "テイスティング場所",
   "Persönliche Anmerkungen": "個人メモ",
   "Persönliche Bewertung (/5)": "個人評価 (/5)",
@@ -917,7 +1102,9 @@ const CARD_I18N = {
   "Region": "地方",
   "Reifungsdauer (Jahre)": "熟成期間 (年)",
   "Reifungsübersicht": "熟成の概要",
+  "Sample": "サンプル",
   "Schließen": "閉じる",
+  "Sonstiges": "その他",
   "Speichern": "保存",
   "Standort der Destillerie": "蒸留所の場所",
   "Tageslimit des KI-Anbieters überschritten — versuch es morgen erneut oder gib die Daten von Hand ein.": "AIプロバイダーの1日の上限に達しました — 明日もう一度お試しいただくか、手動で入力してください。",
@@ -930,11 +1117,16 @@ const CARD_I18N = {
   "Unbekannter Fehler.": "不明なエラー。",
   "Ungültiger Füllstand (0 bis 100).": "残量が無効です（0〜100）。",
   "Verbindungen (https) möglich. Das ist kein Fehler von WhiskyDB — ": "接続（https）でのみ可能です。これはWhiskyDBの不具合ではありません — ",
+  "Verknüpft mit": "リンク先",
+  "Verknüpfung zur Sammlung": "コレクションへのリンク",
   "Verkostet am": "テイスティング日",
   "Verkostung": "テイスティング",
+  "Verkostung als eigenes Ereignis — verknüpft mit einer Sammlungsflasche oder freistehend (Sample, Bar, Fremdflasche).": "テイスティングは独立した記録 — コレクションのボトルに紐づけるか、自由に（サンプル、バー、他人のボトル）。",
+  "Verkostungen": "テイスティング",
   "Versiegelt": "未開封",
   "Verwaltung deiner Whisky-Sammlung: detaillierte Einträge, Fotoerkennung per KI, Statistiken.": "ウイスキーコレクションを管理：詳細な記録、AIによる写真認識、統計。",
   "Volumen (ml)": "容量 (ml)",
+  "Wasser dazu": "加水",
   "Wert (aktueller Bestand)": "価値（現在の在庫）",
   "Whisky bearbeiten": "ウイスキーを編集",
   "Whisky hinzufügen": "ウイスキーを追加",
@@ -942,6 +1134,7 @@ const CARD_I18N = {
   "WhiskyDB — Sammlung": "WhiskyDB — コレクション",
   "Whiskybase-ID (optional)": "Whiskybase ID（任意）",
   "Whiskybase-Link (optional)": "Whiskybaseリンク（任意）",
+  "Wie lange offen (Min.)": "開封後の時間(分)",
   "Währung": "通貨",
   "Zeitüberschreitung — bitte erneut versuchen.": "タイムアウト — もう一度お試しください。",
   "Zur Sammlung hinzufügen": "コレクションに追加",
@@ -972,12 +1165,15 @@ const CARD_I18N = {
   "z. B. Wohnzimmerschrank": "例：リビングのキャビネット",
   "z. B. leicht, mittel, stark": "例：軽い、中程度、強い",
   "Öffnen": "開封する",
+  "Ø": "Ø",
+  "Ø gesamt": "総合 Ø",
   "✏️ Bearbeiten": "✏️ 編集",
   "➕ Exemplar hinzufügen": "➕ ボトルを追加",
   "➕ Hinzufügen": "➕ 追加",
   "⭐ Notizen & Medien": "⭐ メモとメディア",
   "🌍 Herkunft": "🌍 産地",
   "🏷️ Klassifikation": "🏷️ 分類",
+  "👃 Eigene Notizen": "👃 自分のメモ",
   "👃 Verkostung": "👃 テイスティング",
   "💰 Persönliche Sammlung": "💰 個人コレクション",
   "📊 Sammlungs-Statistiken": "📊 コレクション統計",
@@ -988,6 +1184,7 @@ const CARD_I18N = {
   "📷 Foto aufnehmen": "📷 写真を撮る",
   "🔎 Foto wird analysiert…": "🔎 写真を解析中…",
   "🔎 Name, Destillerie, Region…": "🔎 名前、蒸留所、地方…",
+  "🔓 Offizielle Noten aufdecken": "🔓 公式ノートを開示",
   "🔗 Externe Referenzen": "🔗 外部参照",
   "🔬 Eigenschaften": "🔬 特徴",
   "🖼️ Galerie": "🖼️ ギャラリー",
@@ -995,7 +1192,10 @@ const CARD_I18N = {
   "🛢️ Fassreifung": "🛢️ 樽熟成",
   "🥂 Außerhalb der Sammlung": "🥂 コレクション外",
   "🥂 Getrunkene": "🥂 飲んだウイスキー",
+  "🥂 Verkostung": "🥂 テイスティング",
+  "🥂 Verkostung bearbeiten": "🥂 テイスティングを編集",
   "🥂 Verkostung hinzufügen": "🥂 テイスティングを追加",
+  "🥂 Verkostungen": "🥂 テイスティング",
   "🥃 Identität": "🥃 基本",
   "🥃 Sammlung": "🥃 コレクション",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — コレクション"
@@ -1011,6 +1211,7 @@ const CARD_I18N = {
   "Aktualisieren": "업데이트",
   "Aktueller geschätzter Wert": "현재 추정 가치",
   "Alkoholgehalt (% vol)": "알코올 도수 (% vol)",
+  "Alle Arten": "모든 종류",
   "Alle Status": "모든 상태",
   "Alle Typen": "모든 타입",
   "Allgemeine Notizen": "일반 노트",
@@ -1018,13 +1219,20 @@ const CARD_I18N = {
   "Alter (Jahre)": "숙성 연수 (년)",
   "Analysiert das Etikett per KI — prüfe die Ergebnisse, bevor du speicherst.": "AI로 라벨을 분석합니다 — 저장하기 전에 결과를 확인하세요.",
   "Anfangsstatus": "초기 상태",
+  "Anlass": "계기",
   "Antwort abgeschnitten — bitte mit einem schärferen Foto erneut versuchen.": "응답이 잘렸습니다 — 더 선명한 사진으로 다시 시도해 주세요.",
   "Antwort der KI nicht lesbar — bitte erneut versuchen.": "AI 응답을 읽을 수 없습니다 — 다시 시도해 주세요.",
   "Anzahl": "수량",
+  "Art": "종류",
   "Auf dem Foto wurden keine verwertbaren Informationen erkannt — bitte von Hand ergänzen.": "사진에서 사용 가능한 정보를 인식하지 못했습니다 — 직접 입력해 주세요.",
+  "Aufmachung": "외관",
   "Ausgewählte Felder übernehmen": "선택한 항목 적용",
+  "Bar": "바",
   "Barcode": "바코드",
   "Batch": "배치",
+  "Bei Freunden": "친구 집",
+  "Beste zuerst": "평점 높은순",
+  "Bewertung": "평점",
   "Bewertung (/5)": "평점 (/5)",
   "Bis dahin funktioniert der Weg über die Galerie.": "그동안은 갤러리 경로를 이용할 수 있습니다.",
   "Datum": "날짜",
@@ -1038,9 +1246,11 @@ const CARD_I18N = {
   "Dieses Exemplar entfernen?": "이 병을 제거할까요?",
   "Durchschnittsalter (Jahre)": "평균 숙성 연수 (년)",
   "Edition": "에디션",
+  "Eigene Flasche": "내 병",
   "Einträge": "항목",
   "Einträge,": "개 항목,",
   "Einträgen angezeigt (": "개 항목 표시 (",
+  "Einzelscores (0–5, 0,25er-Schritte)": "하위 점수 (0–5, 0.25 단위)",
   "Enddatum unbekannt": "종료일 미상",
   "Entfernen": "제거",
   "Ergebnisse der Erkennung": "인식 결과",
@@ -1054,7 +1264,9 @@ const CARD_I18N = {
   "Feld(er) erkannt und automatisch übernommen — bitte prüfen und speichern.": "개 항목을 인식하여 자동 적용했습니다 — 확인 후 저장하세요.",
   "Feld(er) übernommen — bitte prüfen und speichern.": "개 항목을 적용했습니다 — 확인 후 저장하세요.",
   "Felder werden automatisch in das Formular unten übernommen (außer bereits manuell ausgefüllte) — Häkchen anpassen, dann „Übernehmen“. Nichts wird gespeichert, bevor du das Formular abschickst.": "항목이 아래 양식에 자동으로 반영됩니다(이미 직접 입력한 항목 제외) — 체크를 조정한 뒤 «적용»을 누르세요. 양식을 제출하기 전까지 저장되지 않습니다.",
+  "Festival": "페스티벌",
   "Finish (Cask Finish)": "피니시 (캐스크 피니시)",
+  "Flasche": "병",
   "Flaschen": "병",
   "Flaschen)": "병)",
   "Flaschennummer": "병 번호",
@@ -1067,7 +1279,10 @@ const CARD_I18N = {
   "Gaumen": "팔레트",
   "Gesamtkonfidenz:": "전체 신뢰도:",
   "Gesamtzahl produzierter Flaschen": "총 생산 병수",
+  "Geschmack": "맛",
+  "Gesellschaft": "동행",
   "Geöffnet": "개봉",
+  "Glas": "잔",
   "Hinzufügen": "추가",
   "Hoch": "높음",
   "Ja": "예",
@@ -1081,8 +1296,11 @@ const CARD_I18N = {
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "AI API 키가 설정되지 않았습니다 — 통합 설정에서 입력하거나 직접 입력해 주세요.",
   "Kein Modell mit diesem API-Key erreichbar.": "이 API 키로 접근 가능한 모델이 없습니다.",
   "Keine Einträge entsprechen diesen Filtern.": "이 필터에 일치하는 항목이 없습니다.",
+  "Keine Verknüpfung": "연결 없음",
   "Kommentar": "코멘트",
+  "Komplexität": "복잡성",
   "Kühlfiltration": "칠 필터링",
+  "Laden": "매장",
   "Lagerort": "보관 장소",
   "Land": "국가",
   "Leer": "빈 병",
@@ -1100,11 +1318,18 @@ const CARD_I18N = {
   "Nase": "향",
   "Natürliche Farbe": "천연 색소",
   "Nein": "아니요",
+  "Neueste zuerst": "최신순",
   "Nicht angegeben": "미지정",
   "Nicht einsortiert": "미배치",
   "Niedrig": "낮음",
   "Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.": "아직 위스키가 없습니다 — ➕ 추가를 눌러 컬렉션을 시작하세요.",
+  "Noch keine Verkostungen — lege eine über „🥂 Verkostung“ an.": "아직 테이스팅이 없습니다 — \"🥂 테이스팅\"으로 추가하세요.",
+  "Noch keine geleerten Flaschen oder Samples.": "비어 있는 병이나 샘플이 아직 없습니다.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "아직 마신 위스키가 없습니다 — 병을 빈 병으로 표시하거나 컬렉션 외 테이스팅을 추가하세요.",
+  "Nosing": "향",
+  "Offizielle Bewertung (/5)": "공식 평점 (/5)",
+  "Offizielle/externe Noten": "공식/외부 노트",
+  "Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)": "공식/외부 노트(블라인드 — 공개 후 표시)",
   "Ort der Verkostung": "테이스팅 장소",
   "Persönliche Anmerkungen": "개인 메모",
   "Persönliche Bewertung (/5)": "개인 평점 (/5)",
@@ -1114,7 +1339,9 @@ const CARD_I18N = {
   "Region": "지역",
   "Reifungsdauer (Jahre)": "숙성 기간 (년)",
   "Reifungsübersicht": "숙성 개요",
+  "Sample": "샘플",
   "Schließen": "닫기",
+  "Sonstiges": "기타",
   "Speichern": "저장",
   "Standort der Destillerie": "증류소 위치",
   "Tageslimit des KI-Anbieters überschritten — versuch es morgen erneut oder gib die Daten von Hand ein.": "AI 제공자의 일일 한도를 초과했습니다 — 내일 다시 시도하거나 직접 입력해 주세요.",
@@ -1127,11 +1354,16 @@ const CARD_I18N = {
   "Unbekannter Fehler.": "알 수 없는 오류.",
   "Ungültiger Füllstand (0 bis 100).": "잔량이 잘못되었습니다 (0~100).",
   "Verbindungen (https) möglich. Das ist kein Fehler von WhiskyDB — ": "(https)에서만 가능합니다. WhiskyDB의 오류가 아닙니다 — ",
+  "Verknüpft mit": "연결됨",
+  "Verknüpfung zur Sammlung": "컬렉션 연결",
   "Verkostet am": "시음일",
   "Verkostung": "테이스팅",
+  "Verkostung als eigenes Ereignis — verknüpft mit einer Sammlungsflasche oder freistehend (Sample, Bar, Fremdflasche).": "테이스팅은 독립된 기록 — 컬렉션 병과 연결하거나 자유롭게(샘플, 바, 타인 병).",
+  "Verkostungen": "테이스팅",
   "Versiegelt": "밀봉",
   "Verwaltung deiner Whisky-Sammlung: detaillierte Einträge, Fotoerkennung per KI, Statistiken.": "위스키 컬렉션 관리: 상세 항목, AI 사진 인식, 통계.",
   "Volumen (ml)": "용량 (ml)",
+  "Wasser dazu": "물 추가",
   "Wert (aktueller Bestand)": "가치 (현재 재고)",
   "Whisky bearbeiten": "위스키 편집",
   "Whisky hinzufügen": "위스키 추가",
@@ -1139,6 +1371,7 @@ const CARD_I18N = {
   "WhiskyDB — Sammlung": "WhiskyDB — 컬렉션",
   "Whiskybase-ID (optional)": "Whiskybase ID (선택)",
   "Whiskybase-Link (optional)": "Whiskybase 링크 (선택)",
+  "Wie lange offen (Min.)": "열린 시간(분)",
   "Währung": "통화",
   "Zeitüberschreitung — bitte erneut versuchen.": "시간 초과 — 다시 시도해 주세요.",
   "Zur Sammlung hinzufügen": "컬렉션에 추가",
@@ -1169,12 +1402,15 @@ const CARD_I18N = {
   "z. B. Wohnzimmerschrank": "예: 거실 장식장",
   "z. B. leicht, mittel, stark": "예: 약함, 중간, 강함",
   "Öffnen": "개봉하기",
+  "Ø": "Ø",
+  "Ø gesamt": "종합 Ø",
   "✏️ Bearbeiten": "✏️ 편집",
   "➕ Exemplar hinzufügen": "➕ 병 추가",
   "➕ Hinzufügen": "➕ 추가",
   "⭐ Notizen & Medien": "⭐ 노트 및 미디어",
   "🌍 Herkunft": "🌍 원산지",
   "🏷️ Klassifikation": "🏷️ 분류",
+  "👃 Eigene Notizen": "👃 내 노트",
   "👃 Verkostung": "👃 테이스팅",
   "💰 Persönliche Sammlung": "💰 개인 컬렉션",
   "📊 Sammlungs-Statistiken": "📊 컬렉션 통계",
@@ -1185,6 +1421,7 @@ const CARD_I18N = {
   "📷 Foto aufnehmen": "📷 사진 촬영",
   "🔎 Foto wird analysiert…": "🔎 사진 분석 중…",
   "🔎 Name, Destillerie, Region…": "🔎 이름, 증류소, 지역…",
+  "🔓 Offizielle Noten aufdecken": "🔓 공식 노트 공개",
   "🔗 Externe Referenzen": "🔗 외부 참조",
   "🔬 Eigenschaften": "🔬 특성",
   "🖼️ Galerie": "🖼️ 갤러리",
@@ -1192,7 +1429,10 @@ const CARD_I18N = {
   "🛢️ Fassreifung": "🛢️ 오크통 숙성",
   "🥂 Außerhalb der Sammlung": "🥂 컬렉션 외",
   "🥂 Getrunkene": "🥂 마신 위스키",
+  "🥂 Verkostung": "🥂 테이스팅",
+  "🥂 Verkostung bearbeiten": "🥂 테이스팅 편집",
   "🥂 Verkostung hinzufügen": "🥂 테이스팅 추가",
+  "🥂 Verkostungen": "🥂 테이스팅",
   "🥃 Identität": "🥃 기본",
   "🥃 Sammlung": "🥃 컬렉션",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — 컬렉션"
@@ -1208,6 +1448,7 @@ const CARD_I18N = {
   "Aktualisieren": "Bijwerken",
   "Aktueller geschätzter Wert": "Huidige geschatte waarde",
   "Alkoholgehalt (% vol)": "Alcoholgehalte (% vol)",
+  "Alle Arten": "Alle soorten",
   "Alle Status": "Alle statussen",
   "Alle Typen": "Alle types",
   "Allgemeine Notizen": "Algemene notities",
@@ -1215,13 +1456,20 @@ const CARD_I18N = {
   "Alter (Jahre)": "Leeftijd (jaar)",
   "Analysiert das Etikett per KI — prüfe die Ergebnisse, bevor du speicherst.": "Analyseert het etiket met AI — controleer de resultaten voordat je opslaat.",
   "Anfangsstatus": "Beginstatus",
+  "Anlass": "Gelegenheid",
   "Antwort abgeschnitten — bitte mit einem schärferen Foto erneut versuchen.": "Antwoord afgekapt — probeer het opnieuw met een scherpere foto.",
   "Antwort der KI nicht lesbar — bitte erneut versuchen.": "AI-antwoord onleesbaar — probeer het opnieuw.",
   "Anzahl": "Aantal",
+  "Art": "Soort",
   "Auf dem Foto wurden keine verwertbaren Informationen erkannt — bitte von Hand ergänzen.": "Er zijn geen bruikbare gegevens herkend op de foto — vul zelf aan.",
+  "Aufmachung": "Presentatie",
   "Ausgewählte Felder übernehmen": "Geselecteerde velden toepassen",
+  "Bar": "Bar",
   "Barcode": "Barcode",
   "Batch": "Batch",
+  "Bei Freunden": "Bij vrienden",
+  "Beste zuerst": "Beste eerst",
+  "Bewertung": "Beoordeling",
   "Bewertung (/5)": "Beoordeling (/5)",
   "Bis dahin funktioniert der Weg über die Galerie.": "Tot die tijd blijft de galerij-route werken.",
   "Datum": "Datum",
@@ -1235,9 +1483,11 @@ const CARD_I18N = {
   "Dieses Exemplar entfernen?": "Deze fles verwijderen?",
   "Durchschnittsalter (Jahre)": "Gemiddelde leeftijd (jaar)",
   "Edition": "Editie",
+  "Eigene Flasche": "Eigen fles",
   "Einträge": "Vermeldingen",
   "Einträge,": "vermeldingen,",
   "Einträgen angezeigt (": "vermeldingen getoond (",
+  "Einzelscores (0–5, 0,25er-Schritte)": "Subscores (0–5, stappen van 0,25)",
   "Enddatum unbekannt": "Einddatum onbekend",
   "Entfernen": "Verwijderen",
   "Ergebnisse der Erkennung": "Herkenningsresultaten",
@@ -1251,7 +1501,9 @@ const CARD_I18N = {
   "Feld(er) erkannt und automatisch übernommen — bitte prüfen und speichern.": "veld(en) herkend en automatisch toegepast — controleer en sla op.",
   "Feld(er) übernommen — bitte prüfen und speichern.": "veld(en) toegepast — controleer en sla op.",
   "Felder werden automatisch in das Formular unten übernommen (außer bereits manuell ausgefüllte) — Häkchen anpassen, dann „Übernehmen“. Nichts wird gespeichert, bevor du das Formular abschickst.": "Velden worden automatisch overgenomen in het formulier hieronder (behalve degene die je al handmatig invulde) — pas de vinkjes aan en klik op «Toepassen». Er wordt niets opgeslagen voordat je het formulier verzendt.",
+  "Festival": "Festival",
   "Finish (Cask Finish)": "Finish (Cask Finish)",
+  "Flasche": "Fles",
   "Flaschen": "Flessen",
   "Flaschen)": "flessen)",
   "Flaschennummer": "Flesnummer",
@@ -1264,7 +1516,10 @@ const CARD_I18N = {
   "Gaumen": "Smaak",
   "Gesamtkonfidenz:": "Totale betrouwbaarheid:",
   "Gesamtzahl produzierter Flaschen": "Totaal aantal geproduceerde flessen",
+  "Geschmack": "Smaak",
+  "Gesellschaft": "Gezelschap",
   "Geöffnet": "Geopend",
+  "Glas": "Glas",
   "Hinzufügen": "Toevoegen",
   "Hoch": "Hoog",
   "Ja": "Ja",
@@ -1278,8 +1533,11 @@ const CARD_I18N = {
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Geen AI-API-sleutel ingesteld — stel die in bij de integratie-instellingen of vul de gegevens handmatig in.",
   "Kein Modell mit diesem API-Key erreichbar.": "Geen model bereikbaar met deze API-sleutel.",
   "Keine Einträge entsprechen diesen Filtern.": "Geen vermeldingen voldoen aan deze filters.",
+  "Keine Verknüpfung": "Geen koppeling",
   "Kommentar": "Opmerking",
+  "Komplexität": "Complexiteit",
   "Kühlfiltration": "Koude filtratie",
+  "Laden": "Winkel",
   "Lagerort": "Bewaarplaats",
   "Land": "Land",
   "Leer": "Leeg",
@@ -1297,11 +1555,18 @@ const CARD_I18N = {
   "Nase": "Neus",
   "Natürliche Farbe": "Natuurlijke kleur",
   "Nein": "Nee",
+  "Neueste zuerst": "Nieuwste eerst",
   "Nicht angegeben": "Niet opgegeven",
   "Nicht einsortiert": "Niet ingedeeld",
   "Niedrig": "Laag",
   "Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.": "Nog geen whisky — klik op ➕ Toevoegen om je collectie te starten.",
+  "Noch keine Verkostungen — lege eine über „🥂 Verkostung“ an.": "Nog geen proeverijen — voeg er een toe via \"🥂 Proeverij\".",
+  "Noch keine geleerten Flaschen oder Samples.": "Nog geen lege flessen of samples.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Nog geen gedronken whisky's — markeer een fles als leeg of voeg een proeverij buiten je collectie toe.",
+  "Nosing": "Neus",
+  "Offizielle Bewertung (/5)": "Officiële beoordeling (/5)",
+  "Offizielle/externe Noten": "Officiële/externe notities",
+  "Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)": "Officiële/externe notities (blind — pas na onthulling zichtbaar)",
   "Ort der Verkostung": "Locatie van de proeverij",
   "Persönliche Anmerkungen": "Persoonlijke notities",
   "Persönliche Bewertung (/5)": "Persoonlijke beoordeling (/5)",
@@ -1311,7 +1576,9 @@ const CARD_I18N = {
   "Region": "Regio",
   "Reifungsdauer (Jahre)": "Rijping (jaar)",
   "Reifungsübersicht": "Rijpingsoverzicht",
+  "Sample": "Sample",
   "Schließen": "Sluiten",
+  "Sonstiges": "Overig",
   "Speichern": "Opslaan",
   "Standort der Destillerie": "Locatie van de distilleerderij",
   "Tageslimit des KI-Anbieters überschritten — versuch es morgen erneut oder gib die Daten von Hand ein.": "Daglimiet van de AI-aanbieder overschreden — probeer het morgen opnieuw of vul de gegevens handmatig in.",
@@ -1324,11 +1591,16 @@ const CARD_I18N = {
   "Unbekannter Fehler.": "Onbekende fout.",
   "Ungültiger Füllstand (0 bis 100).": "Ongeldig vulniveau (0 tot 100).",
   "Verbindungen (https) möglich. Das ist kein Fehler von WhiskyDB — ": "beveiligde verbinding (https). Dit is geen fout van WhiskyDB — ",
+  "Verknüpft mit": "Gekoppeld aan",
+  "Verknüpfung zur Sammlung": "Koppeling met collectie",
   "Verkostet am": "Geproefd op",
   "Verkostung": "Proeverij",
+  "Verkostung als eigenes Ereignis — verknüpft mit einer Sammlungsflasche oder freistehend (Sample, Bar, Fremdflasche).": "Een proeverij als eigen gebeurtenis — gekoppeld aan een collectie-fles of los (sample, bar, andermans fles).",
+  "Verkostungen": "proeverijen",
   "Versiegelt": "Verzegeld",
   "Verwaltung deiner Whisky-Sammlung: detaillierte Einträge, Fotoerkennung per KI, Statistiken.": "Beheer je whiskycollectie: gedetailleerde vermeldingen, AI-fotoherkenning, statistieken.",
   "Volumen (ml)": "Volume (ml)",
+  "Wasser dazu": "Water toegevoegd",
   "Wert (aktueller Bestand)": "Waarde (huidige voorraad)",
   "Whisky bearbeiten": "Whisky bewerken",
   "Whisky hinzufügen": "Whisky toevoegen",
@@ -1336,6 +1608,7 @@ const CARD_I18N = {
   "WhiskyDB — Sammlung": "WhiskyDB — Collectie",
   "Whiskybase-ID (optional)": "Whiskybase-ID (optioneel)",
   "Whiskybase-Link (optional)": "Whiskybase-link (optioneel)",
+  "Wie lange offen (Min.)": "Open sinds (min)",
   "Währung": "Valuta",
   "Zeitüberschreitung — bitte erneut versuchen.": "Time-out — probeer het opnieuw.",
   "Zur Sammlung hinzufügen": "Aan collectie toevoegen",
@@ -1366,12 +1639,15 @@ const CARD_I18N = {
   "z. B. Wohnzimmerschrank": "bv. woonkamerkast",
   "z. B. leicht, mittel, stark": "bv. licht, medium, sterk",
   "Öffnen": "Openen",
+  "Ø": "Ø",
+  "Ø gesamt": "Totaal Ø",
   "✏️ Bearbeiten": "✏️ Bewerken",
   "➕ Exemplar hinzufügen": "➕ Fles toevoegen",
   "➕ Hinzufügen": "➕ Toevoegen",
   "⭐ Notizen & Medien": "⭐ Notities & media",
   "🌍 Herkunft": "🌍 Herkomst",
   "🏷️ Klassifikation": "🏷️ Classificatie",
+  "👃 Eigene Notizen": "👃 Eigen notities",
   "👃 Verkostung": "👃 Proeverij",
   "💰 Persönliche Sammlung": "💰 Persoonlijke collectie",
   "📊 Sammlungs-Statistiken": "📊 Collectiestatistieken",
@@ -1382,6 +1658,7 @@ const CARD_I18N = {
   "📷 Foto aufnehmen": "📷 Foto maken",
   "🔎 Foto wird analysiert…": "🔎 Foto wordt geanalyseerd…",
   "🔎 Name, Destillerie, Region…": "🔎 Naam, distilleerderij, regio…",
+  "🔓 Offizielle Noten aufdecken": "🔓 Officiële notities onthullen",
   "🔗 Externe Referenzen": "🔗 Externe referenties",
   "🔬 Eigenschaften": "🔬 Eigenschappen",
   "🖼️ Galerie": "🖼️ Galerij",
@@ -1389,7 +1666,10 @@ const CARD_I18N = {
   "🛢️ Fassreifung": "🛢️ Vatrijping",
   "🥂 Außerhalb der Sammlung": "🥂 Buiten de collectie",
   "🥂 Getrunkene": "🥂 Gedronken",
+  "🥂 Verkostung": "🥂 Proeverij",
+  "🥂 Verkostung bearbeiten": "🥂 Proeverij bewerken",
   "🥂 Verkostung hinzufügen": "🥂 Proeverij toevoegen",
+  "🥂 Verkostungen": "🥂 Proeverijen",
   "🥃 Identität": "🥃 Identiteit",
   "🥃 Sammlung": "🥃 Collectie",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Collectie"
@@ -1405,6 +1685,7 @@ const CARD_I18N = {
   "Aktualisieren": "Aktualizuj",
   "Aktueller geschätzter Wert": "Aktualna szacowana wartość",
   "Alkoholgehalt (% vol)": "Zawartość alkoholu (% obj.)",
+  "Alle Arten": "Wszystkie rodzaje",
   "Alle Status": "Wszystkie statusy",
   "Alle Typen": "Wszystkie typy",
   "Allgemeine Notizen": "Notatki ogólne",
@@ -1412,13 +1693,20 @@ const CARD_I18N = {
   "Alter (Jahre)": "Wiek (lata)",
   "Analysiert das Etikett per KI — prüfe die Ergebnisse, bevor du speicherst.": "Analizuje etykietę za pomocą AI — sprawdź wyniki przed zapisaniem.",
   "Anfangsstatus": "Status początkowy",
+  "Anlass": "Okazja",
   "Antwort abgeschnitten — bitte mit einem schärferen Foto erneut versuchen.": "Odpowiedź ucięta — spróbuj ponownie z ostrzejszym zdjęciem.",
   "Antwort der KI nicht lesbar — bitte erneut versuchen.": "Odpowiedź AI nieczytelna — spróbuj ponownie.",
   "Anzahl": "Liczba",
+  "Art": "Rodzaj",
   "Auf dem Foto wurden keine verwertbaren Informationen erkannt — bitte von Hand ergänzen.": "Na zdjęciu nie rozpoznano żadnych użytecznych informacji — uzupełnij ręcznie.",
+  "Aufmachung": "Prezentacja",
   "Ausgewählte Felder übernehmen": "Zastosuj zaznaczone pola",
+  "Bar": "Bar",
   "Barcode": "Kod kreskowy",
   "Batch": "Batch",
+  "Bei Freunden": "U znajomych",
+  "Beste zuerst": "Najlepsze pierwsze",
+  "Bewertung": "Ocena",
   "Bewertung (/5)": "Ocena (/5)",
   "Bis dahin funktioniert der Weg über die Galerie.": "Do tego czasu działa ścieżka przez galerię.",
   "Datum": "Data",
@@ -1432,9 +1720,11 @@ const CARD_I18N = {
   "Dieses Exemplar entfernen?": "Usunąć tę butelkę?",
   "Durchschnittsalter (Jahre)": "Średni wiek (lata)",
   "Edition": "Edycja",
+  "Eigene Flasche": "Własna butelka",
   "Einträge": "Wpisy",
   "Einträge,": "wpisy,",
   "Einträgen angezeigt (": "wpisów wyświetlonych (",
+  "Einzelscores (0–5, 0,25er-Schritte)": "Sub-oceny (0–5, co 0,25)",
   "Enddatum unbekannt": "Data zakończenia nieznana",
   "Entfernen": "Usuń",
   "Ergebnisse der Erkennung": "Wyniki rozpoznawania",
@@ -1448,7 +1738,9 @@ const CARD_I18N = {
   "Feld(er) erkannt und automatisch übernommen — bitte prüfen und speichern.": "pól rozpoznanych i automatycznie przeniesionych — sprawdź i zapisz.",
   "Feld(er) übernommen — bitte prüfen und speichern.": "pól przeniesionych — sprawdź i zapisz.",
   "Felder werden automatisch in das Formular unten übernommen (außer bereits manuell ausgefüllte) — Häkchen anpassen, dann „Übernehmen“. Nichts wird gespeichert, bevor du das Formular abschickst.": "Pola są automatycznie przenoszone do formularza poniżej (poza już wypełnionymi ręcznie) — dostosuj zaznaczenia, a potem kliknij «Zastosuj». Nic nie zostanie zapisane, dopóki nie wyślesz formularza.",
+  "Festival": "Festiwal",
   "Finish (Cask Finish)": "Finish (Cask Finish)",
+  "Flasche": "Butelka",
   "Flaschen": "Butelki",
   "Flaschen)": "butelek)",
   "Flaschennummer": "Numer butelki",
@@ -1461,7 +1753,10 @@ const CARD_I18N = {
   "Gaumen": "Podniebienie",
   "Gesamtkonfidenz:": "Ogólne zaufanie:",
   "Gesamtzahl produzierter Flaschen": "Łączna liczba wyprodukowanych butelek",
+  "Geschmack": "Smak",
+  "Gesellschaft": "Towarzystwo",
   "Geöffnet": "Otwarta",
+  "Glas": "Kieliszek",
   "Hinzufügen": "Dodaj",
   "Hoch": "Wysokie",
   "Ja": "Tak",
@@ -1475,8 +1770,11 @@ const CARD_I18N = {
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Brak skonfigurowanego klucza API dla AI — ustaw go w ustawieniach integracji lub wprowadź dane ręcznie.",
   "Kein Modell mit diesem API-Key erreichbar.": "Brak modelu dostępnego z tym kluczem API.",
   "Keine Einträge entsprechen diesen Filtern.": "Żaden wpis nie pasuje do tych filtrów.",
+  "Keine Verknüpfung": "Brak powiązania",
   "Kommentar": "Komentarz",
+  "Komplexität": "Złożoność",
   "Kühlfiltration": "Filtrowanie na zimno",
+  "Laden": "Sklep",
   "Lagerort": "Miejsce przechowywania",
   "Land": "Kraj",
   "Leer": "Pusta",
@@ -1494,11 +1792,18 @@ const CARD_I18N = {
   "Nase": "Nos",
   "Natürliche Farbe": "Naturalny kolor",
   "Nein": "Nie",
+  "Neueste zuerst": "Najnowsze pierwsze",
   "Nicht angegeben": "Nie podano",
   "Nicht einsortiert": "Nie umieszczona",
   "Niedrig": "Niskie",
   "Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.": "Nie ma jeszcze żadnej whisky — kliknij ➕ Dodaj, aby rozpocząć kolekcję.",
+  "Noch keine Verkostungen — lege eine über „🥂 Verkostung“ an.": "Brak degustacji — dodaj jedną przez „🥂 Degustacja\".",
+  "Noch keine geleerten Flaschen oder Samples.": "Nie ma jeszcze opróżnionych butelek ani próbek.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Nie ma jeszcze wypitych whisky — oznacz butelkę jako pustą lub dodaj degustację poza kolekcją.",
+  "Nosing": "Nos",
+  "Offizielle Bewertung (/5)": "Oficjalna ocena (/5)",
+  "Offizielle/externe Noten": "Oficjalne/zewnętrzne noty",
+  "Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)": "Oficjalne/zewnętrzne noty (na ślepo — widoczne po odkryciu)",
   "Ort der Verkostung": "Miejsce degustacji",
   "Persönliche Anmerkungen": "Uwagi osobiste",
   "Persönliche Bewertung (/5)": "Ocena osobista (/5)",
@@ -1508,7 +1813,9 @@ const CARD_I18N = {
   "Region": "Region",
   "Reifungsdauer (Jahre)": "Czas leżakowania (lata)",
   "Reifungsübersicht": "Podsumowanie leżakowania",
+  "Sample": "Sample",
   "Schließen": "Zamknij",
+  "Sonstiges": "Inne",
   "Speichern": "Zapisz",
   "Standort der Destillerie": "Lokalizacja destylarni",
   "Tageslimit des KI-Anbieters überschritten — versuch es morgen erneut oder gib die Daten von Hand ein.": "Dzienny limit dostawcy AI przekroczony — spróbuj jutro lub wprowadź dane ręcznie.",
@@ -1521,11 +1828,16 @@ const CARD_I18N = {
   "Unbekannter Fehler.": "Nieznany błąd.",
   "Ungültiger Füllstand (0 bis 100).": "Nieprawidłowy poziom (0–100).",
   "Verbindungen (https) möglich. Das ist kein Fehler von WhiskyDB — ": "bezpieczne połączenie (https). To nie jest błąd WhiskyDB — ",
+  "Verknüpft mit": "Powiązane z",
+  "Verknüpfung zur Sammlung": "Powiązanie z kolekcją",
   "Verkostet am": "Degustowane",
   "Verkostung": "Degustacja",
+  "Verkostung als eigenes Ereignis — verknüpft mit einer Sammlungsflasche oder freistehend (Sample, Bar, Fremdflasche).": "Degustacja jako osobne wydarzenie — powiązana z butelką kolekcji lub luźna (sample, bar, cudza butelka).",
+  "Verkostungen": "degustacje",
   "Versiegelt": "Zakorkowana",
   "Verwaltung deiner Whisky-Sammlung: detaillierte Einträge, Fotoerkennung per KI, Statistiken.": "Zarządzaj swoją kolekcją whisky: szczegółowe wpisy, rozpoznawanie zdjęć przez AI, statystyki.",
   "Volumen (ml)": "Pojemność (ml)",
+  "Wasser dazu": "Dodana woda",
   "Wert (aktueller Bestand)": "Wartość (aktualne zapasy)",
   "Whisky bearbeiten": "Edytuj whisky",
   "Whisky hinzufügen": "Dodaj whisky",
@@ -1533,6 +1845,7 @@ const CARD_I18N = {
   "WhiskyDB — Sammlung": "WhiskyDB — Kolekcja",
   "Whiskybase-ID (optional)": "ID Whiskybase (opcjonalnie)",
   "Whiskybase-Link (optional)": "Link Whiskybase (opcjonalnie)",
+  "Wie lange offen (Min.)": "Otwarta od (min)",
   "Währung": "Waluta",
   "Zeitüberschreitung — bitte erneut versuchen.": "Przekroczono czas — spróbuj ponownie.",
   "Zur Sammlung hinzufügen": "Dodaj do kolekcji",
@@ -1563,12 +1876,15 @@ const CARD_I18N = {
   "z. B. Wohnzimmerschrank": "np. szafka w salonie",
   "z. B. leicht, mittel, stark": "np. lekki, średni, mocny",
   "Öffnen": "Otwórz",
+  "Ø": "Ø",
+  "Ø gesamt": "Ø łącznie",
   "✏️ Bearbeiten": "✏️ Edytuj",
   "➕ Exemplar hinzufügen": "➕ Dodaj butelkę",
   "➕ Hinzufügen": "➕ Dodaj",
   "⭐ Notizen & Medien": "⭐ Notatki i multimedia",
   "🌍 Herkunft": "🌍 Pochodzenie",
   "🏷️ Klassifikation": "🏷️ Klasyfikacja",
+  "👃 Eigene Notizen": "👃 Własne notatki",
   "👃 Verkostung": "👃 Degustacja",
   "💰 Persönliche Sammlung": "💰 Kolekcja osobista",
   "📊 Sammlungs-Statistiken": "📊 Statystyki kolekcji",
@@ -1579,6 +1895,7 @@ const CARD_I18N = {
   "📷 Foto aufnehmen": "📷 Zrób zdjęcie",
   "🔎 Foto wird analysiert…": "🔎 Analizowanie zdjęcia…",
   "🔎 Name, Destillerie, Region…": "🔎 Nazwa, destylarnia, region…",
+  "🔓 Offizielle Noten aufdecken": "🔓 Odkryj oficjalne noty",
   "🔗 Externe Referenzen": "🔗 Referencje zewnętrzne",
   "🔬 Eigenschaften": "🔬 Właściwości",
   "🖼️ Galerie": "🖼️ Galeria",
@@ -1586,7 +1903,10 @@ const CARD_I18N = {
   "🛢️ Fassreifung": "🛢️ Leżakowanie w beczce",
   "🥂 Außerhalb der Sammlung": "🥂 Poza kolekcją",
   "🥂 Getrunkene": "🥂 Wypite",
+  "🥂 Verkostung": "🥂 Degustacja",
+  "🥂 Verkostung bearbeiten": "🥂 Edytuj degustację",
   "🥂 Verkostung hinzufügen": "🥂 Dodaj degustację",
+  "🥂 Verkostungen": "🥂 Degustacje",
   "🥃 Identität": "🥃 Tożsamość",
   "🥃 Sammlung": "🥃 Kolekcja",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Kolekcja"
@@ -1602,6 +1922,7 @@ const CARD_I18N = {
   "Aktualisieren": "Atualizar",
   "Aktueller geschätzter Wert": "Valor atual estimado",
   "Alkoholgehalt (% vol)": "Teor alcoólico (% vol)",
+  "Alle Arten": "Todos os tipos",
   "Alle Status": "Todos os status",
   "Alle Typen": "Todos os tipos",
   "Allgemeine Notizen": "Notas gerais",
@@ -1609,13 +1930,20 @@ const CARD_I18N = {
   "Alter (Jahre)": "Idade (anos)",
   "Analysiert das Etikett per KI — prüfe die Ergebnisse, bevor du speicherst.": "Analisa o rótulo com IA — confira os resultados antes de salvar.",
   "Anfangsstatus": "Status inicial",
+  "Anlass": "Ocasião",
   "Antwort abgeschnitten — bitte mit einem schärferen Foto erneut versuchen.": "Resposta truncada — tente novamente com uma foto mais nítida.",
   "Antwort der KI nicht lesbar — bitte erneut versuchen.": "Resposta da IA ilegível — tente novamente.",
   "Anzahl": "Quantidade",
+  "Art": "Tipo",
   "Auf dem Foto wurden keine verwertbaren Informationen erkannt — bitte von Hand ergänzen.": "Nenhuma informação utilizável reconhecida na foto — preencha manualmente.",
+  "Aufmachung": "Apresentação",
   "Ausgewählte Felder übernehmen": "Aplicar campos selecionados",
+  "Bar": "Bar",
   "Barcode": "Código de barras",
   "Batch": "Lote",
+  "Bei Freunden": "Na casa de amigos",
+  "Beste zuerst": "Melhores primeiro",
+  "Bewertung": "Avaliação",
   "Bewertung (/5)": "Avaliação (/5)",
   "Bis dahin funktioniert der Weg über die Galerie.": "Até lá, o caminho pela galeria continua funcionando.",
   "Datum": "Data",
@@ -1629,9 +1957,11 @@ const CARD_I18N = {
   "Dieses Exemplar entfernen?": "Remover esta garrafa?",
   "Durchschnittsalter (Jahre)": "Idade média (anos)",
   "Edition": "Edição",
+  "Eigene Flasche": "Garrafa própria",
   "Einträge": "Registros",
   "Einträge,": "registros,",
   "Einträgen angezeigt (": "registros exibidos (",
+  "Einzelscores (0–5, 0,25er-Schritte)": "Subnotas (0–5, passos de 0,25)",
   "Enddatum unbekannt": "Data de término desconhecida",
   "Entfernen": "Remover",
   "Ergebnisse der Erkennung": "Resultados do reconhecimento",
@@ -1645,7 +1975,9 @@ const CARD_I18N = {
   "Feld(er) erkannt und automatisch übernommen — bitte prüfen und speichern.": "campo(s) reconhecido(s) e aplicado(s) automaticamente — revise e salve.",
   "Feld(er) übernommen — bitte prüfen und speichern.": "campo(s) aplicado(s) — revise e salve.",
   "Felder werden automatisch in das Formular unten übernommen (außer bereits manuell ausgefüllte) — Häkchen anpassen, dann „Übernehmen“. Nichts wird gespeichert, bevor du das Formular abschickst.": "Os campos são aplicados automaticamente no formulário abaixo (exceto os já preenchidos manualmente) — ajuste as marcações e clique em «Aplicar». Nada é salvo antes de você enviar o formulário.",
+  "Festival": "Festival",
   "Finish (Cask Finish)": "Finish (Cask Finish)",
+  "Flasche": "Garrafa",
   "Flaschen": "Garrafas",
   "Flaschen)": "garrafas)",
   "Flaschennummer": "Número da garrafa",
@@ -1658,7 +1990,10 @@ const CARD_I18N = {
   "Gaumen": "Paladar",
   "Gesamtkonfidenz:": "Confiança geral:",
   "Gesamtzahl produzierter Flaschen": "Total de garrafas produzidas",
+  "Geschmack": "Paladar",
+  "Gesellschaft": "Companhia",
   "Geöffnet": "Aberta",
+  "Glas": "Taça",
   "Hinzufügen": "Adicionar",
   "Hoch": "Alta",
   "Ja": "Sim",
@@ -1672,8 +2007,11 @@ const CARD_I18N = {
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Nenhuma chave de API de IA configurada — cadastre-a nas configurações da integração ou insira os dados manualmente.",
   "Kein Modell mit diesem API-Key erreichbar.": "Nenhum modelo acessível com esta chave de API.",
   "Keine Einträge entsprechen diesen Filtern.": "Nenhum registro corresponde a estes filtros.",
+  "Keine Verknüpfung": "Sem vínculo",
   "Kommentar": "Comentário",
+  "Komplexität": "Complexidade",
   "Kühlfiltration": "Filtração a frio",
+  "Laden": "Loja",
   "Lagerort": "Local de armazenamento",
   "Land": "País",
   "Leer": "Vazia",
@@ -1691,11 +2029,18 @@ const CARD_I18N = {
   "Nase": "Nariz",
   "Natürliche Farbe": "Cor natural",
   "Nein": "Não",
+  "Neueste zuerst": "Mais recentes primeiro",
   "Nicht angegeben": "Não informado",
   "Nicht einsortiert": "Não alocada",
   "Niedrig": "Baixa",
   "Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.": "Ainda não há nenhum whisky — clique em ➕ Adicionar para começar sua coleção.",
+  "Noch keine Verkostungen — lege eine über „🥂 Verkostung“ an.": "Ainda não há degustações — adicione uma com \"🥂 Degustação\".",
+  "Noch keine geleerten Flaschen oder Samples.": "Ainda não há garrafas ou samples vazios.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Ainda não há whiskys concluídos — marque uma garrafa como vazia ou adicione uma degustação fora da coleção.",
+  "Nosing": "Nariz",
+  "Offizielle Bewertung (/5)": "Avaliação oficial (/5)",
+  "Offizielle/externe Noten": "Notas oficiais/externas",
+  "Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)": "Notas oficiais/externas (às cegas — visíveis só após revelar)",
   "Ort der Verkostung": "Local da degustação",
   "Persönliche Anmerkungen": "Observações pessoais",
   "Persönliche Bewertung (/5)": "Avaliação pessoal (/5)",
@@ -1705,7 +2050,9 @@ const CARD_I18N = {
   "Region": "Região",
   "Reifungsdauer (Jahre)": "Tempo de maturação (anos)",
   "Reifungsübersicht": "Resumo da maturação",
+  "Sample": "Sample",
   "Schließen": "Fechar",
+  "Sonstiges": "Outro",
   "Speichern": "Salvar",
   "Standort der Destillerie": "Localização da destilaria",
   "Tageslimit des KI-Anbieters überschritten — versuch es morgen erneut oder gib die Daten von Hand ein.": "Limite diário do provedor de IA excedido — tente novamente amanhã ou insira os dados manualmente.",
@@ -1718,11 +2065,16 @@ const CARD_I18N = {
   "Unbekannter Fehler.": "Erro desconhecido.",
   "Ungültiger Füllstand (0 bis 100).": "Nível inválido (0 a 100).",
   "Verbindungen (https) möglich. Das ist kein Fehler von WhiskyDB — ": "conexões seguras (https). Não é um defeito do WhiskyDB — ",
+  "Verknüpft mit": "Vinculado a",
+  "Verknüpfung zur Sammlung": "Vínculo com a coleção",
   "Verkostet am": "Degustado em",
   "Verkostung": "Degustação",
+  "Verkostung als eigenes Ereignis — verknüpft mit einer Sammlungsflasche oder freistehend (Sample, Bar, Fremdflasche).": "Uma degustação como evento próprio — vinculada a uma garrafa da coleção ou livre (sample, bar, garrafa de outra pessoa).",
+  "Verkostungen": "degustações",
   "Versiegelt": "Selada",
   "Verwaltung deiner Whisky-Sammlung: detaillierte Einträge, Fotoerkennung per KI, Statistiken.": "Gerencie sua coleção de whiskys: registros detalhados, reconhecimento de foto por IA, estatísticas.",
   "Volumen (ml)": "Volume (ml)",
+  "Wasser dazu": "Água adicionada",
   "Wert (aktueller Bestand)": "Valor (estoque atual)",
   "Whisky bearbeiten": "Editar whisky",
   "Whisky hinzufügen": "Adicionar whisky",
@@ -1730,6 +2082,7 @@ const CARD_I18N = {
   "WhiskyDB — Sammlung": "WhiskyDB — Coleção",
   "Whiskybase-ID (optional)": "ID Whiskybase (opcional)",
   "Whiskybase-Link (optional)": "Link Whiskybase (opcional)",
+  "Wie lange offen (Min.)": "Aberta há (min)",
   "Währung": "Moeda",
   "Zeitüberschreitung — bitte erneut versuchen.": "Tempo esgotado — tente novamente.",
   "Zur Sammlung hinzufügen": "Adicionar à coleção",
@@ -1760,12 +2113,15 @@ const CARD_I18N = {
   "z. B. Wohnzimmerschrank": "ex.: armário da sala",
   "z. B. leicht, mittel, stark": "ex.: leve, médio, forte",
   "Öffnen": "Abrir",
+  "Ø": "Ø",
+  "Ø gesamt": "Ø geral",
   "✏️ Bearbeiten": "✏️ Editar",
   "➕ Exemplar hinzufügen": "➕ Adicionar garrafa",
   "➕ Hinzufügen": "➕ Adicionar",
   "⭐ Notizen & Medien": "⭐ Notas e mídia",
   "🌍 Herkunft": "🌍 Origem",
   "🏷️ Klassifikation": "🏷️ Classificação",
+  "👃 Eigene Notizen": "👃 Notas próprias",
   "👃 Verkostung": "👃 Degustação",
   "💰 Persönliche Sammlung": "💰 Coleção pessoal",
   "📊 Sammlungs-Statistiken": "📊 Estatísticas da coleção",
@@ -1776,6 +2132,7 @@ const CARD_I18N = {
   "📷 Foto aufnehmen": "📷 Tirar foto",
   "🔎 Foto wird analysiert…": "🔎 Analisando a foto…",
   "🔎 Name, Destillerie, Region…": "🔎 Nome, destilaria, região…",
+  "🔓 Offizielle Noten aufdecken": "🔓 Revelar notas oficiais",
   "🔗 Externe Referenzen": "🔗 Referências externas",
   "🔬 Eigenschaften": "🔬 Propriedades",
   "🖼️ Galerie": "🖼️ Galeria",
@@ -1783,7 +2140,10 @@ const CARD_I18N = {
   "🛢️ Fassreifung": "🛢️ Maturação em barril",
   "🥂 Außerhalb der Sammlung": "🥂 Fora da coleção",
   "🥂 Getrunkene": "🥂 Whisky consumido",
+  "🥂 Verkostung": "🥂 Degustação",
+  "🥂 Verkostung bearbeiten": "🥂 Editar degustação",
   "🥂 Verkostung hinzufügen": "🥂 Adicionar degustação",
+  "🥂 Verkostungen": "🥂 Degustações",
   "🥃 Identität": "🥃 Identidade",
   "🥃 Sammlung": "🥃 Coleção",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Coleção"
@@ -1799,6 +2159,7 @@ const CARD_I18N = {
   "Aktualisieren": "刷新",
   "Aktueller geschätzter Wert": "当前估算价值",
   "Alkoholgehalt (% vol)": "酒精度(% vol)",
+  "Alle Arten": "所有类型",
   "Alle Status": "所有状态",
   "Alle Typen": "所有类型",
   "Allgemeine Notizen": "常规笔记",
@@ -1806,13 +2167,20 @@ const CARD_I18N = {
   "Alter (Jahre)": "酒龄(年)",
   "Analysiert das Etikett per KI — prüfe die Ergebnisse, bevor du speicherst.": "通过 AI 分析酒标 — 保存前请核对结果。",
   "Anfangsstatus": "初始状态",
+  "Anlass": "场合",
   "Antwort abgeschnitten — bitte mit einem schärferen Foto erneut versuchen.": "回复被截断 — 请用更清晰的照片重试。",
   "Antwort der KI nicht lesbar — bitte erneut versuchen.": "AI 回复无法读取 — 请重试。",
   "Anzahl": "数量",
+  "Art": "类型",
   "Auf dem Foto wurden keine verwertbaren Informationen erkannt — bitte von Hand ergänzen.": "照片中未识别出可用信息 — 请手动补充。",
+  "Aufmachung": "外观",
   "Ausgewählte Felder übernehmen": "应用所选字段",
+  "Bar": "酒吧",
   "Barcode": "条形码",
   "Batch": "批次",
+  "Bei Freunden": "朋友家",
+  "Beste zuerst": "评分最高优先",
+  "Bewertung": "评分",
   "Bewertung (/5)": "评分(/5)",
   "Bis dahin funktioniert der Weg über die Galerie.": "在此之前可以走相册这条路。",
   "Datum": "日期",
@@ -1826,9 +2194,11 @@ const CARD_I18N = {
   "Dieses Exemplar entfernen?": "移除此瓶?",
   "Durchschnittsalter (Jahre)": "平均酒龄(年)",
   "Edition": "版本",
+  "Eigene Flasche": "自己的酒瓶",
   "Einträge": "条目",
   "Einträge,": "个条目,",
   "Einträgen angezeigt (": "个条目已显示(",
+  "Einzelscores (0–5, 0,25er-Schritte)": "分项评分 (0–5，0.25 步进)",
   "Enddatum unbekannt": "结束日期未知",
   "Entfernen": "移除",
   "Ergebnisse der Erkennung": "识别结果",
@@ -1842,7 +2212,9 @@ const CARD_I18N = {
   "Feld(er) erkannt und automatisch übernommen — bitte prüfen und speichern.": "个字段已识别并自动填入 — 请核对后保存。",
   "Feld(er) übernommen — bitte prüfen und speichern.": "个字段已填入 — 请核对后保存。",
   "Felder werden automatisch in das Formular unten übernommen (außer bereits manuell ausgefüllte) — Häkchen anpassen, dann „Übernehmen“. Nichts wird gespeichert, bevor du das Formular abschickst.": "字段会自动填入下方表单(已手动填写的除外)— 调整勾选后点击“应用”。提交表单前不会保存任何内容。",
+  "Festival": "展会/节日",
   "Finish (Cask Finish)": "过桶(Finish)",
+  "Flasche": "酒瓶",
   "Flaschen": "瓶",
   "Flaschen)": "瓶)",
   "Flaschennummer": "瓶号",
@@ -1855,7 +2227,10 @@ const CARD_I18N = {
   "Gaumen": "口感",
   "Gesamtkonfidenz:": "总体置信度:",
   "Gesamtzahl produzierter Flaschen": "生产总量(瓶)",
+  "Geschmack": "口感",
+  "Gesellschaft": "同行者",
   "Geöffnet": "已开瓶",
+  "Glas": "酒杯",
   "Hinzufügen": "添加",
   "Hoch": "高",
   "Ja": "是",
@@ -1869,8 +2244,11 @@ const CARD_I18N = {
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "未配置 AI API 密钥 — 请在集成设置中填写,或手动输入数据。",
   "Kein Modell mit diesem API-Key erreichbar.": "该 API 密钥无法访问任何模型。",
   "Keine Einträge entsprechen diesen Filtern.": "没有条目符合这些筛选条件。",
+  "Keine Verknüpfung": "不关联",
   "Kommentar": "备注",
+  "Komplexität": "复杂度",
   "Kühlfiltration": "冷凝过滤",
+  "Laden": "商店",
   "Lagerort": "存放位置",
   "Land": "国家",
   "Leer": "已喝完",
@@ -1888,11 +2266,18 @@ const CARD_I18N = {
   "Nase": "闻香",
   "Natürliche Farbe": "自然色",
   "Nein": "否",
+  "Neueste zuerst": "最新优先",
   "Nicht angegeben": "未注明",
   "Nicht einsortiert": "未分类",
   "Niedrig": "低",
   "Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.": "还没有威士忌 — 点击 ➕ 添加,开启你的收藏。",
+  "Noch keine Verkostungen — lege eine über „🥂 Verkostung“ an.": "还没有品饮记录 — 通过「🥂 品饮」添加。",
+  "Noch keine geleerten Flaschen oder Samples.": "还没有喝空的酒瓶或样品。",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "还没有喝过的威士忌 — 把一瓶标记为已喝完,或添加一次收藏之外的品鉴。",
+  "Nosing": "香气",
+  "Offizielle Bewertung (/5)": "官方评分 (/5)",
+  "Offizielle/externe Noten": "官方/外部笔记",
+  "Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)": "官方/外部笔记（盲品 — 揭示后才显示）",
   "Ort der Verkostung": "品鉴地点",
   "Persönliche Anmerkungen": "个人备注",
   "Persönliche Bewertung (/5)": "个人评分(/5)",
@@ -1902,7 +2287,9 @@ const CARD_I18N = {
   "Region": "产区",
   "Reifungsdauer (Jahre)": "熟成时长(年)",
   "Reifungsübersicht": "熟成概览",
+  "Sample": "样品",
   "Schließen": "关闭",
+  "Sonstiges": "其他",
   "Speichern": "保存",
   "Standort der Destillerie": "蒸馏厂所在地",
   "Tageslimit des KI-Anbieters überschritten — versuch es morgen erneut oder gib die Daten von Hand ein.": "已超出 AI 服务商的每日限额 — 请明天再试,或手动输入数据。",
@@ -1915,11 +2302,16 @@ const CARD_I18N = {
   "Unbekannter Fehler.": "未知错误。",
   "Ungültiger Füllstand (0 bis 100).": "液位无效(0 到 100)。",
   "Verbindungen (https) möglich. Das ist kein Fehler von WhiskyDB — ": "连接(https)。这不是 WhiskyDB 的问题 — ",
+  "Verknüpft mit": "关联到",
+  "Verknüpfung zur Sammlung": "关联到收藏",
   "Verkostet am": "品鉴日期",
   "Verkostung": "品鉴",
+  "Verkostung als eigenes Ereignis — verknüpft mit einer Sammlungsflasche oder freistehend (Sample, Bar, Fremdflasche).": "品饮作为独立事件 — 可关联收藏酒瓶或自由记录（样品、酒吧、他人酒瓶）。",
+  "Verkostungen": "品饮",
   "Versiegelt": "未开封",
   "Verwaltung deiner Whisky-Sammlung: detaillierte Einträge, Fotoerkennung per KI, Statistiken.": "管理你的威士忌收藏:详细条目、AI 照片识别、统计数据。",
   "Volumen (ml)": "容量(ml)",
+  "Wasser dazu": "加水",
   "Wert (aktueller Bestand)": "价值(当前库存)",
   "Whisky bearbeiten": "编辑威士忌",
   "Whisky hinzufügen": "添加威士忌",
@@ -1927,6 +2319,7 @@ const CARD_I18N = {
   "WhiskyDB — Sammlung": "WhiskyDB — 收藏",
   "Whiskybase-ID (optional)": "Whiskybase ID(可选)",
   "Whiskybase-Link (optional)": "Whiskybase 链接(可选)",
+  "Wie lange offen (Min.)": "已开封(分钟)",
   "Währung": "货币",
   "Zeitüberschreitung — bitte erneut versuchen.": "请求超时 — 请重试。",
   "Zur Sammlung hinzufügen": "加入收藏",
@@ -1957,12 +2350,15 @@ const CARD_I18N = {
   "z. B. Wohnzimmerschrank": "如客厅酒柜",
   "z. B. leicht, mittel, stark": "如轻柔、中等、强劲",
   "Öffnen": "开瓶",
+  "Ø": "Ø",
+  "Ø gesamt": "综合 Ø",
   "✏️ Bearbeiten": "✏️ 编辑",
   "➕ Exemplar hinzufügen": "➕ 添加一瓶",
   "➕ Hinzufügen": "➕ 添加",
   "⭐ Notizen & Medien": "⭐ 笔记与媒体",
   "🌍 Herkunft": "🌍 产地",
   "🏷️ Klassifikation": "🏷️ 分类",
+  "👃 Eigene Notizen": "👃 自己的笔记",
   "👃 Verkostung": "👃 品鉴",
   "💰 Persönliche Sammlung": "💰 个人收藏",
   "📊 Sammlungs-Statistiken": "📊 收藏统计",
@@ -1973,6 +2369,7 @@ const CARD_I18N = {
   "📷 Foto aufnehmen": "📷 拍摄照片",
   "🔎 Foto wird analysiert…": "🔎 照片分析中…",
   "🔎 Name, Destillerie, Region…": "🔎 名称、蒸馏厂、产区…",
+  "🔓 Offizielle Noten aufdecken": "🔓 揭示官方笔记",
   "🔗 Externe Referenzen": "🔗 外部参考",
   "🔬 Eigenschaften": "🔬 特性",
   "🖼️ Galerie": "🖼️ 图库",
@@ -1980,7 +2377,10 @@ const CARD_I18N = {
   "🛢️ Fassreifung": "🛢️ 桶陈",
   "🥂 Außerhalb der Sammlung": "🥂 收藏之外",
   "🥂 Getrunkene": "🥂 喝过的",
+  "🥂 Verkostung": "🥂 品饮",
+  "🥂 Verkostung bearbeiten": "🥂 编辑品饮",
   "🥂 Verkostung hinzufügen": "🥂 添加品鉴",
+  "🥂 Verkostungen": "🥂 品饮",
   "🥃 Identität": "🥃 基本信息",
   "🥃 Sammlung": "🥃 收藏",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — 收藏"
@@ -1996,6 +2396,7 @@ const CARD_I18N = {
   "Aktualisieren": "重新整理",
   "Aktueller geschätzter Wert": "目前估計價值",
   "Alkoholgehalt (% vol)": "酒精濃度(% vol)",
+  "Alle Arten": "所有類型",
   "Alle Status": "所有狀態",
   "Alle Typen": "所有類型",
   "Allgemeine Notizen": "一般筆記",
@@ -2003,13 +2404,20 @@ const CARD_I18N = {
   "Alter (Jahre)": "酒齡(年)",
   "Analysiert das Etikett per KI — prüfe die Ergebnisse, bevor du speicherst.": "透過 AI 分析酒標 — 儲存前請核對結果。",
   "Anfangsstatus": "初始狀態",
+  "Anlass": "場合",
   "Antwort abgeschnitten — bitte mit einem schärferen Foto erneut versuchen.": "回覆被截斷 — 請用更清晰的照片再試一次。",
   "Antwort der KI nicht lesbar — bitte erneut versuchen.": "AI 回覆無法讀取 — 請再試一次。",
   "Anzahl": "數量",
+  "Art": "類型",
   "Auf dem Foto wurden keine verwertbaren Informationen erkannt — bitte von Hand ergänzen.": "照片中未辨識出可用資訊 — 請手動補充。",
+  "Aufmachung": "外觀",
   "Ausgewählte Felder übernehmen": "套用所選欄位",
+  "Bar": "酒吧",
   "Barcode": "條碼",
   "Batch": "批次",
+  "Bei Freunden": "朋友家",
+  "Beste zuerst": "評分最高優先",
+  "Bewertung": "評分",
   "Bewertung (/5)": "評分(/5)",
   "Bis dahin funktioniert der Weg über die Galerie.": "在此之前可以先透過相簿的方式。",
   "Datum": "日期",
@@ -2023,9 +2431,11 @@ const CARD_I18N = {
   "Dieses Exemplar entfernen?": "移除此瓶?",
   "Durchschnittsalter (Jahre)": "平均酒齡(年)",
   "Edition": "版本",
+  "Eigene Flasche": "自己的酒瓶",
   "Einträge": "條目",
   "Einträge,": "個條目,",
   "Einträgen angezeigt (": "個條目已顯示(",
+  "Einzelscores (0–5, 0,25er-Schritte)": "分項評分 (0–5，0.25 級距)",
   "Enddatum unbekannt": "結束日期未知",
   "Entfernen": "移除",
   "Ergebnisse der Erkennung": "辨識結果",
@@ -2039,7 +2449,9 @@ const CARD_I18N = {
   "Feld(er) erkannt und automatisch übernommen — bitte prüfen und speichern.": "個欄位已辨識並自動帶入 — 請核對後儲存。",
   "Feld(er) übernommen — bitte prüfen und speichern.": "個欄位已帶入 — 請核對後儲存。",
   "Felder werden automatisch in das Formular unten übernommen (außer bereits manuell ausgefüllte) — Häkchen anpassen, dann „Übernehmen“. Nichts wird gespeichert, bevor du das Formular abschickst.": "欄位會自動帶入下方表單(已手動填寫的除外)— 調整勾選後點選「套用」。送出表單前不會儲存任何內容。",
+  "Festival": "展會/節日",
   "Finish (Cask Finish)": "過桶(Finish)",
+  "Flasche": "酒瓶",
   "Flaschen": "瓶",
   "Flaschen)": "瓶)",
   "Flaschennummer": "瓶號",
@@ -2052,7 +2464,10 @@ const CARD_I18N = {
   "Gaumen": "口感",
   "Gesamtkonfidenz:": "整體信心度:",
   "Gesamtzahl produzierter Flaschen": "生產總量(瓶)",
+  "Geschmack": "口感",
+  "Gesellschaft": "同行者",
   "Geöffnet": "已開瓶",
+  "Glas": "酒杯",
   "Hinzufügen": "新增",
   "Hoch": "高",
   "Ja": "是",
@@ -2066,8 +2481,11 @@ const CARD_I18N = {
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "尚未設定 AI API 金鑰 — 請在整合設定中填寫,或手動輸入資料。",
   "Kein Modell mit diesem API-Key erreichbar.": "此 API 金鑰無法連上任何模型。",
   "Keine Einträge entsprechen diesen Filtern.": "沒有條目符合這些篩選條件。",
+  "Keine Verknüpfung": "不關聯",
   "Kommentar": "備註",
+  "Komplexität": "複雜度",
   "Kühlfiltration": "冷凝過濾",
+  "Laden": "商店",
   "Lagerort": "存放位置",
   "Land": "國家",
   "Leer": "已喝完",
@@ -2085,11 +2503,18 @@ const CARD_I18N = {
   "Nase": "聞香",
   "Natürliche Farbe": "自然色",
   "Nein": "否",
+  "Neueste zuerst": "最新優先",
   "Nicht angegeben": "未註明",
   "Nicht einsortiert": "未分類",
   "Niedrig": "低",
   "Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.": "還沒有威士忌 — 點選 ➕ 新增,開始你的收藏。",
+  "Noch keine Verkostungen — lege eine über „🥂 Verkostung“ an.": "還沒有品飲紀錄 — 透過「🥂 品飲」新增。",
+  "Noch keine geleerten Flaschen oder Samples.": "還沒有喝空的酒瓶或樣品。",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "還沒有喝過的威士忌 — 將一瓶標記為已喝完,或新增一次收藏之外的品嚐。",
+  "Nosing": "香氣",
+  "Offizielle Bewertung (/5)": "官方評分 (/5)",
+  "Offizielle/externe Noten": "官方/外部筆記",
+  "Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)": "官方/外部筆記（盲品 — 揭示後才顯示）",
   "Ort der Verkostung": "品嚐地點",
   "Persönliche Anmerkungen": "個人備註",
   "Persönliche Bewertung (/5)": "個人評分(/5)",
@@ -2099,7 +2524,9 @@ const CARD_I18N = {
   "Region": "產區",
   "Reifungsdauer (Jahre)": "熟成時長(年)",
   "Reifungsübersicht": "熟成概覽",
+  "Sample": "樣品",
   "Schließen": "關閉",
+  "Sonstiges": "其他",
   "Speichern": "儲存",
   "Standort der Destillerie": "蒸餾廠所在地",
   "Tageslimit des KI-Anbieters überschritten — versuch es morgen erneut oder gib die Daten von Hand ein.": "已超過 AI 服務商的每日限額 — 請明天再試,或手動輸入資料。",
@@ -2112,11 +2539,16 @@ const CARD_I18N = {
   "Unbekannter Fehler.": "未知錯誤。",
   "Ungültiger Füllstand (0 bis 100).": "液位無效(0 到 100)。",
   "Verbindungen (https) möglich. Das ist kein Fehler von WhiskyDB — ": "連線(https)。這不是 WhiskyDB 的問題 — ",
+  "Verknüpft mit": "關聯到",
+  "Verknüpfung zur Sammlung": "關聯到收藏",
   "Verkostet am": "品嚐日期",
   "Verkostung": "品嚐",
+  "Verkostung als eigenes Ereignis — verknüpft mit einer Sammlungsflasche oder freistehend (Sample, Bar, Fremdflasche).": "品飲作為獨立事件 — 可關聯收藏酒瓶或自由記錄（樣品、酒吧、他人酒瓶）。",
+  "Verkostungen": "品飲",
   "Versiegelt": "未開封",
   "Verwaltung deiner Whisky-Sammlung: detaillierte Einträge, Fotoerkennung per KI, Statistiken.": "管理你的威士忌收藏:詳細條目、AI 照片辨識、統計資料。",
   "Volumen (ml)": "容量(ml)",
+  "Wasser dazu": "加水",
   "Wert (aktueller Bestand)": "價值(目前庫存)",
   "Whisky bearbeiten": "編輯威士忌",
   "Whisky hinzufügen": "新增威士忌",
@@ -2124,6 +2556,7 @@ const CARD_I18N = {
   "WhiskyDB — Sammlung": "WhiskyDB — 收藏",
   "Whiskybase-ID (optional)": "Whiskybase ID(選填)",
   "Whiskybase-Link (optional)": "Whiskybase 連結(選填)",
+  "Wie lange offen (Min.)": "已開封(分鐘)",
   "Währung": "貨幣",
   "Zeitüberschreitung — bitte erneut versuchen.": "請求逾時 — 請再試一次。",
   "Zur Sammlung hinzufügen": "加入收藏",
@@ -2154,12 +2587,15 @@ const CARD_I18N = {
   "z. B. Wohnzimmerschrank": "如客廳酒櫃",
   "z. B. leicht, mittel, stark": "如輕柔、中等、強勁",
   "Öffnen": "開瓶",
+  "Ø": "Ø",
+  "Ø gesamt": "綜合 Ø",
   "✏️ Bearbeiten": "✏️ 編輯",
   "➕ Exemplar hinzufügen": "➕ 新增一瓶",
   "➕ Hinzufügen": "➕ 新增",
   "⭐ Notizen & Medien": "⭐ 筆記與媒體",
   "🌍 Herkunft": "🌍 產地",
   "🏷️ Klassifikation": "🏷️ 分類",
+  "👃 Eigene Notizen": "👃 自己的筆記",
   "👃 Verkostung": "👃 品嚐",
   "💰 Persönliche Sammlung": "💰 個人收藏",
   "📊 Sammlungs-Statistiken": "📊 收藏統計",
@@ -2170,6 +2606,7 @@ const CARD_I18N = {
   "📷 Foto aufnehmen": "📷 拍攝照片",
   "🔎 Foto wird analysiert…": "🔎 照片辨識中…",
   "🔎 Name, Destillerie, Region…": "🔎 名稱、蒸餾廠、產區…",
+  "🔓 Offizielle Noten aufdecken": "🔓 揭示官方筆記",
   "🔗 Externe Referenzen": "🔗 外部參考",
   "🔬 Eigenschaften": "🔬 特性",
   "🖼️ Galerie": "🖼️ 圖庫",
@@ -2177,7 +2614,10 @@ const CARD_I18N = {
   "🛢️ Fassreifung": "🛢️ 桶陳",
   "🥂 Außerhalb der Sammlung": "🥂 收藏之外",
   "🥂 Getrunkene": "🥂 喝過的",
+  "🥂 Verkostung": "🥂 品飲",
+  "🥂 Verkostung bearbeiten": "🥂 編輯品飲",
   "🥂 Verkostung hinzufügen": "🥂 新增品嚐",
+  "🥂 Verkostungen": "🥂 品飲",
   "🥃 Identität": "🥃 基本資訊",
   "🥃 Sammlung": "🥃 收藏",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — 收藏"
@@ -2486,10 +2926,133 @@ function statusSummary(slots) {
     .join(" · ") || tr("keine Flasche");
 }
 
-/** "★★★★☆" for a 0-5 rating (rounded to the nearest integer for display). */
-function ratingStars(rating) {
-  const n = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
-  return "★".repeat(n) + "☆".repeat(5 - n);
+// ── Tasting scores (v2.3.0) ─────────────────────────────────────────────────
+// A tasting is an EVENT, not a possession. Sub-scores 0-5 in 0.25 steps; the
+// total is the WEIGHTED mean of the present sub-scores (weights renormalise),
+// rounded to the nearest 0.25 with ties rounding UP. score_exact keeps the
+// 2-decimal weighted mean for display/statistics. The legacy 0-5 "rating"
+// field is never refilled; it only serves as a display fallback for old data.
+const TASTING_SOURCES = ["own_bottle", "sample", "bar", "friend", "festival", "shop", "other"];
+const TASTING_SOURCE_LABELS = {
+  own_bottle: tr("Eigene Flasche"),
+  sample: tr("Sample"),
+  bar: tr("Bar"),
+  friend: tr("Bei Freunden"),
+  festival: tr("Festival"),
+  shop: tr("Laden"),
+  other: tr("Sonstiges"),
+};
+const SCORE_DIMS = [
+  { key: "score_nose", label: tr("Nosing"), w: 0.20 },
+  { key: "score_taste", label: tr("Geschmack"), w: 0.35 },
+  { key: "score_finish", label: tr("Abgang"), w: 0.25 },
+  { key: "score_complexity", label: tr("Komplexität"), w: 0.12 },
+  { key: "score_presentation", label: tr("Aufmachung"), w: 0.08 },
+];
+const SCORE_WEIGHTS = {};
+for (const d of SCORE_DIMS) SCORE_WEIGHTS[d.key] = d.w;
+
+/** Nearest 0.25 step, ties round UP: floor(x*4 + 0.5) / 4. */
+function roundQuarterUp(x) {
+  return Math.floor(Number(x) * 4 + 0.5 + 1e-9) / 4;
+}
+
+/**
+ * Weighted total of a tasting's sub-scores -> { exact, total } or null when no
+ * sub-score is set. Mirrors _apply_tasting_scores in __init__.py (the backend
+ * stores score_total/score_exact; this is the display fallback + used for
+ * tastings not yet saved).
+ */
+function computeTastingScore(t) {
+  const vals = {};
+  for (const d of SCORE_DIMS) {
+    const raw = t ? t[d.key] : undefined;
+    const s = String(raw === null || raw === undefined ? "" : raw).trim();
+    if (s === "") continue;
+    const n = Number(s.replace(",", "."));
+    if (Number.isFinite(n) && n >= 0 && n <= 5) vals[d.key] = roundQuarterUp(n);
+  }
+  const keys = Object.keys(vals);
+  if (!keys.length) return null;
+  const wsum = keys.reduce((a, k) => a + SCORE_WEIGHTS[k], 0);
+  const exact = keys.reduce((a, k) => a + SCORE_WEIGHTS[k] * vals[k], 0) / wsum;
+  return { exact: Math.round(exact * 100) / 100, total: roundQuarterUp(exact) };
+}
+
+/** Badge text "X.XX / 5" — stored score_total first, else computed, else legacy rating. */
+function tastingScoreBadge(t) {
+  if (!t) return "";
+  if (t.score_total !== null && t.score_total !== undefined && t.score_total !== "") {
+    return `${Number(t.score_total).toFixed(2)} / 5`;
+  }
+  const s = computeTastingScore(t);
+  if (s) return `${s.total.toFixed(2)} / 5`;
+  const r = Number(t.rating);
+  if (Number.isFinite(r) && r > 0) return `${r.toFixed(2)} / 5`;
+  return "";
+}
+
+/**
+ * Bottle-level aggregation over its linked tastings: mean of their score_total
+ * (rounded to 0.25, ties up) plus the 2-decimal exact mean, the count and the
+ * per-dimension means. Tastings without a score are skipped; free tastings
+ * (no linked_whisky_id) never flow into a bottle. -> null when no scored
+ * tasting is linked.
+ */
+function whiskyTastingAggregate(whiskyId, tastings) {
+  const linked = (tastings || []).filter(
+    (t) => t.linked_whisky_id === whiskyId && t.score_total !== null && t.score_total !== undefined && t.score_total !== ""
+  );
+  if (!linked.length) return null;
+  const exact = linked.reduce((a, t) => a + Number(t.score_total), 0) / linked.length;
+  const dims = {};
+  for (const d of SCORE_DIMS) {
+    const vals = linked.map((t) => Number(t[d.key])).filter((v) => Number.isFinite(v));
+    if (vals.length) dims[d.key] = Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 100) / 100;
+  }
+  return { exact: Math.round(exact * 100) / 100, total: roundQuarterUp(exact), count: linked.length, dims };
+}
+
+/** Sort the tasting diary: "date" (default, newest first) or "score" (best first). */
+function sortTastings(log, mode) {
+  const arr = [...(log || [])];
+  if (mode === "score") {
+    arr.sort((a, b) => (Number(b.score_total) || 0) - (Number(a.score_total) || 0));
+  } else {
+    arr.sort((a, b) => String(b.tasted_date || "").localeCompare(String(a.tasted_date || "")));
+  }
+  return arr;
+}
+
+/** Filter the tasting diary by { q, whisky_type, source } — unset filters never exclude. */
+function filterTastings(log, filters) {
+  const f = filters || {};
+  const needle = String(f.q || "").trim().toLowerCase();
+  return (log || []).filter((t) => {
+    if (f.source && (t.source || "other") !== f.source) return false;
+    if (f.whisky_type && (t.whisky_type || "") !== f.whisky_type) return false;
+    if (needle) {
+      const hay = [t.name, t.distillery, t.region, t.country, t.place].filter(Boolean).join(" ").toLowerCase();
+      if (!hay.includes(needle)) return false;
+    }
+    return true;
+  });
+}
+
+/**
+ * Possession kind for the "🥂 Getrunkene" tab: "sample" when any of the
+ * record's slots sits in a cellar whose name contains "sample" (Dean keeps
+ * his samples in their own cellar, e.g. "Samples" / rack "Sample-Box"),
+ * otherwise "bottle".
+ */
+function possessionKind(w, cellars) {
+  const rackToCellar = new Map();
+  for (const c of cellars || []) for (const r of c.racks || []) rackToCellar.set(r.id, c);
+  for (const s of (w && w.slots) || []) {
+    const c = rackToCellar.get(s.rack_id);
+    if (c && /sample/i.test(c.name || "")) return "sample";
+  }
+  return "bottle";
 }
 
 /** Ligne "Islay · Single Malt" / "16 ans · 43 %" pour la tuile, en omettant les champs absents. */
@@ -2497,13 +3060,23 @@ function metaLine(parts) {
   return parts.filter((p) => p !== null && p !== undefined && String(p).trim() !== "").join(" · ");
 }
 
-function tileHTML(w) {
+/** Score badge for a whisky record: tasting aggregate when present, else legacy rating. */
+function whiskyScoreBadge(w, tastings) {
+  const agg = tastings ? whiskyTastingAggregate(w.id, tastings) : null;
+  if (agg) return `${tr("Ø")} ${agg.total.toFixed(2)} / 5 (${agg.count})`;
+  const r = Number(w.rating);
+  if (Number.isFinite(r) && r > 0) return `${r.toFixed(2)} / 5`;
+  return "";
+}
+
+function tileHTML(w, tastings) {
   const meta = w.whisky_meta || {};
   const line1 = metaLine([meta.region || meta.country, meta.whisky_type]);
   const line2 = metaLine([meta.age ? `${meta.age} ${tr("Jahre")}` : null, meta.abv ? `${meta.abv} %` : null]);
   const img = w.image_url
     ? `<img class="wc-tile-img" src="${escapeHtml(w.image_url)}" alt="" />`
     : `<div class="wc-tile-img wc-tile-img-placeholder">🥃</div>`;
+  const badge = whiskyScoreBadge(w, tastings);
   return `
     <div class="wc-tile" data-whisky-id="${escapeHtml(w.id)}">
       ${img}
@@ -2513,7 +3086,7 @@ function tileHTML(w) {
         ${line1 ? `<div class="wc-tile-sub">${escapeHtml(line1)}</div>` : ""}
         ${line2 ? `<div class="wc-tile-sub">${escapeHtml(line2)}</div>` : ""}
         <div class="wc-tile-status">${escapeHtml(statusSummary(w.slots))}</div>
-        ${w.rating ? `<div class="wc-tile-rating">${ratingStars(w.rating)}</div>` : ""}
+        ${badge ? `<div class="wc-tile-rating wc-score-badge">${escapeHtml(badge)}</div>` : ""}
       </div>
     </div>`;
 }
@@ -2536,31 +3109,38 @@ function finishedEntries(whiskies) {
   return out;
 }
 
-function finishedRowHTML(entry) {
+function finishedRowHTML(entry, cellars, tastings) {
   const { w, slot, slotIdx } = entry;
   const meta = w.whisky_meta || {};
   const line = metaLine([meta.region || meta.country, meta.whisky_type, meta.age ? `${meta.age} ${tr("Jahre")}` : null]);
   const date = slot.finished_date ? `${tr("Leer seit")} ${escapeHtml(slot.finished_date)}` : tr("Enddatum unbekannt");
+  const kind = possessionKind(w, cellars);
+  const kindLabel = kind === "sample" ? tr("Sample") : tr("Flasche");
   const img = w.image_url
     ? `<img class="wc-fin-img" src="${escapeHtml(w.image_url)}" alt="" />`
     : `<div class="wc-fin-img wc-fin-img-placeholder">🥃</div>`;
+  const badge = whiskyScoreBadge(w, tastings);
   return `
     <div class="wc-fin-row" data-whisky-id="${escapeHtml(w.id)}" data-slot-idx="${slotIdx}">
       ${img}
       <div class="wc-fin-body">
         <div class="wc-fin-name">${w.favorite ? "★ " : ""}${escapeHtml(w.name)}</div>
         ${line ? `<div class="wc-fin-sub">${escapeHtml(line)}</div>` : ""}
+        <div class="wc-fin-sub wc-tasting-badge">${escapeHtml(kindLabel)}</div>
         <div class="wc-fin-date">${date}</div>
         ${slot.comment ? `<div class="wc-fin-comment">${escapeHtml(slot.comment)}</div>` : ""}
       </div>
-      ${w.rating ? `<div class="wc-fin-rating">${ratingStars(w.rating)}</div>` : ""}
+      ${badge ? `<div class="wc-fin-rating wc-score-badge">${escapeHtml(badge)}</div>` : ""}
     </div>`;
 }
 
-function tastingRowHTML(t) {
+function tastingRowHTML(t, whiskies) {
   const line = metaLine([t.region || t.country, t.whisky_type]);
   const date = t.tasted_date ? `${tr("Verkostet am")} ${escapeHtml(t.tasted_date)}` : tr("Datum unbekannt");
-  const badge = `${tr("🥂 Außerhalb der Sammlung")}${t.place ? ` · ${escapeHtml(t.place)}` : ""}`;
+  const src = TASTING_SOURCE_LABELS[t.source] || TASTING_SOURCE_LABELS.other;
+  const badge = `${escapeHtml(src)}${t.place ? ` · ${escapeHtml(t.place)}` : ""}`;
+  const linked = t.linked_whisky_id ? (whiskies || []).find((w) => w.id === t.linked_whisky_id) : null;
+  const score = tastingScoreBadge(t);
   return `
     <div class="wc-fin-row wc-tasting-row" data-tasting-id="${escapeHtml(t.id)}">
       <div class="wc-fin-img wc-fin-img-placeholder">🥂</div>
@@ -2568,10 +3148,11 @@ function tastingRowHTML(t) {
         <div class="wc-fin-name">${escapeHtml(t.name)}</div>
         ${line ? `<div class="wc-fin-sub">${escapeHtml(line)}</div>` : ""}
         <div class="wc-fin-sub wc-tasting-badge">${badge}</div>
+        ${linked ? `<div class="wc-fin-sub wc-tasting-link">${tr("Verknüpft mit")}: ${escapeHtml(linked.name)}</div>` : ""}
         <div class="wc-fin-date">${date}</div>
         ${t.comment ? `<div class="wc-fin-comment">${escapeHtml(t.comment)}</div>` : ""}
       </div>
-      ${t.rating ? `<div class="wc-fin-rating">${ratingStars(t.rating)}</div>` : ""}
+      ${score ? `<div class="wc-fin-rating wc-score-badge">${escapeHtml(score)}</div>` : ""}
       <button type="button" class="wc-btn wc-tasting-remove" data-tasting-id="${escapeHtml(t.id)}" title="${tr("Diese Verkostung löschen")}">🗑️</button>
     </div>`;
 }
@@ -2719,7 +3300,9 @@ class WhiskyCard extends HTMLElement {
     this.attachShadow({ mode: "open" });
     this._data = { cellars: [], whiskies: [], tasting_log: [] };
     this._filters = { q: "", whisky_type: "", status: "", favorite: false };
-    this._view = "collection"; // "collection" | "finished" (onglet "🥂 Whisky bu")
+    this._view = "collection"; // "collection" | "finished" | "tastings"
+    this._tastingSource = "";   // source filter of the "🥂 Verkostungen" tab
+    this._tastingSort = "date";  // "date" (newest first) | "score" (best first)
   }
 
   setConfig(config) {
@@ -2787,6 +3370,8 @@ class WhiskyCard extends HTMLElement {
     const selEnd = active && typeof active.selectionEnd === "number" ? active.selectionEnd : null;
 
     const allWhiskies = (this._data && this._data.whiskies) || [];
+    const allCellars = (this._data && this._data.cellars) || [];
+    const allTastings = (this._data && this._data.tasting_log) || [];
     const filters = this._filters;
     const view = this._view;
     // On the "🥂 Getrunkene" tab, the status filter makes no sense (the view
@@ -2797,38 +3382,37 @@ class WhiskyCard extends HTMLElement {
     const total = whiskies.reduce((n, w) => n + ((w.slots && w.slots.length) || 0), 0);
     const filtered = whiskies.length !== allWhiskies.length;
 
-    // "🥂 Getrunkene" tab: mixes the collection's finished bottles AND the
-    // off-collection tastings (tasting_log), with the same text/type filters
-    // as the collection (the "Favorites" filter only applies to bottles
-    // actually owned, so it hides off-collection tastings when active).
-    const allTastings = (this._data && this._data.tasting_log) || [];
-    const tastingMatches = (t) => {
-      if (filters.favorite) return false;
-      if (filters.whisky_type && (t.whisky_type || "") !== filters.whisky_type) return false;
-      const needle = String(filters.q || "").trim().toLowerCase();
-      if (!needle) return true;
-      const haystack = [t.name, t.distillery, t.region, t.country, t.place].filter(Boolean).join(" ").toLowerCase();
-      return haystack.includes(needle);
-    };
-    const tastings = view === "finished" ? allTastings.filter(tastingMatches) : [];
-    const merged = view === "finished" ? mergedTastingEntries(whiskies, tastings) : [];
-    const finishedCount = merged.filter((m) => m.kind === "finished").length;
+    // "🥂 Getrunkene" (v2.3.0): only EMPTIED POSSESSIONS — finished bottles of
+    // the collection (samples kept as their own cellar included). The tasting
+    // diary lives exclusively in the "🥂 Verkostungen" tab — no double display.
+    const finished = view === "finished" ? finishedEntries(whiskies) : [];
+    // "🥂 Verkostungen": the diary, filtered by search/type/source and sorted
+    // (newest first by default, optionally best first).
+    const tastings = view === "tastings"
+      ? sortTastings(filterTastings(allTastings, { q: filters.q, whisky_type: filters.whisky_type, source: this._tastingSource }), this._tastingSort)
+      : [];
 
     const hint = view === "finished"
-      ? `${merged.length} ${tr("Whisky(s) getrunken")}${merged.length ? ` (${finishedCount} ${tr("aus der Sammlung,")} ${tastings.length} ${tr("außerhalb)")}` : ""}`
-      : filtered
-        ? `${whiskies.length} ${tr("von")} ${allWhiskies.length} ${tr("Einträgen angezeigt (")}${total} ${tr("Flaschen)")}`
-        : `${whiskies.length} ${tr("Einträge,")} ${total} ${tr("Flaschen")}`;
+      ? `${finished.length} ${tr("Einträge,")}`
+      : view === "tastings"
+        ? `${tastings.length} ${tr("Verkostungen")}`
+        : filtered
+          ? `${whiskies.length} ${tr("von")} ${allWhiskies.length} ${tr("Einträgen angezeigt (")}${total} ${tr("Flaschen)")}`
+          : `${whiskies.length} ${tr("Einträge,")} ${total} ${tr("Flaschen")}`;
 
     const body = view === "finished"
-      ? (merged.length
-          ? `<div class="wc-fin-list">${merged.map((m) => (m.kind === "finished" ? finishedRowHTML(m.entry) : tastingRowHTML(m.entry))).join("")}</div>`
-          : `<div class="wc-empty">${tr("Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.")}</div>`)
-      : (allWhiskies.length === 0
-          ? `<div class="wc-empty">${tr("Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.")}</div>`
-          : whiskies.length
-            ? `<div class="wc-grid-tiles">${whiskies.map((w) => tileHTML(w)).join("")}</div>`
-            : `<div class="wc-empty">${tr("Keine Einträge entsprechen diesen Filtern.")}</div>`);
+      ? (finished.length
+          ? `<div class="wc-fin-list">${finished.map((e) => finishedRowHTML(e, allCellars, allTastings)).join("")}</div>`
+          : `<div class="wc-empty">${tr("Noch keine geleerten Flaschen oder Samples.")}</div>`)
+      : view === "tastings"
+        ? (tastings.length
+            ? `<div class="wc-fin-list">${tastings.map((t) => tastingRowHTML(t, allWhiskies)).join("")}</div>`
+            : `<div class="wc-empty">${tr("Noch keine Verkostungen — lege eine über „🥂 Verkostung“ an.")}</div>`)
+        : (allWhiskies.length === 0
+            ? `<div class="wc-empty">${tr("Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.")}</div>`
+            : whiskies.length
+              ? `<div class="wc-grid-tiles">${whiskies.map((w) => tileHTML(w, allTastings)).join("")}</div>`
+              : `<div class="wc-empty">${tr("Keine Einträge entsprechen diesen Filtern.")}</div>`);
 
     const typeOptions = WHISKY_TYPE_VALUES.map((t) =>
       `<option value="${t}" ${filters.whisky_type === t ? "selected" : ""}>${t}</option>`).join("");
@@ -2842,19 +3426,27 @@ class WhiskyCard extends HTMLElement {
           <div class="wc-title">${tr("🥃 WhiskyDB — Sammlung")}</div>
           <div class="wc-header-actions">
             <button class="wc-btn" id="wc-stats-btn">${tr("📊 Statistiken")}</button>
-            ${view === "finished" ? `<button class="wc-btn" id="wc-add-tasting">${tr("🥂 Verkostung hinzufügen")}</button>` : ""}
+            <button class="wc-btn" id="wc-add-tasting">${tr("🥂 Verkostung")}</button>
             <button class="wc-btn wc-btn-primary" id="wc-add">${tr("➕ Hinzufügen")}</button>
           </div>
         </div>
         <div class="wc-tabs">
           <button type="button" class="wc-tab ${view === "collection" ? "wc-tab-active" : ""}" id="wc-tab-collection">${tr("🥃 Sammlung")}</button>
           <button type="button" class="wc-tab ${view === "finished" ? "wc-tab-active" : ""}" id="wc-tab-finished">${tr("🥂 Getrunkene")}</button>
+          <button type="button" class="wc-tab ${view === "tastings" ? "wc-tab-active" : ""}" id="wc-tab-tastings">${tr("🥂 Verkostungen")}</button>
         </div>
         <div class="wc-toolbar">
           <input type="search" id="wc-search" class="wc-search" placeholder="${tr("🔎 Name, Destillerie, Region…")}" value="${escapeHtml(filters.q)}" />
           <select id="wc-filter-type"><option value="">${tr("Alle Typen")}</option>${typeOptions}</select>
-          ${view === "finished" ? "" : `<select id="wc-filter-status"><option value="">${tr("Alle Status")}</option>${statusOptions}</select>`}
-          <label class="wc-filter-fav"><input type="checkbox" id="wc-filter-fav" ${filters.favorite ? "checked" : ""} /> ${tr("Lieblinge")}</label>
+          ${view === "tastings" ? `
+            <select id="wc-filter-source"><option value="">${tr("Alle Arten")}</option>${TASTING_SOURCES.map((s) => `<option value="${s}" ${this._tastingSource === s ? "selected" : ""}>${escapeHtml(TASTING_SOURCE_LABELS[s])}</option>`).join("")}</select>
+            <select id="wc-sort-tastings">
+              <option value="date" ${this._tastingSort === "date" ? "selected" : ""}>${tr("Neueste zuerst")}</option>
+              <option value="score" ${this._tastingSort === "score" ? "selected" : ""}>${tr("Beste zuerst")}</option>
+            </select>
+          ` : ""}
+          ${view === "collection" ? `<select id="wc-filter-status"><option value="">${tr("Alle Status")}</option>${statusOptions}</select>` : ""}
+          ${view === "collection" ? `<label class="wc-filter-fav"><input type="checkbox" id="wc-filter-fav" ${filters.favorite ? "checked" : ""} /> ${tr("Lieblinge")}</label>` : ""}
         </div>
         <div class="wc-hint">${hint}</div>
         ${body}
@@ -2866,15 +3458,23 @@ class WhiskyCard extends HTMLElement {
     const statsBtn = root.getElementById("wc-stats-btn");
     if (statsBtn) statsBtn.addEventListener("click", () => this._openStats());
     const addTastingBtn = root.getElementById("wc-add-tasting");
-    if (addTastingBtn) addTastingBtn.addEventListener("click", () => this._openTastingForm());
+    if (addTastingBtn) addTastingBtn.addEventListener("click", () => this._openTastingForm(null));
     const tabCollectionEl = root.getElementById("wc-tab-collection");
     if (tabCollectionEl) tabCollectionEl.addEventListener("click", () => { this._view = "collection"; this._render(); });
     const tabFinishedEl = root.getElementById("wc-tab-finished");
     if (tabFinishedEl) tabFinishedEl.addEventListener("click", () => { this._view = "finished"; this._render(); });
+    const tabTastingsEl = root.getElementById("wc-tab-tastings");
+    if (tabTastingsEl) tabTastingsEl.addEventListener("click", () => { this._view = "tastings"; this._render(); });
     root.querySelectorAll("[data-whisky-id]").forEach((el) => {
       el.addEventListener("click", () => {
         const w = whiskies.find((x) => x.id === el.dataset.whiskyId);
         if (w) this._openDetail(w);
+      });
+    });
+    root.querySelectorAll(".wc-tasting-row").forEach((el) => {
+      el.addEventListener("click", () => {
+        const t = allTastings.find((x) => x.id === el.dataset.tastingId);
+        if (t) this._openTastingDetail(t);
       });
     });
     root.querySelectorAll(".wc-tasting-remove").forEach((btn) => {
@@ -2897,6 +3497,10 @@ class WhiskyCard extends HTMLElement {
     if (statusEl) statusEl.addEventListener("change", (e) => { this._filters.status = e.target.value; this._render(); });
     const favEl = root.getElementById("wc-filter-fav");
     if (favEl) favEl.addEventListener("change", (e) => { this._filters.favorite = e.target.checked; this._render(); });
+    const sourceEl = root.getElementById("wc-filter-source");
+    if (sourceEl) sourceEl.addEventListener("change", (e) => { this._tastingSource = e.target.value; this._render(); });
+    const sortEl = root.getElementById("wc-sort-tastings");
+    if (sortEl) sortEl.addEventListener("change", (e) => { this._tastingSort = e.target.value; this._render(); });
 
     if (activeId) {
       const el = root.getElementById(activeId);
@@ -2976,13 +3580,25 @@ class WhiskyCard extends HTMLElement {
   // ── Detail view ────────────────────────────────────────────────────────────
 
   _openDetail(w) {
-    const box = this._openModal(this._detailHTML(w));
+    const box = this._openModal(this._detailHTML(w, (this._data && this._data.tasting_log) || []));
     this._bindDetail(box, w);
   }
 
-  _detailHTML(w) {
+  _detailHTML(w, tastings) {
     const meta = w.whisky_meta || {};
     const sections = detailRows(w);
+    // Bottle-level tasting aggregate (v2.3.0): mean of the score_total of all
+    // tastings linked to this record — free tastings never flow in here.
+    const agg = whiskyTastingAggregate(w.id, tastings);
+    const aggHTML = agg ? `
+      <fieldset class="wc-section">
+        <legend>🥂 ${escapeHtml(tr("Verkostungen"))} (${agg.count})</legend>
+        <div class="wc-detail-row"><span class="wc-detail-label">${tr("Ø gesamt")}</span>
+          <span class="wc-detail-value">${tr("Ø")} ${agg.exact.toFixed(2)} → ${agg.total.toFixed(2)} / 5</span></div>
+        ${SCORE_DIMS.filter((d) => agg.dims[d.key] !== undefined).map((d) => `
+          <div class="wc-detail-row"><span class="wc-detail-label">${d.label}</span>
+            <span class="wc-detail-value">${tr("Ø")} ${agg.dims[d.key].toFixed(2)} / 5</span></div>`).join("")}
+      </fieldset>` : "";
     const img = w.image_url
       ? `<img class="wc-detail-img" src="${escapeHtml(w.image_url)}" alt="" />`
       : "";
@@ -3054,6 +3670,7 @@ class WhiskyCard extends HTMLElement {
       <button type="button" class="wc-btn" id="wc-detail-add-slot">${tr("➕ Exemplar hinzufügen")}</button>
       ${sectionsHTML}
       ${tastingHTML}
+      ${aggHTML}
     `;
   }
 
@@ -3062,7 +3679,7 @@ class WhiskyCard extends HTMLElement {
       await this._fetchData();
       const updated = (this._data.whiskies || []).find((x) => x.id === w.id);
       if (!updated) { this._closeModal(); return; }
-      box.innerHTML = this._detailHTML(updated);
+      box.innerHTML = this._detailHTML(updated, (this._data && this._data.tasting_log) || []);
       this._bindDetail(box, updated);
     };
     box.querySelector("#wc-detail-edit").addEventListener("click", () => {
@@ -3265,75 +3882,230 @@ class WhiskyCard extends HTMLElement {
   // tasted (bar, at a friend's, tasting) has neither bottle nor slot —
   // svc_add_tasting feeds tasting_log, never whiskies[].
 
-  _openTastingForm() {
-    const box = this._openModal(this._tastingFormHTML());
-    this._bindTastingForm(box);
+  _openTastingForm(existing) {
+    const box = this._openModal(this._tastingFormHTML(existing));
+    this._bindTastingForm(box, existing);
   }
 
-  _tastingFormHTML() {
+  _tastingFormHTML(existing) {
+    const t = existing || {};
     const today = new Date().toISOString().slice(0, 10);
-    const typeOptions = WHISKY_TYPE_VALUES.map((t) => `<option value="${t}">${t}</option>`).join("");
+    const typeOptions = WHISKY_TYPE_VALUES.map((x) => `<option value="${x}" ${t.whisky_type === x ? "selected" : ""}>${x}</option>`).join("");
+    const whiskies = (this._data && this._data.whiskies) || [];
+    const linkOptions = whiskies.map((w) => `<option value="${escapeHtml(w.id)}" ${t.linked_whisky_id === w.id ? "selected" : ""}>${escapeHtml(w.name)}</option>`).join("");
+    const sourceOptions = TASTING_SOURCES.map((s) => `<option value="${s}" ${t.source === s ? "selected" : ""}>${escapeHtml(TASTING_SOURCE_LABELS[s])}</option>`).join("");
+    const scoreInputs = SCORE_DIMS.map((d) => `
+            <label class="wc-field"><span>${d.label}</span>
+              <input type="number" id="wc-t-${d.key}" step="0.25" min="0" max="5" value="${t[d.key] !== null && t[d.key] !== undefined ? t[d.key] : ""}" /></label>`).join("");
+    const val = (k) => (t[k] !== undefined && t[k] !== null ? String(t[k]) : "");
+    const sel = (id, v) => v; // selects are pre-selected via the option markup above
     return `
-      <h2 class="wc-modal-title">${tr("🥂 Verkostung hinzufügen")}</h2>
-      <p class="wc-photo-hint">${tr("Für einen nur verkosteten Whisky (Bar, bei Freunden, Tasting) — ohne ihn in die Sammlung aufzunehmen.")}</p>
+      <h2 class="wc-modal-title">${existing ? tr("🥂 Verkostung bearbeiten") : tr("🥂 Verkostung hinzufügen")}</h2>
+      <p class="wc-photo-hint">${tr("Verkostung als eigenes Ereignis — verknüpft mit einer Sammlungsflasche oder freistehend (Sample, Bar, Fremdflasche).")}</p>
       <form id="wc-tasting-form">
         <fieldset class="wc-section">
           <legend>${tr("Verkostung")}</legend>
           <div class="wc-grid">
+            <label class="wc-field"><span>${tr("Art")}</span>
+              <select id="wc-t-source"><option value="">—</option>${sourceOptions}</select></label>
+            <label class="wc-field"><span>${tr("Verknüpfung zur Sammlung")}</span>
+              <select id="wc-t-linked"><option value="">${tr("Keine Verknüpfung")}</option>${linkOptions}</select></label>
             <label class="wc-field"><span>${tr("Name *")}</span>
-              <input type="text" id="wc-t-name" required placeholder="${tr("z. B. Talisker 18 Years Old")}" /></label>
+              <input type="text" id="wc-t-name" required placeholder="${tr("z. B. Talisker 18 Years Old")}" value="${escapeHtml(val("name"))}" /></label>
             <label class="wc-field"><span>${tr("Destillerie")}</span>
-              <input type="text" id="wc-t-distillery" /></label>
+              <input type="text" id="wc-t-distillery" value="${escapeHtml(val("distillery"))}" /></label>
             <label class="wc-field"><span>${tr("Typ")}</span>
               <select id="wc-t-type"><option value="">—</option>${typeOptions}</select></label>
             <label class="wc-field"><span>${tr("Region")}</span>
-              <input type="text" id="wc-t-region" /></label>
+              <input type="text" id="wc-t-region" value="${escapeHtml(val("region"))}" /></label>
             <label class="wc-field"><span>${tr("Land")}</span>
-              <input type="text" id="wc-t-country" /></label>
+              <input type="text" id="wc-t-country" value="${escapeHtml(val("country"))}" /></label>
             <label class="wc-field"><span>${tr("Ort der Verkostung")}</span>
-              <input type="text" id="wc-t-place" placeholder="${tr("z. B. Bar Le Malt")}" /></label>
+              <input type="text" id="wc-t-place" placeholder="${tr("z. B. Bar Le Malt")}" value="${escapeHtml(val("place"))}" /></label>
             <label class="wc-field"><span>${tr("Datum")}</span>
-              <input type="date" id="wc-t-date" value="${today}" /></label>
-            <label class="wc-field"><span>${tr("Bewertung (/5)")}</span>
-              <input type="number" id="wc-t-rating" step="0.5" min="0" max="5" /></label>
+              <input type="date" id="wc-t-date" value="${escapeHtml(val("tasted_date") || today)}" /></label>
+            <label class="wc-field"><span>${tr("Anlass")}</span>
+              <input type="text" id="wc-t-occasion" value="${escapeHtml(val("occasion"))}" /></label>
+            <label class="wc-field"><span>${tr("Gesellschaft")}</span>
+              <input type="text" id="wc-t-company" value="${escapeHtml(val("company"))}" /></label>
+            <label class="wc-field"><span>${tr("Glas")}</span>
+              <input type="text" id="wc-t-glass" value="${escapeHtml(val("glass"))}" /></label>
+            <label class="wc-field wc-field-checkbox">
+              <input type="checkbox" id="wc-t-water" ${t.water ? "checked" : ""} />
+              <span>${tr("Wasser dazu")}</span></label>
+            <label class="wc-field"><span>${tr("Wie lange offen (Min.)")}</span>
+              <input type="number" id="wc-t-opened" min="0" step="1" value="${val("opened_minutes")}" /></label>
+          </div>
+        </fieldset>
+        <fieldset class="wc-section">
+          <legend>${tr("Einzelscores (0–5, 0,25er-Schritte)")}</legend>
+          <div class="wc-grid">${scoreInputs}</div>
+        </fieldset>
+        <fieldset class="wc-section">
+          <legend>${tr("👃 Eigene Notizen")}</legend>
+          <div class="wc-grid">
+            <label class="wc-field wc-field-wide"><span>${tr("Nase")}</span>
+              <textarea id="wc-t-nose" rows="2">${escapeHtml(val("nose_notes"))}</textarea></label>
+            <label class="wc-field wc-field-wide"><span>${tr("Gaumen")}</span>
+              <textarea id="wc-t-palate" rows="2">${escapeHtml(val("palate_notes"))}</textarea></label>
+            <label class="wc-field wc-field-wide"><span>${tr("Abgang")}</span>
+              <textarea id="wc-t-finish" rows="2">${escapeHtml(val("finish_notes"))}</textarea></label>
             <label class="wc-field wc-field-wide"><span>${tr("Kommentar")}</span>
-              <textarea id="wc-t-comment" rows="2"></textarea></label>
+              <textarea id="wc-t-comment" rows="2">${escapeHtml(val("comment"))}</textarea></label>
+          </div>
+        </fieldset>
+        <fieldset class="wc-section">
+          <legend>${tr("Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)")}</legend>
+          <div class="wc-grid">
+            <label class="wc-field"><span>${tr("Offizielle Bewertung (/5)")}</span>
+              <input type="number" id="wc-t-official-rating" step="0.25" min="0" max="5" value="${val("official_rating")}" /></label>
+            <label class="wc-field wc-field-wide"><span>${tr("Offizielle/externe Noten")}</span>
+              <textarea id="wc-t-official-notes" rows="3">${escapeHtml(val("official_notes"))}</textarea></label>
           </div>
         </fieldset>
         <div class="wc-actions">
           <button type="button" class="wc-btn" id="wc-t-cancel">${tr("Abbrechen")}</button>
-          <button type="submit" class="wc-btn wc-btn-primary">${tr("Hinzufügen")}</button>
+          <button type="submit" class="wc-btn wc-btn-primary">${existing ? tr("Speichern") : tr("Hinzufügen")}</button>
         </div>
       </form>
     `;
   }
 
-  _bindTastingForm(box) {
+  _bindTastingForm(box, existing) {
     box.querySelector("#wc-t-cancel").addEventListener("click", () => this._closeModal());
     box.querySelector("#wc-tasting-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const name = box.querySelector("#wc-t-name").value.trim();
       if (!name) { this._toast(box, tr("Der Name des Whiskys ist erforderlich.")); return; }
       const payload = { name };
-      const distillery = box.querySelector("#wc-t-distillery").value.trim();
-      if (distillery) payload.distillery = distillery;
-      const whiskyType = box.querySelector("#wc-t-type").value;
-      if (whiskyType) payload.whisky_type = whiskyType;
-      const region = box.querySelector("#wc-t-region").value.trim();
-      if (region) payload.region = region;
-      const country = box.querySelector("#wc-t-country").value.trim();
-      if (country) payload.country = country;
-      const place = box.querySelector("#wc-t-place").value.trim();
-      if (place) payload.place = place;
-      const date = box.querySelector("#wc-t-date").value;
-      if (date) payload.tasted_date = date;
-      const ratingRaw = box.querySelector("#wc-t-rating").value;
-      if (ratingRaw !== "") payload.rating = Number(ratingRaw);
-      const comment = box.querySelector("#wc-t-comment").value.trim();
-      if (comment) payload.comment = comment;
+      const textMap = {
+        source: "#wc-t-source", linked_whisky_id: "#wc-t-linked",
+        distillery: "#wc-t-distillery", whisky_type: "#wc-t-type",
+        region: "#wc-t-region", country: "#wc-t-country", place: "#wc-t-place",
+        tasted_date: "#wc-t-date", occasion: "#wc-t-occasion", company: "#wc-t-company",
+        glass: "#wc-t-glass", nose_notes: "#wc-t-nose", palate_notes: "#wc-t-palate",
+        finish_notes: "#wc-t-finish", comment: "#wc-t-comment", official_notes: "#wc-t-official-notes",
+      };
+      for (const [k, sel] of Object.entries(textMap)) {
+        const el = box.querySelector(sel);
+        const v = el ? el.value.trim() : "";
+        // On UPDATE every key is sent (empty string clears the stored value on
+        // the backend); on ADD only filled fields are sent.
+        if (existing || v !== "") payload[k] = v;
+      }
+      for (const d of SCORE_DIMS) {
+        const raw = box.querySelector(`#wc-t-${d.key}`).value;
+        if (raw !== "") payload[d.key] = Number(raw);
+        else if (existing) payload[d.key] = null; // clear sub-score on update
+      }
+      const offRating = box.querySelector("#wc-t-official-rating").value;
+      if (offRating !== "") payload.official_rating = Number(offRating);
+      else if (existing) payload.official_rating = null;
+      const opened = box.querySelector("#wc-t-opened").value;
+      if (opened !== "") payload.opened_minutes = Number(opened);
+      else if (existing) payload.opened_minutes = null;
+      payload.water = !!box.querySelector("#wc-t-water").checked;
       try {
-        await this._hass.callService(DOMAIN, "add_tasting", payload);
+        if (existing) {
+          await this._hass.callService(DOMAIN, "update_tasting", { tasting_id: existing.id, ...payload });
+        } else {
+          await this._hass.callService(DOMAIN, "add_tasting", payload);
+        }
         this._closeModal();
+      } catch (err) {
+        this._toast(box, `${tr("Fehler:")} ${(err && err.message) || err}`);
+      }
+    });
+  }
+
+  // ── Tasting detail (tab "🥂 Verkostungen") ────────────────────────────────
+
+  _openTastingDetail(t) {
+    const box = this._openModal(this._tastingDetailHTML(t));
+    this._bindTastingDetail(box, t);
+  }
+
+  _tastingDetailHTML(t) {
+    const whiskies = (this._data && this._data.whiskies) || [];
+    const linked = t.linked_whisky_id ? whiskies.find((w) => w.id === t.linked_whisky_id) : null;
+    const srcLabel = TASTING_SOURCE_LABELS[t.source] || TASTING_SOURCE_LABELS.other;
+    const score = tastingScoreBadge(t);
+    const row = (l, v) => (v === "" || v === null || v === undefined ? "" :
+      `<div class="wc-detail-row"><span class="wc-detail-label">${escapeHtml(l)}</span><span class="wc-detail-value">${escapeHtml(String(v))}</span></div>`);
+    const dimRows = SCORE_DIMS
+      .filter((d) => t[d.key] !== null && t[d.key] !== undefined && t[d.key] !== "")
+      .map((d) => row(d.label, `${Number(t[d.key]).toFixed(2)} / 5`))
+      .join("");
+    const officialBlock = t.notes_revealed
+      ? `<fieldset class="wc-section"><legend>${tr("Offizielle/externe Noten")}</legend>
+          ${row(tr("Offizielle Bewertung (/5)"), t.official_rating != null && t.official_rating !== "" ? `${Number(t.official_rating).toFixed(2)} / 5` : "")}
+          ${row(tr("Noten"), t.official_notes)}
+        </fieldset>`
+      : `<fieldset class="wc-section"><legend>${tr("Offizielle/externe Noten")}</legend>
+          <p class="wc-photo-hint">${tr("Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)")}</p>
+          <button type="button" class="wc-btn" id="wc-t-reveal">${tr("🔓 Offizielle Noten aufdecken")}</button>
+        </fieldset>`;
+    return `
+      <div class="wc-detail-header">
+        <h2 class="wc-modal-title">🥂 ${escapeHtml(t.name || "")}</h2>
+        <div class="wc-detail-actions">
+          <button type="button" class="wc-btn" id="wc-t-edit">${tr("✏️ Bearbeiten")}</button>
+          <button type="button" class="wc-btn" id="wc-t-delete">${tr("🗑️ Löschen")}</button>
+        </div>
+      </div>
+      ${score ? `<div class="wc-slot-summary wc-score-badge">${tr("Bewertung")}: ${escapeHtml(score)}</div>` : ""}
+      <fieldset class="wc-section"><legend>${tr("Verkostung")}</legend>
+        ${row(tr("Datum"), t.tasted_date)}
+        ${row(tr("Art"), srcLabel)}
+        ${row(tr("Verknüpfung zur Sammlung"), linked ? linked.name : (t.linked_whisky_id ? "" : tr("Keine Verknüpfung")))}
+        ${row(tr("Destillerie"), t.distillery)}
+        ${row(tr("Typ"), t.whisky_type)}
+        ${row(tr("Region"), t.region)}
+        ${row(tr("Land"), t.country)}
+        ${row(tr("Ort der Verkostung"), t.place)}
+        ${row(tr("Anlass"), t.occasion)}
+        ${row(tr("Gesellschaft"), t.company)}
+        ${row(tr("Glas"), t.glass)}
+        ${row(tr("Wasser dazu"), t.water === true ? tr("Ja") : t.water === false ? tr("Nein") : "")}
+        ${row(tr("Wie lange offen (Min.)"), t.opened_minutes)}
+      </fieldset>
+      ${dimRows ? `<fieldset class="wc-section"><legend>${tr("Einzelscores (0–5, 0,25er-Schritte)")}</legend>${dimRows}</fieldset>` : ""}
+      <fieldset class="wc-section"><legend>${tr("👃 Eigene Notizen")}</legend>
+        ${row(tr("Nase"), t.nose_notes)}
+        ${row(tr("Gaumen"), t.palate_notes)}
+        ${row(tr("Abgang"), t.finish_notes)}
+        ${row(tr("Kommentar"), t.comment)}
+      </fieldset>
+      ${officialBlock}
+    `;
+  }
+
+  _bindTastingDetail(box, t) {
+    const refresh = async () => {
+      await this._fetchData();
+      const updated = (this._data.tasting_log || []).find((x) => x.id === t.id);
+      if (!updated) { this._closeModal(); return; }
+      box.innerHTML = this._tastingDetailHTML(updated);
+      this._bindTastingDetail(box, updated);
+    };
+    box.querySelector("#wc-t-edit").addEventListener("click", () => {
+      this._closeModal();
+      this._openTastingForm(t);
+    });
+    box.querySelector("#wc-t-delete").addEventListener("click", async () => {
+      if (!confirm(tr("Diese Verkostung löschen?"))) return;
+      try {
+        await this._hass.callService(DOMAIN, "remove_tasting", { tasting_id: t.id });
+        this._closeModal();
+      } catch (err) {
+        this._toast(box, `${tr("Fehler:")} ${(err && err.message) || err}`);
+      }
+    });
+    const revealBtn = box.querySelector("#wc-t-reveal");
+    if (revealBtn) revealBtn.addEventListener("click", async () => {
+      try {
+        await this._hass.callService(DOMAIN, "update_tasting", { tasting_id: t.id, notes_revealed: true });
+        await refresh();
       } catch (err) {
         this._toast(box, `${tr("Fehler:")} ${(err && err.message) || err}`);
       }
@@ -3642,6 +4414,9 @@ const CARD_CSS = `
   .wc-fin-comment { font-size: .8em; opacity: .7; font-style: italic; margin-top: 2px; }
   .wc-fin-rating { font-size: .85em; color: #d97706; flex: 0 0 auto; white-space: nowrap; }
   .wc-tasting-badge { color: #b45309; opacity: .85; }
+.wc-score-badge { font-weight: 700; color: #1d4ed8; white-space: nowrap; }
+.wc-tasting-link { color: #1d4ed8; }
+.wc-tasting-row { cursor: pointer; }
   .wc-tasting-remove {
     flex: 0 0 auto; padding: 4px 8px; font-size: .9em; line-height: 1; background: none; border-color: transparent;
   }
@@ -3744,9 +4519,12 @@ if (typeof module !== "undefined" && module.exports) {
     buildWhiskyPayload, confidenceTier, recognitionFieldList,
     applyRecognitionSelection, FORM_SECTIONS, CREATE_ONLY_SECTION,
     escapeHtml, STATUS_ORDER, STATUS_DOT, statusBreakdown, statusSummary,
-    ratingStars, metaLine, tileHTML, detailRows,
+    metaLine, tileHTML, detailRows, whiskyScoreBadge,
     matchesQuery, matchesStatusFilter, filterWhiskies, breakdownJS,
     computeStats, topBreakdown, finishedEntries, finishedRowHTML,
     tastingRowHTML, mergedTastingEntries,
+    TASTING_SOURCES, TASTING_SOURCE_LABELS, SCORE_DIMS, SCORE_WEIGHTS,
+    roundQuarterUp, computeTastingScore, tastingScoreBadge,
+    whiskyTastingAggregate, sortTastings, filterTastings, possessionKind,
   };
 }

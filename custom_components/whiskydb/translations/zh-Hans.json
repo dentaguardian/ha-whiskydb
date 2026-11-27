@@ -265,8 +265,8 @@
       }
     },
     "add_tasting": {
-      "name": "添加品饮记录（藏品外）",
-      "description": "为您只在别处品饮过（朋友家、酒吧、品鉴会）而从未拥有过瓶的威士忌添加品饮日记条目。对藏品（威士忌、酒架、传感器）没有任何影响：这些条目存放在单独的列表中，与已喝完的瓶一起显示在卡片的 \"🥂\" 标签页中。触发 whiskydb_tasting_added 事件。",
+      "name": "添加品饮记录",
+      "description": "向品饮日志（tasting_log）添加一条记录。品饮是一次活动而非拥有：可关联到收藏酒瓶（linked_whisky_id），也可自由记录（sample、酒吧、朋友的酒 — 见 source）。不影响收藏传感器；显示在卡片的「🥂」标签页。触发 whiskydb_tasting_added 事件。",
       "fields": {
         "name": { "description": "品饮的威士忌名称" },
         "distillery": { "description": "蒸馏厂" },
@@ -276,7 +276,60 @@
         "place": { "description": "品饮地点（例如 \"在 Marc 家\"、\"Le Malt 酒吧\"）" },
         "tasted_date": { "description": "品饮日期（YYYY-MM-DD，默认今天）" },
         "rating": { "description": "个人评分 /5" },
-        "comment": { "description": "品鉴备注" }
+        "comment": { "description": "品鉴备注" },
+        "source": { "description": "品饮威士忌的来源: own_bottle, sample, bar, friend, festival, shop, other" },
+        "linked_whisky_id": { "description": "与此次品饮关联的收藏酒瓶 ID（留空 = 不关联）" },
+        "occasion": { "description": "场合（例如生日、俱乐部之夜）" },
+        "company": { "description": "同行者 / 品饮小组" },
+        "glass": { "description": "使用的酒杯（例如 Glencairn、郁金香杯）" },
+        "water": { "description": "是否加水（是/否）" },
+        "opened_minutes": { "description": "品饮前酒瓶已开封的时间（分钟）" },
+        "score_nose": { "description": "香气, 0-5，步进 0.25" },
+        "score_taste": { "description": "口感, 0-5，步进 0.25" },
+        "score_finish": { "description": "余韵, 0-5，步进 0.25" },
+        "score_complexity": { "description": "复杂度/层次, 0-5，步进 0.25" },
+        "score_presentation": { "description": "外观（酒瓶、标签、包装）, 0-5，步进 0.25" },
+        "nose_notes": { "description": "自己的香气笔记" },
+        "palate_notes": { "description": "自己的口感笔记" },
+        "finish_notes": { "description": "自己的余韵笔记" },
+        "official_notes": { "description": "官方/外部品饮笔记 — 在卡片中默认隐藏，需显式“揭示”（先盲品）" },
+        "official_rating": { "description": "官方/外部评分 (/5)" },
+        "notes_revealed": { "description": "官方笔记是否已揭示" }
+      }
+    },
+    "update_tasting": {
+      "name": "更新品饮记录",
+      "description": "更新现有品饮日志条目的字段（v2.3.0）。仅修改传入的键；子评分会重新归一化，并重新计算加权总分（score_total/score_exact）。触发 whiskydb_tasting_updated 事件。",
+      "fields": {
+        "tasting_id": { "description": "品饮条目 ID" },
+
+        "name": { "description": "品饮的威士忌名称" },
+        "distillery": { "description": "蒸馏厂" },
+        "whisky_type": { "description": "类型：Single Malt、Blended Malt、Blended Whisky、Single Grain、Bourbon、Rye、Tennessee Whiskey、Corn Whiskey、Irish Single Malt、Irish Pot Still、Japanese Whisky、World Whisky、其他" },
+        "region": { "description": "产区" },
+        "country": { "description": "国家" },
+        "place": { "description": "品饮地点（例如 \"在 Marc 家\"、\"Le Malt 酒吧\"）" },
+        "tasted_date": { "description": "品饮日期（YYYY-MM-DD，默认今天）" },
+        "rating": { "description": "个人评分 /5" },
+        "comment": { "description": "品鉴备注" },
+        "source": { "description": "品饮威士忌的来源: own_bottle, sample, bar, friend, festival, shop, other" },
+        "linked_whisky_id": { "description": "与此次品饮关联的收藏酒瓶 ID（留空 = 不关联）" },
+        "occasion": { "description": "场合（例如生日、俱乐部之夜）" },
+        "company": { "description": "同行者 / 品饮小组" },
+        "glass": { "description": "使用的酒杯（例如 Glencairn、郁金香杯）" },
+        "water": { "description": "是否加水（是/否）" },
+        "opened_minutes": { "description": "品饮前酒瓶已开封的时间（分钟）" },
+        "score_nose": { "description": "香气, 0-5，步进 0.25" },
+        "score_taste": { "description": "口感, 0-5，步进 0.25" },
+        "score_finish": { "description": "余韵, 0-5，步进 0.25" },
+        "score_complexity": { "description": "复杂度/层次, 0-5，步进 0.25" },
+        "score_presentation": { "description": "外观（酒瓶、标签、包装）, 0-5，步进 0.25" },
+        "nose_notes": { "description": "自己的香气笔记" },
+        "palate_notes": { "description": "自己的口感笔记" },
+        "finish_notes": { "description": "自己的余韵笔记" },
+        "official_notes": { "description": "官方/外部品饮笔记 — 在卡片中默认隐藏，需显式“揭示”（先盲品）" },
+        "official_rating": { "description": "官方/外部评分 (/5)" },
+        "notes_revealed": { "description": "官方笔记是否已揭示" }
       }
     },
     "remove_tasting": {

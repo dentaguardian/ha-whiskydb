@@ -129,6 +129,14 @@ Overview of all services: `whiskydb.add_rack`, `whiskydb.add_whisky`,
 `whiskydb.add_tasting` and more (see `services.yaml` or Developer Tools →
 Actions in Home Assistant).
 
+## What changed in v2.6.1
+
+Fix for the broken **photo analysis** (text search was unaffected):
+
+- `pixtral-12b` is deprecated (02.11.2025) and retired (31.12.2025) at Mistral — removed from the vision model lists; the current multimodal models are `mistral-medium-latest` / `mistral-small-latest`.
+- The image is now sent per model in two variants: first the nested `image_url` object (OpenAI/Ollama standard), and on HTTP 400 one retry with the plain-string variant that Mistral expects (`"image_url": "data:...;base64,..."`) — only then the next model. Foreign endpoints stay compatible.
+- Error logging now includes the response body (first ~300 chars) on any non-200, so 400s are unambiguously explainable.
+
 ## What changed in v2.6.0
 
 **Wishlist / repurchase decisions** on tastings — a verdict is its own categorical field, deliberately NOT part of the quality score:

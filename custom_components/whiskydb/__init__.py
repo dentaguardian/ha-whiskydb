@@ -401,18 +401,20 @@ def _new_whisky_record(name: str, whisky_meta: dict | None = None, **fields) -> 
 
 AI_BASE_URL_DEFAULT = "https://api.mistral.ai/v1"
 AI_TEXT_MODEL       = "mistral-small-latest"
-AI_VISION_MODEL     = "pixtral-12b-latest"
+AI_VISION_MODEL     = "mistral-medium-latest"
 AI_TEXT_FALLBACK    = "open-mistral-nemo"
-AI_VISION_FALLBACK  = "pixtral-12b-latest"
+AI_VISION_FALLBACK  = "mistral-medium-latest"
 
-# Preferred models (in this order), once discovery has run:
+# Preferred models (in this order), once discovery has run.
+# v2.6.1: pixtral-12b is deprecated (02.11.2025) and retired (31.12.2025) —
+# removed from the vision lists; mistral-medium-latest / mistral-small-latest
+# are the current multimodal Mistral models.
 _PREF_TEXT = [
     "mistral-small-latest", "mistral-medium-latest", "mistral-large-latest",
     "open-mistral-nemo", "mistral-tiny",
 ]
 _PREF_VISION = [
-    "pixtral-12b-latest", "pixtral-12b", "mistral-medium-latest",
-    "mistral-small-latest", "open-mistral-nemo",
+    "mistral-medium-latest", "mistral-small-latest",
 ]
 _AI_MODELS: dict = {"text": None, "vision": None, "discovered": False}
 
@@ -499,22 +501,33 @@ async def _ai_call(
     hass: HomeAssistant, api_key: str, api_base: str, models: list[str],
     messages: list[dict], timeout: int, label: str,
     temperature: float = 0.1, session=None,
+    attempts: list | None = None,
 ) -> tuple[dict | None, str | None]:
-    """Unified OpenAI-compatible chat-completions call: model fallback on
-    404/5xx, one retry without response_format on 400, immediate abort on
-    429/401/403."""
+    """Unified OpenAI-compatible chat-completions call.
+
+    `attempts` is a list of (messages, use_response_format) tried IN ORDER per
+    model; on HTTP 400 the next attempt runs, after the last one the next model
+    is tried. Default: [(messages, True), (messages, False)] — i.e. one retry
+    without response_format (JSON mode) on 400. Photo analysis passes
+    [(nested_image, True), (string_image, True)] instead: v2.6.1 first tries
+    the OpenAI/Ollama-standard nested image_url object, and on HTTP 400 once
+    retries with the plain-string variant that Mistral expects
+    ({"type":"image_url","image_url":"data:...;base64,..."}), then moves to
+    the next model. Immediate abort on 429/401/403."""
     session = session or async_get_clientsession(hass)
     saw_404 = saw_timeout = saw_other = False
+    if attempts is None:
+        attempts = [(messages, True), (messages, False)]
 
     for model in models:
-        for attempt in (0, 1):
+        for msgs, use_rf in attempts:
             body: dict = {
                 "model": model,
-                "messages": messages,
+                "messages": msgs,
                 "temperature": temperature,
                 "max_tokens": 2048,
             }
-            if attempt == 0:
+            if use_rf:
                 body["response_format"] = {"type": "json_object"}
             try:
                 async with session.post(
@@ -531,10 +544,14 @@ async def _ai_call(
                         data = await resp.json(content_type=None)
                         _LOGGER.debug("%s: Antwort von %s", label, model)
                         return data, None
-                    if status == 400 and attempt == 0:
-                        _LOGGER.warning(
-                            "%s: HTTP 400 with response_format (%s) → retrying without JSON mode",
-                            label, model)
+                    # v2.6.1: log the response body (first ~300 chars) on any
+                    # non-200 so 400s are unambiguously explainable.
+                    try:
+                        snippet = (await resp.text())[:300]
+                    except Exception:
+                        snippet = "<unreadable>"
+                    if status == 400:
+                        _LOGGER.warning("%s: HTTP 400 bei %s — body: %.300s", label, model, snippet)
                         continue
                     if status == 404:
                         saw_404 = True
@@ -542,10 +559,10 @@ async def _ai_call(
                         break
                     if status in (429, 401, 403):
                         saw_other = True
-                        _LOGGER.warning("%s: HTTP %s bei %s", label, status, model)
+                        _LOGGER.warning("%s: HTTP %s bei %s — body: %.300s", label, status, model, snippet)
                         return None, _ai_error_code(status)
                     saw_other = True
-                    _LOGGER.warning("%s: HTTP %s bei %s, Fallback", label, status, model)
+                    _LOGGER.warning("%s: HTTP %s bei %s, Fallback — body: %.300s", label, status, model, snippet)
                     break
             except asyncio.TimeoutError:
                 saw_timeout = True
@@ -859,18 +876,31 @@ def _parse_ai_whisky_response(raw: str, source: str, finish: str = "") -> tuple[
 async def _ai_analyze_whisky_photo(
     hass: HomeAssistant, image_b64: str, mime_type: str, api_key: str, api_base: str, language: str = "de"
 ) -> tuple[dict | None, str | None]:
-    """Analyses a whisky label photo using a vision-capable model."""
-    messages = [
+    """Analyses a whisky label photo using a vision-capable model.
+
+    v2.6.1: image_url format is tried per model in two variants — first the
+    nested object (OpenAI/Ollama standard), on HTTP 400 once the plain string
+    variant that Mistral expects — then the next model (see _ai_call)."""
+    data_url = f"data:{mime_type};base64,{image_b64}"
+    msg_nested = [
         {"role": "system", "content": _ai_system_for(language)},
         {"role": "user", "content": [
             {"type": "text", "text": "Identifiziere diesen Whisky anhand dieses Fotos."},
-            {"type": "image_url", "image_url": {"url": f"data:{mime_type};base64,{image_b64}"}},
+            {"type": "image_url", "image_url": {"url": data_url}},
+        ]},
+    ]
+    msg_string = [
+        {"role": "system", "content": _ai_system_for(language)},
+        {"role": "user", "content": [
+            {"type": "text", "text": "Identifiziere diesen Whisky anhand dieses Fotos."},
+            {"type": "image_url", "image_url": data_url},
         ]},
     ]
     data, last_code = None, ERR_UNAVAILABLE
     for attempt in range(2):
         data, last_code = await _ai_call(
-            hass, api_key, api_base, _vision_models(), messages, 45, "WhiskyDB Foto",
+            hass, api_key, api_base, _vision_models(), msg_nested, 45, "WhiskyDB Foto",
+            attempts=[(msg_nested, True), (msg_string, True)],
         )
         if data is not None or last_code not in (ERR_UNAVAILABLE, ERR_TIMEOUT):
             break

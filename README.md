@@ -129,6 +129,10 @@ Overview of all services: `whiskydb.add_rack`, `whiskydb.add_whisky`,
 `whiskydb.add_tasting` and more (see `services.yaml` or Developer Tools →
 Actions in Home Assistant).
 
+## What changed in v2.5.0
+
+**Label images**: every whisky record can carry a label image via `label_image_url` (card form, `add_whisky`/`update_whisky` — field already existed). The detail view now shows it **large** (up to 320 px, `object-fit: contain` so the whole label is visible) with an "Etikett" caption; tiles prefer the label image too. Fallback chain is clean: `label_image_url` → `image_url` → styled placeholder ("Kein Bild hinterlegt"). No AI label generation in this release (nice-to-have, later).
+
 ## What changed in v2.4.0
 
 **Value meta level** — purchase price and market value are now strictly separated and traceable:

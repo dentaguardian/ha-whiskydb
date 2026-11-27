@@ -9,7 +9,7 @@
 // can be tested with Node (see tests/), without a browser or HA.
 
 const DOMAIN = "whiskydb";
-const VERSION = "1.5.0";
+const VERSION = "1.6.0";
 
 // ── i18n: multilingual UI (German source strings) ──
 // Language dictionaries: German source string -> translation.
@@ -72,6 +72,7 @@ const CARD_I18N = {
   "Enddatum unbekannt": "End date unknown",
   "Entfernen": "Remove",
   "Ergebnisse der Erkennung": "Recognition results",
+  "Etikett": "Label",
   "Etikettenfoto (URL)": "Label photo (URL)",
   "Expression / Cuvée": "Expression / Cuvée",
   "Externe ID": "External ID",
@@ -111,6 +112,7 @@ const CARD_I18N = {
   "Kaufort": "Purchase location",
   "Kaufpreis": "Purchase price",
   "Kaufwert (Bestand)": "Purchase value (stock)",
+  "Kein Bild hinterlegt": "No image stored",
   "Kein Exemplar.": "No bottle.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "No AI API key configured — set it in the integration settings or enter the data manually.",
   "Kein Modell mit diesem API-Key erreichbar.": "No model reachable with this API key.",
@@ -323,6 +325,7 @@ const CARD_I18N = {
   "Enddatum unbekannt": "Fecha de fin desconocida",
   "Entfernen": "Retirar",
   "Ergebnisse der Erkennung": "Resultados del reconocimiento",
+  "Etikett": "Etiqueta",
   "Etikettenfoto (URL)": "Foto de etiqueta (URL)",
   "Expression / Cuvée": "Expression / Cuvée",
   "Externe ID": "ID externo",
@@ -362,6 +365,7 @@ const CARD_I18N = {
   "Kaufort": "Lugar de compra",
   "Kaufpreis": "Precio de compra",
   "Kaufwert (Bestand)": "Valor de compra (existencias)",
+  "Kein Bild hinterlegt": "Sin imagen guardada",
   "Kein Exemplar.": "Sin botella.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "No hay clave de API de IA configurada — introdúcela en los ajustes de la integración o escribe los datos a mano.",
   "Kein Modell mit diesem API-Key erreichbar.": "No hay ningún modelo accesible con esta clave de API.",
@@ -574,6 +578,7 @@ const CARD_I18N = {
   "Enddatum unbekannt": "Date de fin inconnue",
   "Entfernen": "Retirer",
   "Ergebnisse der Erkennung": "Résultats de la reconnaissance",
+  "Etikett": "Étiquette",
   "Etikettenfoto (URL)": "Photo d'étiquette (URL)",
   "Expression / Cuvée": "Expression / Cuvée",
   "Externe ID": "ID externe",
@@ -613,6 +618,7 @@ const CARD_I18N = {
   "Kaufort": "Lieu d'achat",
   "Kaufpreis": "Prix d'achat",
   "Kaufwert (Bestand)": "Valeur d'achat (stock)",
+  "Kein Bild hinterlegt": "Aucune image enregistrée",
   "Kein Exemplar.": "Aucun exemplaire.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Aucune clé d'API IA configurée — renseigne-la dans les paramètres de l'intégration ou saisis les données à la main.",
   "Kein Modell mit diesem API-Key erreichbar.": "Aucun modèle accessible avec cette clé d'API.",
@@ -825,6 +831,7 @@ const CARD_I18N = {
   "Enddatum unbekannt": "Data di fine sconosciuta",
   "Entfernen": "Rimuovi",
   "Ergebnisse der Erkennung": "Risultati del riconoscimento",
+  "Etikett": "Etichetta",
   "Etikettenfoto (URL)": "Foto etichetta (URL)",
   "Expression / Cuvée": "Expression / Cuvée",
   "Externe ID": "ID esterno",
@@ -864,6 +871,7 @@ const CARD_I18N = {
   "Kaufort": "Luogo di acquisto",
   "Kaufpreis": "Prezzo di acquisto",
   "Kaufwert (Bestand)": "Valore d'acquisto (scorte)",
+  "Kein Bild hinterlegt": "Nessuna immagine salvata",
   "Kein Exemplar.": "Nessuna bottiglia.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Nessuna chiave API IA configurata — inseriscila nelle impostazioni dell'integrazione oppure compila i dati a mano.",
   "Kein Modell mit diesem API-Key erreichbar.": "Nessun modello raggiungibile con questa chiave API.",
@@ -1076,6 +1084,7 @@ const CARD_I18N = {
   "Enddatum unbekannt": "終了日不明",
   "Entfernen": "取り除く",
   "Ergebnisse der Erkennung": "認識結果",
+  "Etikett": "ラベル",
   "Etikettenfoto (URL)": "ラベル写真 (URL)",
   "Expression / Cuvée": "エクスプレッション / キュヴェ",
   "Externe ID": "外部ID",
@@ -1115,6 +1124,7 @@ const CARD_I18N = {
   "Kaufort": "購入場所",
   "Kaufpreis": "購入価格",
   "Kaufwert (Bestand)": "購入価額（在庫）",
+  "Kein Bild hinterlegt": "画像がありません",
   "Kein Exemplar.": "ボトルなし。",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "AIのAPIキーが未設定です — 統合の設定で登録するか、手動で入力してください。",
   "Kein Modell mit diesem API-Key erreichbar.": "このAPIキーでアクセスできるモデルがありません。",
@@ -1327,6 +1337,7 @@ const CARD_I18N = {
   "Enddatum unbekannt": "종료일 미상",
   "Entfernen": "제거",
   "Ergebnisse der Erkennung": "인식 결과",
+  "Etikett": "라벨",
   "Etikettenfoto (URL)": "라벨 사진 (URL)",
   "Expression / Cuvée": "익스프레션 / 큐베",
   "Externe ID": "외부 ID",
@@ -1366,6 +1377,7 @@ const CARD_I18N = {
   "Kaufort": "구매 장소",
   "Kaufpreis": "구매 가격",
   "Kaufwert (Bestand)": "구매 가치(재고)",
+  "Kein Bild hinterlegt": "저장된 이미지 없음",
   "Kein Exemplar.": "병이 없습니다.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "AI API 키가 설정되지 않았습니다 — 통합 설정에서 입력하거나 직접 입력해 주세요.",
   "Kein Modell mit diesem API-Key erreichbar.": "이 API 키로 접근 가능한 모델이 없습니다.",
@@ -1578,6 +1590,7 @@ const CARD_I18N = {
   "Enddatum unbekannt": "Einddatum onbekend",
   "Entfernen": "Verwijderen",
   "Ergebnisse der Erkennung": "Herkenningsresultaten",
+  "Etikett": "Etiket",
   "Etikettenfoto (URL)": "Etiketfoto (URL)",
   "Expression / Cuvée": "Expression / Cuvée",
   "Externe ID": "Externe ID",
@@ -1617,6 +1630,7 @@ const CARD_I18N = {
   "Kaufort": "Aankooplocatie",
   "Kaufpreis": "Aankooprijs",
   "Kaufwert (Bestand)": "Aankoopwaarde (voorraad)",
+  "Kein Bild hinterlegt": "Geen afbeelding opgeslagen",
   "Kein Exemplar.": "Geen fles.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Geen AI-API-sleutel ingesteld — stel die in bij de integratie-instellingen of vul de gegevens handmatig in.",
   "Kein Modell mit diesem API-Key erreichbar.": "Geen model bereikbaar met deze API-sleutel.",
@@ -1829,6 +1843,7 @@ const CARD_I18N = {
   "Enddatum unbekannt": "Data zakończenia nieznana",
   "Entfernen": "Usuń",
   "Ergebnisse der Erkennung": "Wyniki rozpoznawania",
+  "Etikett": "Etykieta",
   "Etikettenfoto (URL)": "Zdjęcie etykiety (URL)",
   "Expression / Cuvée": "Expression / Cuvée",
   "Externe ID": "ID zewnętrzne",
@@ -1868,6 +1883,7 @@ const CARD_I18N = {
   "Kaufort": "Miejsce zakupu",
   "Kaufpreis": "Cena zakupu",
   "Kaufwert (Bestand)": "Wartość zakupu (stan)",
+  "Kein Bild hinterlegt": "Brak zapisanego obrazu",
   "Kein Exemplar.": "Brak butelki.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Brak skonfigurowanego klucza API dla AI — ustaw go w ustawieniach integracji lub wprowadź dane ręcznie.",
   "Kein Modell mit diesem API-Key erreichbar.": "Brak modelu dostępnego z tym kluczem API.",
@@ -2080,6 +2096,7 @@ const CARD_I18N = {
   "Enddatum unbekannt": "Data de término desconhecida",
   "Entfernen": "Remover",
   "Ergebnisse der Erkennung": "Resultados do reconhecimento",
+  "Etikett": "Rótulo",
   "Etikettenfoto (URL)": "Foto do rótulo (URL)",
   "Expression / Cuvée": "Expression / Cuvée",
   "Externe ID": "ID externo",
@@ -2119,6 +2136,7 @@ const CARD_I18N = {
   "Kaufort": "Local de compra",
   "Kaufpreis": "Preço de compra",
   "Kaufwert (Bestand)": "Valor de compra (estoque)",
+  "Kein Bild hinterlegt": "Nenhuma imagem salva",
   "Kein Exemplar.": "Sem garrafa.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Nenhuma chave de API de IA configurada — cadastre-a nas configurações da integração ou insira os dados manualmente.",
   "Kein Modell mit diesem API-Key erreichbar.": "Nenhum modelo acessível com esta chave de API.",
@@ -2331,6 +2349,7 @@ const CARD_I18N = {
   "Enddatum unbekannt": "结束日期未知",
   "Entfernen": "移除",
   "Ergebnisse der Erkennung": "识别结果",
+  "Etikett": "标签",
   "Etikettenfoto (URL)": "酒标照片(URL)",
   "Expression / Cuvée": "Expression / Cuvée",
   "Externe ID": "外部 ID",
@@ -2370,6 +2389,7 @@ const CARD_I18N = {
   "Kaufort": "购买地点",
   "Kaufpreis": "购买价格",
   "Kaufwert (Bestand)": "购买总值（库存）",
+  "Kein Bild hinterlegt": "未保存图片",
   "Kein Exemplar.": "暂无瓶记录。",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "未配置 AI API 密钥 — 请在集成设置中填写,或手动输入数据。",
   "Kein Modell mit diesem API-Key erreichbar.": "该 API 密钥无法访问任何模型。",
@@ -2582,6 +2602,7 @@ const CARD_I18N = {
   "Enddatum unbekannt": "結束日期未知",
   "Entfernen": "移除",
   "Ergebnisse der Erkennung": "辨識結果",
+  "Etikett": "標籤",
   "Etikettenfoto (URL)": "酒標照片(URL)",
   "Expression / Cuvée": "Expression / Cuvée",
   "Externe ID": "外部 ID",
@@ -2621,6 +2642,7 @@ const CARD_I18N = {
   "Kaufort": "購買地點",
   "Kaufpreis": "購買價格",
   "Kaufwert (Bestand)": "購買總值（庫存）",
+  "Kein Bild hinterlegt": "未儲存圖片",
   "Kein Exemplar.": "暫無瓶紀錄。",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "尚未設定 AI API 金鑰 — 請在整合設定中填寫,或手動輸入資料。",
   "Kein Modell mit diesem API-Key erreichbar.": "此 API 金鑰無法連上任何模型。",
@@ -3272,8 +3294,9 @@ function tileHTML(w, tastings) {
   const meta = w.whisky_meta || {};
   const line1 = metaLine([meta.region || meta.country, meta.whisky_type]);
   const line2 = metaLine([meta.age ? `${meta.age} ${tr("Jahre")}` : null, meta.abv ? `${meta.abv} %` : null]);
-  const img = w.image_url
-    ? `<img class="wc-tile-img" src="${escapeHtml(w.image_url)}" alt="" />`
+  const tileImg = w.label_image_url || w.image_url || "";
+  const img = tileImg
+    ? `<img class="wc-tile-img" src="${escapeHtml(tileImg)}" alt="" />`
     : `<div class="wc-tile-img wc-tile-img-placeholder">🥃</div>`;
   const badge = whiskyScoreBadge(w, tastings);
   return `
@@ -3816,9 +3839,12 @@ class WhiskyCard extends HTMLElement {
         <div class="wc-detail-row"><span class="wc-detail-label">${tr("€/Dram")}</span>
           <span class="wc-detail-value">${dram.eurPerDram.toFixed(2)} € · ${dram.basis === "price" ? tr("Basis: Kaufpreis") : tr("Basis: Marktwert")}</span></div>
       </fieldset>` : "";
-    const img = w.image_url
-      ? `<img class="wc-detail-img" src="${escapeHtml(w.image_url)}" alt="" />`
-      : "";
+    // Label image big in the detail view (v2.5.0): label_image_url preferred,
+    // image_url as fallback, clean placeholder when neither is set.
+    const detailImg = w.label_image_url || w.image_url || "";
+    const img = detailImg
+      ? `<figure class="wc-detail-figure"><img class="wc-detail-img" src="${escapeHtml(detailImg)}" alt="${escapeHtml(tr("Etikett"))}" />${w.label_image_url ? `<figcaption class="wc-detail-figcaption">${tr("Etikett")}</figcaption>` : ""}</figure>`
+      : `<div class="wc-detail-img wc-detail-img-placeholder" role="img" aria-label="${escapeHtml(tr("Kein Bild hinterlegt"))}">🥃<span>${tr("Kein Bild hinterlegt")}</span></div>`;
     const slotsHTML = (w.slots || []).map((s, idx) => {
       const place = s.rack_id
         ? `${tr("Regal")} ${escapeHtml(s.rack_id)} · ${tr("Platz")} ${Number(s.slot) + 1}`
@@ -4683,7 +4709,15 @@ const MODAL_CSS = `
   }
   .wc-detail-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .wc-detail-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .wc-detail-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; margin: 10px 0; display: block; }
+  .wc-detail-img { width: 100%; max-height: 320px; object-fit: contain; border-radius: 10px; margin: 10px 0; display: block; background: var(--divider-color, #eee); }
+  .wc-detail-figure { margin: 0; }
+  .wc-detail-figcaption { font-size: .78em; opacity: .7; text-align: center; margin: -4px 0 8px; }
+  .wc-detail-img-placeholder {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    height: 180px; font-size: 3em; color: #fff;
+    background: linear-gradient(135deg, #f2c675, #b45309 65%, #6b3410);
+  }
+  .wc-detail-img-placeholder span { font-size: .26em; opacity: .9; }
   .wc-slot-summary { opacity: .8; font-size: .9em; margin: 6px 0; }
   .wc-slots { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
   .wc-slot {

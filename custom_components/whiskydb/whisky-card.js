@@ -9,7 +9,7 @@
 // can be tested with Node (see tests/), without a browser or HA.
 
 const DOMAIN = "whiskydb";
-const VERSION = "1.7.0";
+const VERSION = "1.8.0";
 
 // ── i18n: multilingual UI (German source strings) ──
 // Language dictionaries: German source string -> translation.
@@ -49,6 +49,7 @@ const CARD_I18N = {
   "Basis: Marktwert": "Basis: market value",
   "Batch": "Batch",
   "Bei Freunden": "At friends'",
+  "Bereits gepflegt — nichts zu ergänzen.": "Already maintained — nothing to add.",
   "Beste zuerst": "Best first",
   "Bewertung": "Rating",
   "Bewertung (/5)": "Rating (/5)",
@@ -75,6 +76,7 @@ const CARD_I18N = {
   "Entscheidung vom": "Decision of",
   "Ergebnisse der Erkennung": "Recognition results",
   "Etikett": "Label",
+  "Etikett verwerfen?": "Discard the label image?",
   "Etikettenfoto (URL)": "Label photo (URL)",
   "Expression / Cuvée": "Expression / Cuvée",
   "Externe ID": "External ID",
@@ -156,6 +158,7 @@ const CARD_I18N = {
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "No finished whiskies yet — mark a bottle as empty or add a tasting outside your collection.",
   "Nosing": "Nosing",
   "Nur bei Preis X": "Only at price X",
+  "Nur leere Felder werden gefüllt; Kaufpreis bleibt unangetastet.": "Only empty fields are filled; the purchase price stays untouched.",
   "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "Only regular retail prices as market value (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — no promo or portal low prices.",
   "Offizielle Bewertung (/5)": "Official rating (/5)",
   "Offizielle/externe Noten": "Official/external notes",
@@ -166,6 +169,7 @@ const CARD_I18N = {
   "Phenole (ppm)": "Phenols (ppm)",
   "Platz": "Slot",
   "Preislimit (€)": "Price limit (€)",
+  "Recherche fehlgeschlagen:": "Research failed:",
   "Regal": "Rack",
   "Region": "Region",
   "Reifungsdauer (Jahre)": "Maturation (years)",
@@ -260,6 +264,7 @@ const CARD_I18N = {
   "📦 Abfüllung": "📦 Bottling",
   "📷 Aufnehmen": "📷 Capture",
   "📷 Foto aufnehmen": "📷 Take photo",
+  "🔍 Marktwert & Etikett recherchieren": "🔍 Research market value & label",
   "🔎 Foto wird analysiert…": "🔎 Photo is being analysed…",
   "🔎 Name, Destillerie, Region…": "🔎 Name, distillery, region…",
   "🔓 Offizielle Noten aufdecken": "🔓 Reveal official notes",
@@ -267,6 +272,7 @@ const CARD_I18N = {
   "🔬 Eigenschaften": "🔬 Properties",
   "🖼️ Galerie": "🖼️ Gallery",
   "🗑️ Löschen": "🗑️ Delete",
+  "🚫 Etikett verwerfen": "🚫 Discard label",
   "🛢️ Fassreifung": "🛢️ Cask maturation",
   "🥂 Außerhalb der Sammlung": "🥂 Outside the collection",
   "🥂 Getrunkene": "🥂 Finished",
@@ -312,6 +318,7 @@ const CARD_I18N = {
   "Basis: Marktwert": "Base: valor de mercado",
   "Batch": "Lote",
   "Bei Freunden": "En casa de amigos",
+  "Bereits gepflegt — nichts zu ergänzen.": "Ya está mantenido — nada que añadir.",
   "Beste zuerst": "Mejores primero",
   "Bewertung": "Valoración",
   "Bewertung (/5)": "Valoración (/5)",
@@ -338,6 +345,7 @@ const CARD_I18N = {
   "Entscheidung vom": "Decisión del",
   "Ergebnisse der Erkennung": "Resultados del reconocimiento",
   "Etikett": "Etiqueta",
+  "Etikett verwerfen?": "¿Descartar la imagen de la etiqueta?",
   "Etikettenfoto (URL)": "Foto de etiqueta (URL)",
   "Expression / Cuvée": "Expression / Cuvée",
   "Externe ID": "ID externo",
@@ -419,6 +427,7 @@ const CARD_I18N = {
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Todavía no hay whiskys terminados — marca una botella como terminada o añade una degustación fuera de la colección.",
   "Nosing": "Nariz",
   "Nur bei Preis X": "Solo a precio X",
+  "Nur leere Felder werden gefüllt; Kaufpreis bleibt unangetastet.": "Solo se rellenan los campos vacíos; el precio de compra no se toca.",
   "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "Solo precios regulares de tienda especializada como valor de mercado (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — sin precios promocionales ni mínimos de portales.",
   "Offizielle Bewertung (/5)": "Valoración oficial (/5)",
   "Offizielle/externe Noten": "Notas oficiales/externas",
@@ -429,6 +438,7 @@ const CARD_I18N = {
   "Phenole (ppm)": "Fenoles (ppm)",
   "Platz": "Hueco",
   "Preislimit (€)": "Límite de precio (€)",
+  "Recherche fehlgeschlagen:": "Investigación fallida:",
   "Regal": "Estantería",
   "Region": "Región",
   "Reifungsdauer (Jahre)": "Duración de crianza (años)",
@@ -523,6 +533,7 @@ const CARD_I18N = {
   "📦 Abfüllung": "📦 Embotellado",
   "📷 Aufnehmen": "📷 Capturar",
   "📷 Foto aufnehmen": "📷 Hacer foto",
+  "🔍 Marktwert & Etikett recherchieren": "🔍 Investigar valor de mercado y etiqueta",
   "🔎 Foto wird analysiert…": "🔎 Analizando la foto…",
   "🔎 Name, Destillerie, Region…": "🔎 Nombre, destilería, región…",
   "🔓 Offizielle Noten aufdecken": "🔓 Mostrar notas oficiales",
@@ -530,6 +541,7 @@ const CARD_I18N = {
   "🔬 Eigenschaften": "🔬 Propiedades",
   "🖼️ Galerie": "🖼️ Galería",
   "🗑️ Löschen": "🗑️ Eliminar",
+  "🚫 Etikett verwerfen": "🚫 Descartar etiqueta",
   "🛢️ Fassreifung": "🛢️ Crianza en barrica",
   "🥂 Außerhalb der Sammlung": "🥂 Fuera de la colección",
   "🥂 Getrunkene": "🥂 Whisky bebido",
@@ -575,6 +587,7 @@ const CARD_I18N = {
   "Basis: Marktwert": "Base : valeur de marché",
   "Batch": "Batch",
   "Bei Freunden": "Chez des amis",
+  "Bereits gepflegt — nichts zu ergänzen.": "Déjà à jour — rien à ajouter.",
   "Beste zuerst": "Meilleures d'abord",
   "Bewertung": "Note",
   "Bewertung (/5)": "Note (/5)",
@@ -601,6 +614,7 @@ const CARD_I18N = {
   "Entscheidung vom": "Décision du",
   "Ergebnisse der Erkennung": "Résultats de la reconnaissance",
   "Etikett": "Étiquette",
+  "Etikett verwerfen?": "Rejeter l'image de l'étiquette ?",
   "Etikettenfoto (URL)": "Photo d'étiquette (URL)",
   "Expression / Cuvée": "Expression / Cuvée",
   "Externe ID": "ID externe",
@@ -682,6 +696,7 @@ const CARD_I18N = {
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Aucun whisky bu pour l'instant — marque une bouteille comme terminée ou ajoute une dégustation hors collection.",
   "Nosing": "Nez",
   "Nur bei Preis X": "Seulement au prix X",
+  "Nur leere Felder werden gefüllt; Kaufpreis bleibt unangetastet.": "Seuls les champs vides sont remplis ; le prix d'achat reste inchangé.",
   "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "Uniquement des prix réguliers du commerce spécialisé comme valeur de marché (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — pas de prix promo ni de portails.",
   "Offizielle Bewertung (/5)": "Note officielle (/5)",
   "Offizielle/externe Noten": "Notes officielles/externes",
@@ -692,6 +707,7 @@ const CARD_I18N = {
   "Phenole (ppm)": "Phénols (ppm)",
   "Platz": "Emplacement",
   "Preislimit (€)": "Plafond de prix (€)",
+  "Recherche fehlgeschlagen:": "Recherche échouée :",
   "Regal": "Étagère",
   "Region": "Région",
   "Reifungsdauer (Jahre)": "Durée d'élevage (années)",
@@ -786,6 +802,7 @@ const CARD_I18N = {
   "📦 Abfüllung": "📦 Mise en bouteille",
   "📷 Aufnehmen": "📷 Capturer",
   "📷 Foto aufnehmen": "📷 Prendre une photo",
+  "🔍 Marktwert & Etikett recherchieren": "🔍 Rechercher valeur de marché et étiquette",
   "🔎 Foto wird analysiert…": "🔎 Analyse de la photo…",
   "🔎 Name, Destillerie, Region…": "🔎 Nom, distillerie, région…",
   "🔓 Offizielle Noten aufdecken": "🔓 Révéler les notes officielles",
@@ -793,6 +810,7 @@ const CARD_I18N = {
   "🔬 Eigenschaften": "🔬 Caractéristiques",
   "🖼️ Galerie": "🖼️ Galerie",
   "🗑️ Löschen": "🗑️ Supprimer",
+  "🚫 Etikett verwerfen": "🚫 Rejeter l'étiquette",
   "🛢️ Fassreifung": "🛢️ Élevage en fût",
   "🥂 Außerhalb der Sammlung": "🥂 Hors collection",
   "🥂 Getrunkene": "🥂 Whisky bu",
@@ -838,6 +856,7 @@ const CARD_I18N = {
   "Basis: Marktwert": "Base: valore di mercato",
   "Batch": "Batch",
   "Bei Freunden": "Da amici",
+  "Bereits gepflegt — nichts zu ergänzen.": "Già mantenuto — niente da aggiungere.",
   "Beste zuerst": "Migliori prima",
   "Bewertung": "Valutazione",
   "Bewertung (/5)": "Valutazione (/5)",
@@ -864,6 +883,7 @@ const CARD_I18N = {
   "Entscheidung vom": "Decisione del",
   "Ergebnisse der Erkennung": "Risultati del riconoscimento",
   "Etikett": "Etichetta",
+  "Etikett verwerfen?": "Scartare l'immagine dell'etichetta?",
   "Etikettenfoto (URL)": "Foto etichetta (URL)",
   "Expression / Cuvée": "Expression / Cuvée",
   "Externe ID": "ID esterno",
@@ -945,6 +965,7 @@ const CARD_I18N = {
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Ancora nessun whisky terminato — segna una bottiglia come terminata oppure aggiungi una degustazione fuori dalla collezione.",
   "Nosing": "Naso",
   "Nur bei Preis X": "Solo al prezzo X",
+  "Nur leere Felder werden gefüllt; Kaufpreis bleibt unangetastet.": "Vengono riempiti solo i campi vuoti; il prezzo d'acquisto resta intatto.",
   "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "Solo prezzi regolari del commercio specializzato come valore di mercato (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — niente prezzi promo o minimi dei portali.",
   "Offizielle Bewertung (/5)": "Valutazione ufficiale (/5)",
   "Offizielle/externe Noten": "Note ufficiali/esterne",
@@ -955,6 +976,7 @@ const CARD_I18N = {
   "Phenole (ppm)": "Fenoli (ppm)",
   "Platz": "Postazione",
   "Preislimit (€)": "Limite di prezzo (€)",
+  "Recherche fehlgeschlagen:": "Ricerca fallita:",
   "Regal": "Mensola",
   "Region": "Regione",
   "Reifungsdauer (Jahre)": "Durata di invecchiamento (anni)",
@@ -1049,6 +1071,7 @@ const CARD_I18N = {
   "📦 Abfüllung": "📦 Imbottigliamento",
   "📷 Aufnehmen": "📷 Scatta",
   "📷 Foto aufnehmen": "📷 Scatta foto",
+  "🔍 Marktwert & Etikett recherchieren": "🔍 Cerca valore di mercato ed etichetta",
   "🔎 Foto wird analysiert…": "🔎 Analisi della foto…",
   "🔎 Name, Destillerie, Region…": "🔎 Nome, distilleria, regione…",
   "🔓 Offizielle Noten aufdecken": "🔓 Rivela note ufficiali",
@@ -1056,6 +1079,7 @@ const CARD_I18N = {
   "🔬 Eigenschaften": "🔬 Caratteristiche",
   "🖼️ Galerie": "🖼️ Galleria",
   "🗑️ Löschen": "🗑️ Elimina",
+  "🚫 Etikett verwerfen": "🚫 Scarta etichetta",
   "🛢️ Fassreifung": "🛢️ Invecchiamento in botte",
   "🥂 Außerhalb der Sammlung": "🥂 Fuori dalla collezione",
   "🥂 Getrunkene": "🥂 Whisky bevuti",
@@ -1101,6 +1125,7 @@ const CARD_I18N = {
   "Basis: Marktwert": "基礎: 市場価値",
   "Batch": "バッチ",
   "Bei Freunden": "友人宅",
+  "Bereits gepflegt — nichts zu ergänzen.": "すでに管理済み — 追加するものはありません。",
   "Beste zuerst": "評価の高い順",
   "Bewertung": "評価",
   "Bewertung (/5)": "評価 (/5)",
@@ -1127,6 +1152,7 @@ const CARD_I18N = {
   "Entscheidung vom": "決定日",
   "Ergebnisse der Erkennung": "認識結果",
   "Etikett": "ラベル",
+  "Etikett verwerfen?": "ラベル画像を破棄しますか？",
   "Etikettenfoto (URL)": "ラベル写真 (URL)",
   "Expression / Cuvée": "エクスプレッション / キュヴェ",
   "Externe ID": "外部ID",
@@ -1208,6 +1234,7 @@ const CARD_I18N = {
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "まだ飲んだウイスキーがありません — ボトルを空きにするか、コレクション外のテイスティングを追加してください。",
   "Nosing": "ノーズ",
   "Nur bei Preis X": "価格Xの場合のみ",
+  "Nur leere Felder werden gefüllt; Kaufpreis bleibt unangetastet.": "空のフィールドのみ 채워집니다。購入価格は変更されません。",
   "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "市場価値には正規の専門店価格のみ（whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL）— セールやポータル最安値は不可。",
   "Offizielle Bewertung (/5)": "公式評価 (/5)",
   "Offizielle/externe Noten": "公式/外部ノート",
@@ -1218,6 +1245,7 @@ const CARD_I18N = {
   "Phenole (ppm)": "フェノール値 (ppm)",
   "Platz": "位置",
   "Preislimit (€)": "上限価格 (€)",
+  "Recherche fehlgeschlagen:": "検索に失敗しました:",
   "Regal": "棚",
   "Region": "地方",
   "Reifungsdauer (Jahre)": "熟成期間 (年)",
@@ -1312,6 +1340,7 @@ const CARD_I18N = {
   "📦 Abfüllung": "📦 ボトリング",
   "📷 Aufnehmen": "📷 撮影",
   "📷 Foto aufnehmen": "📷 写真を撮る",
+  "🔍 Marktwert & Etikett recherchieren": "🔍 市場価値とラベルを検索",
   "🔎 Foto wird analysiert…": "🔎 写真を解析中…",
   "🔎 Name, Destillerie, Region…": "🔎 名前、蒸留所、地方…",
   "🔓 Offizielle Noten aufdecken": "🔓 公式ノートを開示",
@@ -1319,6 +1348,7 @@ const CARD_I18N = {
   "🔬 Eigenschaften": "🔬 特徴",
   "🖼️ Galerie": "🖼️ ギャラリー",
   "🗑️ Löschen": "🗑️ 削除",
+  "🚫 Etikett verwerfen": "🚫 ラベルを破棄",
   "🛢️ Fassreifung": "🛢️ 樽熟成",
   "🥂 Außerhalb der Sammlung": "🥂 コレクション外",
   "🥂 Getrunkene": "🥂 飲んだウイスキー",
@@ -1364,6 +1394,7 @@ const CARD_I18N = {
   "Basis: Marktwert": "기준: 시장 가치",
   "Batch": "배치",
   "Bei Freunden": "친구 집",
+  "Bereits gepflegt — nichts zu ergänzen.": "이미 관리됨 — 추가할 내용 없음.",
   "Beste zuerst": "평점 높은순",
   "Bewertung": "평점",
   "Bewertung (/5)": "평점 (/5)",
@@ -1390,6 +1421,7 @@ const CARD_I18N = {
   "Entscheidung vom": "결정일",
   "Ergebnisse der Erkennung": "인식 결과",
   "Etikett": "라벨",
+  "Etikett verwerfen?": "라벨 이미지를 버릴까요?",
   "Etikettenfoto (URL)": "라벨 사진 (URL)",
   "Expression / Cuvée": "익스프레션 / 큐베",
   "Externe ID": "외부 ID",
@@ -1471,6 +1503,7 @@ const CARD_I18N = {
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "아직 마신 위스키가 없습니다 — 병을 빈 병으로 표시하거나 컬렉션 외 테이스팅을 추가하세요.",
   "Nosing": "향",
   "Nur bei Preis X": "가격 X일 때만",
+  "Nur leere Felder werden gefüllt; Kaufpreis bleibt unangetastet.": "빈 필드만 채워집니다. 구매가는 변경되지 않습니다.",
   "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "시장 가치는 정가 전문점 가격만 (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — 행사/포털 최저가는 불가.",
   "Offizielle Bewertung (/5)": "공식 평점 (/5)",
   "Offizielle/externe Noten": "공식/외부 노트",
@@ -1481,6 +1514,7 @@ const CARD_I18N = {
   "Phenole (ppm)": "페놀 (ppm)",
   "Platz": "칸",
   "Preislimit (€)": "가격 상한 (€)",
+  "Recherche fehlgeschlagen:": "검색 실패:",
   "Regal": "선반",
   "Region": "지역",
   "Reifungsdauer (Jahre)": "숙성 기간 (년)",
@@ -1575,6 +1609,7 @@ const CARD_I18N = {
   "📦 Abfüllung": "📦 보틀링",
   "📷 Aufnehmen": "📷 촬영",
   "📷 Foto aufnehmen": "📷 사진 촬영",
+  "🔍 Marktwert & Etikett recherchieren": "🔍 시장 가치 및 라벨 검색",
   "🔎 Foto wird analysiert…": "🔎 사진 분석 중…",
   "🔎 Name, Destillerie, Region…": "🔎 이름, 증류소, 지역…",
   "🔓 Offizielle Noten aufdecken": "🔓 공식 노트 공개",
@@ -1582,6 +1617,7 @@ const CARD_I18N = {
   "🔬 Eigenschaften": "🔬 특성",
   "🖼️ Galerie": "🖼️ 갤러리",
   "🗑️ Löschen": "🗑️ 삭제",
+  "🚫 Etikett verwerfen": "🚫 라벨 버리기",
   "🛢️ Fassreifung": "🛢️ 오크통 숙성",
   "🥂 Außerhalb der Sammlung": "🥂 컬렉션 외",
   "🥂 Getrunkene": "🥂 마신 위스키",
@@ -1627,6 +1663,7 @@ const CARD_I18N = {
   "Basis: Marktwert": "Basis: marktwaarde",
   "Batch": "Batch",
   "Bei Freunden": "Bij vrienden",
+  "Bereits gepflegt — nichts zu ergänzen.": "Al bijgewerkt — niets aan te vullen.",
   "Beste zuerst": "Beste eerst",
   "Bewertung": "Beoordeling",
   "Bewertung (/5)": "Beoordeling (/5)",
@@ -1653,6 +1690,7 @@ const CARD_I18N = {
   "Entscheidung vom": "Beslissing van",
   "Ergebnisse der Erkennung": "Herkenningsresultaten",
   "Etikett": "Etiket",
+  "Etikett verwerfen?": "Etiketafbeelding verwerpen?",
   "Etikettenfoto (URL)": "Etiketfoto (URL)",
   "Expression / Cuvée": "Expression / Cuvée",
   "Externe ID": "Externe ID",
@@ -1734,6 +1772,7 @@ const CARD_I18N = {
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Nog geen gedronken whisky's — markeer een fles als leeg of voeg een proeverij buiten je collectie toe.",
   "Nosing": "Neus",
   "Nur bei Preis X": "Alleen bij prijs X",
+  "Nur leere Felder werden gefüllt; Kaufpreis bleibt unangetastet.": "Alleen lege velden worden gevuld; de aankoopprijs blijft ongemoeid.",
   "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "Alleen reguliere winkelprijzen als marktwaarde (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — geen actie- of portal bodemprijzen.",
   "Offizielle Bewertung (/5)": "Officiële beoordeling (/5)",
   "Offizielle/externe Noten": "Officiële/externe notities",
@@ -1744,6 +1783,7 @@ const CARD_I18N = {
   "Phenole (ppm)": "Fenolen (ppm)",
   "Platz": "Plek",
   "Preislimit (€)": "Prijslimiet (€)",
+  "Recherche fehlgeschlagen:": "Onderzoek mislukt:",
   "Regal": "Rek",
   "Region": "Regio",
   "Reifungsdauer (Jahre)": "Rijping (jaar)",
@@ -1838,6 +1878,7 @@ const CARD_I18N = {
   "📦 Abfüllung": "📦 Botteling",
   "📷 Aufnehmen": "📷 Opnemen",
   "📷 Foto aufnehmen": "📷 Foto maken",
+  "🔍 Marktwert & Etikett recherchieren": "🔍 Marktwaarde en etiket onderzoeken",
   "🔎 Foto wird analysiert…": "🔎 Foto wordt geanalyseerd…",
   "🔎 Name, Destillerie, Region…": "🔎 Naam, distilleerderij, regio…",
   "🔓 Offizielle Noten aufdecken": "🔓 Officiële notities onthullen",
@@ -1845,6 +1886,7 @@ const CARD_I18N = {
   "🔬 Eigenschaften": "🔬 Eigenschappen",
   "🖼️ Galerie": "🖼️ Galerij",
   "🗑️ Löschen": "🗑️ Verwijderen",
+  "🚫 Etikett verwerfen": "🚫 Etiket verwerpen",
   "🛢️ Fassreifung": "🛢️ Vatrijping",
   "🥂 Außerhalb der Sammlung": "🥂 Buiten de collectie",
   "🥂 Getrunkene": "🥂 Gedronken",
@@ -1890,6 +1932,7 @@ const CARD_I18N = {
   "Basis: Marktwert": "Podstawa: wartość rynkowa",
   "Batch": "Batch",
   "Bei Freunden": "U znajomych",
+  "Bereits gepflegt — nichts zu ergänzen.": "Już aktualne — nic do uzupełnienia.",
   "Beste zuerst": "Najlepsze pierwsze",
   "Bewertung": "Ocena",
   "Bewertung (/5)": "Ocena (/5)",
@@ -1916,6 +1959,7 @@ const CARD_I18N = {
   "Entscheidung vom": "Decyzja z dnia",
   "Ergebnisse der Erkennung": "Wyniki rozpoznawania",
   "Etikett": "Etykieta",
+  "Etikett verwerfen?": "Odrzucić obraz etykiety?",
   "Etikettenfoto (URL)": "Zdjęcie etykiety (URL)",
   "Expression / Cuvée": "Expression / Cuvée",
   "Externe ID": "ID zewnętrzne",
@@ -1997,6 +2041,7 @@ const CARD_I18N = {
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Nie ma jeszcze wypitych whisky — oznacz butelkę jako pustą lub dodaj degustację poza kolekcją.",
   "Nosing": "Nos",
   "Nur bei Preis X": "Tylko w cenie X",
+  "Nur leere Felder werden gefüllt; Kaufpreis bleibt unangetastet.": "Wypełniane są tylko puste pola; cena zakupu pozostaje bez zmian.",
   "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "Tylko zwykłe ceny sklepów specjalistycznych jako wartość rynkowa (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — bez promocji i najniższych cen portali.",
   "Offizielle Bewertung (/5)": "Oficjalna ocena (/5)",
   "Offizielle/externe Noten": "Oficjalne/zewnętrzne noty",
@@ -2007,6 +2052,7 @@ const CARD_I18N = {
   "Phenole (ppm)": "Fenole (ppm)",
   "Platz": "Miejsce",
   "Preislimit (€)": "Limit ceny (€)",
+  "Recherche fehlgeschlagen:": "Wyszukiwanie nie powiodło się:",
   "Regal": "Półka",
   "Region": "Region",
   "Reifungsdauer (Jahre)": "Czas leżakowania (lata)",
@@ -2101,6 +2147,7 @@ const CARD_I18N = {
   "📦 Abfüllung": "📦 Rozlew",
   "📷 Aufnehmen": "📷 Zrób zdjęcie",
   "📷 Foto aufnehmen": "📷 Zrób zdjęcie",
+  "🔍 Marktwert & Etikett recherchieren": "🔍 Wyszukaj wartość rynkową i etykietę",
   "🔎 Foto wird analysiert…": "🔎 Analizowanie zdjęcia…",
   "🔎 Name, Destillerie, Region…": "🔎 Nazwa, destylarnia, region…",
   "🔓 Offizielle Noten aufdecken": "🔓 Odkryj oficjalne noty",
@@ -2108,6 +2155,7 @@ const CARD_I18N = {
   "🔬 Eigenschaften": "🔬 Właściwości",
   "🖼️ Galerie": "🖼️ Galeria",
   "🗑️ Löschen": "🗑️ Usuń",
+  "🚫 Etikett verwerfen": "🚫 Odrzuć etykietę",
   "🛢️ Fassreifung": "🛢️ Leżakowanie w beczce",
   "🥂 Außerhalb der Sammlung": "🥂 Poza kolekcją",
   "🥂 Getrunkene": "🥂 Wypite",
@@ -2153,6 +2201,7 @@ const CARD_I18N = {
   "Basis: Marktwert": "Base: valor de mercado",
   "Batch": "Lote",
   "Bei Freunden": "Na casa de amigos",
+  "Bereits gepflegt — nichts zu ergänzen.": "Já mantido — nada a adicionar.",
   "Beste zuerst": "Melhores primeiro",
   "Bewertung": "Avaliação",
   "Bewertung (/5)": "Avaliação (/5)",
@@ -2179,6 +2228,7 @@ const CARD_I18N = {
   "Entscheidung vom": "Decisão de",
   "Ergebnisse der Erkennung": "Resultados do reconhecimento",
   "Etikett": "Rótulo",
+  "Etikett verwerfen?": "Descartar a imagem do rótulo?",
   "Etikettenfoto (URL)": "Foto do rótulo (URL)",
   "Expression / Cuvée": "Expression / Cuvée",
   "Externe ID": "ID externo",
@@ -2260,6 +2310,7 @@ const CARD_I18N = {
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Ainda não há whiskys concluídos — marque uma garrafa como vazia ou adicione uma degustação fora da coleção.",
   "Nosing": "Nariz",
   "Nur bei Preis X": "Só ao preço X",
+  "Nur leere Felder werden gefüllt; Kaufpreis bleibt unangetastet.": "Apenas campos vazios são preenchidos; o preço de compra não é alterado.",
   "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "Apenas preços regulares de varejo como valor de mercado (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — sem preços promocionais ou mínimos de portais.",
   "Offizielle Bewertung (/5)": "Avaliação oficial (/5)",
   "Offizielle/externe Noten": "Notas oficiais/externas",
@@ -2270,6 +2321,7 @@ const CARD_I18N = {
   "Phenole (ppm)": "Fenóis (ppm)",
   "Platz": "Posição",
   "Preislimit (€)": "Limite de preço (€)",
+  "Recherche fehlgeschlagen:": "Pesquisa falhou:",
   "Regal": "Estante",
   "Region": "Região",
   "Reifungsdauer (Jahre)": "Tempo de maturação (anos)",
@@ -2364,6 +2416,7 @@ const CARD_I18N = {
   "📦 Abfüllung": "📦 Engarrafamento",
   "📷 Aufnehmen": "📷 Capturar",
   "📷 Foto aufnehmen": "📷 Tirar foto",
+  "🔍 Marktwert & Etikett recherchieren": "🔍 Pesquisar valor de mercado e rótulo",
   "🔎 Foto wird analysiert…": "🔎 Analisando a foto…",
   "🔎 Name, Destillerie, Region…": "🔎 Nome, destilaria, região…",
   "🔓 Offizielle Noten aufdecken": "🔓 Revelar notas oficiais",
@@ -2371,6 +2424,7 @@ const CARD_I18N = {
   "🔬 Eigenschaften": "🔬 Propriedades",
   "🖼️ Galerie": "🖼️ Galeria",
   "🗑️ Löschen": "🗑️ Excluir",
+  "🚫 Etikett verwerfen": "🚫 Descartar rótulo",
   "🛢️ Fassreifung": "🛢️ Maturação em barril",
   "🥂 Außerhalb der Sammlung": "🥂 Fora da coleção",
   "🥂 Getrunkene": "🥂 Whisky consumido",
@@ -2416,6 +2470,7 @@ const CARD_I18N = {
   "Basis: Marktwert": "基准：市场价值",
   "Batch": "批次",
   "Bei Freunden": "朋友家",
+  "Bereits gepflegt — nichts zu ergänzen.": "已维护 — 无需补充。",
   "Beste zuerst": "评分最高优先",
   "Bewertung": "评分",
   "Bewertung (/5)": "评分(/5)",
@@ -2442,6 +2497,7 @@ const CARD_I18N = {
   "Entscheidung vom": "决定于",
   "Ergebnisse der Erkennung": "识别结果",
   "Etikett": "标签",
+  "Etikett verwerfen?": "丢弃标签图片？",
   "Etikettenfoto (URL)": "酒标照片(URL)",
   "Expression / Cuvée": "Expression / Cuvée",
   "Externe ID": "外部 ID",
@@ -2523,6 +2579,7 @@ const CARD_I18N = {
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "还没有喝过的威士忌 — 把一瓶标记为已喝完,或添加一次收藏之外的品鉴。",
   "Nosing": "香气",
   "Nur bei Preis X": "仅当价格为 X",
+  "Nur leere Felder werden gefüllt; Kaufpreis bleibt unangetastet.": "只填充空字段；购买价不受影响。",
   "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "市场价值只取正规专卖店价格（whisky.de、whisky.com、whiskyfass.de、Whisky-Erlebnis-OL）— 不含促销价或比价网站最低价。",
   "Offizielle Bewertung (/5)": "官方评分 (/5)",
   "Offizielle/externe Noten": "官方/外部笔记",
@@ -2533,6 +2590,7 @@ const CARD_I18N = {
   "Phenole (ppm)": "泥煤酚含量(ppm)",
   "Platz": "格位",
   "Preislimit (€)": "价格上限 (€)",
+  "Recherche fehlgeschlagen:": "搜索失败：",
   "Regal": "酒架",
   "Region": "产区",
   "Reifungsdauer (Jahre)": "熟成时长(年)",
@@ -2627,6 +2685,7 @@ const CARD_I18N = {
   "📦 Abfüllung": "📦 装瓶信息",
   "📷 Aufnehmen": "📷 拍摄",
   "📷 Foto aufnehmen": "📷 拍摄照片",
+  "🔍 Marktwert & Etikett recherchieren": "🔍 搜索市场价值和标签",
   "🔎 Foto wird analysiert…": "🔎 照片分析中…",
   "🔎 Name, Destillerie, Region…": "🔎 名称、蒸馏厂、产区…",
   "🔓 Offizielle Noten aufdecken": "🔓 揭示官方笔记",
@@ -2634,6 +2693,7 @@ const CARD_I18N = {
   "🔬 Eigenschaften": "🔬 特性",
   "🖼️ Galerie": "🖼️ 图库",
   "🗑️ Löschen": "🗑️ 删除",
+  "🚫 Etikett verwerfen": "🚫 丢弃标签",
   "🛢️ Fassreifung": "🛢️ 桶陈",
   "🥂 Außerhalb der Sammlung": "🥂 收藏之外",
   "🥂 Getrunkene": "🥂 喝过的",
@@ -2679,6 +2739,7 @@ const CARD_I18N = {
   "Basis: Marktwert": "基準：市場價值",
   "Batch": "批次",
   "Bei Freunden": "朋友家",
+  "Bereits gepflegt — nichts zu ergänzen.": "已維護 — 無需補充。",
   "Beste zuerst": "評分最高優先",
   "Bewertung": "評分",
   "Bewertung (/5)": "評分(/5)",
@@ -2705,6 +2766,7 @@ const CARD_I18N = {
   "Entscheidung vom": "決定於",
   "Ergebnisse der Erkennung": "辨識結果",
   "Etikett": "標籤",
+  "Etikett verwerfen?": "捨棄標籤圖片？",
   "Etikettenfoto (URL)": "酒標照片(URL)",
   "Expression / Cuvée": "Expression / Cuvée",
   "Externe ID": "外部 ID",
@@ -2786,6 +2848,7 @@ const CARD_I18N = {
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "還沒有喝過的威士忌 — 將一瓶標記為已喝完,或新增一次收藏之外的品嚐。",
   "Nosing": "香氣",
   "Nur bei Preis X": "僅當價格為 X",
+  "Nur leere Felder werden gefüllt; Kaufpreis bleibt unangetastet.": "只填入空欄位；購買價不受影響。",
   "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "市場價值只取正規專賣店價格（whisky.de、whisky.com、whiskyfass.de、Whisky-Erlebnis-OL）— 不含促銷價或比價網站最低價。",
   "Offizielle Bewertung (/5)": "官方評分 (/5)",
   "Offizielle/externe Noten": "官方/外部筆記",
@@ -2796,6 +2859,7 @@ const CARD_I18N = {
   "Phenole (ppm)": "泥煤酚含量(ppm)",
   "Platz": "格位",
   "Preislimit (€)": "價格上限 (€)",
+  "Recherche fehlgeschlagen:": "搜尋失敗：",
   "Regal": "酒架",
   "Region": "產區",
   "Reifungsdauer (Jahre)": "熟成時長(年)",
@@ -2890,6 +2954,7 @@ const CARD_I18N = {
   "📦 Abfüllung": "📦 裝瓶資訊",
   "📷 Aufnehmen": "📷 拍攝",
   "📷 Foto aufnehmen": "📷 拍攝照片",
+  "🔍 Marktwert & Etikett recherchieren": "🔍 搜尋市場價值和標籤",
   "🔎 Foto wird analysiert…": "🔎 照片辨識中…",
   "🔎 Name, Destillerie, Region…": "🔎 名稱、蒸餾廠、產區…",
   "🔓 Offizielle Noten aufdecken": "🔓 揭示官方筆記",
@@ -2897,6 +2962,7 @@ const CARD_I18N = {
   "🔬 Eigenschaften": "🔬 特性",
   "🖼️ Galerie": "🖼️ 圖庫",
   "🗑️ Löschen": "🗑️ 刪除",
+  "🚫 Etikett verwerfen": "🚫 捨棄標籤",
   "🛢️ Fassreifung": "🛢️ 桶陳",
   "🥂 Außerhalb der Sammlung": "🥂 收藏之外",
   "🥂 Getrunkene": "🥂 喝過的",
@@ -3461,6 +3527,30 @@ function wishlistOverview(tastings, whiskies) {
   // "Zu kaufen" (not owned) first, then "Wieder kaufen" (owned); newest decision first within each
   rows.sort((a, b) => (a.owned !== b.owned ? (a.owned ? 1 : -1) : String(b.tasted_date).localeCompare(String(a.tasted_date))));
   return rows;
+}
+
+/**
+ * v2.7.0: builds the update_whisky payload from an AI research result,
+ * filling ONLY empty fields. Never touches `price`, never overwrites a
+ * maintained market value (current_value_source set), never refills a
+ * discarded label (label_image_discarded). -> { payload, filled }
+ */
+function buildResearchFillPayload(w, result) {
+  const payload = {};
+  let filled = 0;
+  if (w && !String(w.current_value_source || "").trim() &&
+      result && result.current_value && result.current_value_source) {
+    payload.current_value = result.current_value;
+    payload.current_value_source = result.current_value_source;
+    payload.current_value_date = result.current_value_date || new Date().toISOString().slice(0, 10);
+    filled++;
+  }
+  if (w && !String(w.label_image_url || "").trim() && !w.label_image_discarded &&
+      result && result.label_image_url) {
+    payload.label_image_url = result.label_image_url;
+    filled++;
+  }
+  return { payload, filled };
 }
 
 /** Wishlist overview block for the "🥂 Verkostungen" tab: grouped shopping list. */
@@ -4128,6 +4218,8 @@ class WhiskyCard extends HTMLElement {
       <div class="wc-detail-header">
         <h2 class="wc-modal-title">${w.favorite ? "★ " : ""}${escapeHtml(w.name)}</h2>
         <div class="wc-detail-actions">
+          <button type="button" class="wc-btn" id="wc-detail-research" title="${tr("Nur leere Felder werden gefüllt; Kaufpreis bleibt unangetastet.")}">${tr("🔍 Marktwert & Etikett recherchieren")}</button>
+          ${w.label_image_url ? `<button type="button" class="wc-btn" id="wc-detail-discard-label">${tr("🚫 Etikett verwerfen")}</button>` : ""}
           <button type="button" class="wc-btn" id="wc-detail-edit">${tr("✏️ Bearbeiten")}</button>
           <button type="button" class="wc-btn" id="wc-detail-delete">${tr("🗑️ Löschen")}</button>
         </div>
@@ -4154,6 +4246,38 @@ class WhiskyCard extends HTMLElement {
     box.querySelector("#wc-detail-edit").addEventListener("click", () => {
       this._closeModal();
       this._openForm(w);
+    });
+    // v2.7.0: AI research for this record — fills ONLY empty fields (never the
+    // purchase price, never maintained market values, never discarded labels)
+    const researchBtn = box.querySelector("#wc-detail-research");
+    if (researchBtn) researchBtn.addEventListener("click", async () => {
+      researchBtn.disabled = true;
+      try {
+        const resp = await this._hass.connection.sendMessagePromise({ type: `${DOMAIN}/research_whisky`, whisky_id: w.id });
+        const result = resp && resp.result;
+        if (!result) {
+          this._toast(box, `${tr("Recherche fehlgeschlagen:")} ${(resp && resp.error) || "?"}`);
+          return;
+        }
+        const { payload, filled } = buildResearchFillPayload(w, result);
+        if (!filled) { this._toast(box, tr("Bereits gepflegt — nichts zu ergänzen.")); return; }
+        await this._hass.callService(DOMAIN, "update_whisky", { whisky_id: w.id, ...payload });
+        await refresh();
+      } catch (err) {
+        this._toast(box, `${tr("Fehler:")} ${(err && err.message) || err}`);
+      } finally {
+        researchBtn.disabled = false;
+      }
+    });
+    const discardBtn = box.querySelector("#wc-detail-discard-label");
+    if (discardBtn) discardBtn.addEventListener("click", async () => {
+      if (!confirm(tr("Etikett verwerfen?"))) return;
+      try {
+        await this._hass.callService(DOMAIN, "update_whisky", { whisky_id: w.id, label_image_url: "", label_image_discarded: true });
+        await refresh();
+      } catch (err) {
+        this._toast(box, `${tr("Fehler:")} ${(err && err.message) || err}`);
+      }
     });
     box.querySelector("#wc-detail-delete").addEventListener("click", async () => {
       if (!confirm(`${w.name} ${tr("endgültig löschen — inklusive aller Exemplare?")}`)) return;
@@ -5018,6 +5142,6 @@ if (typeof module !== "undefined" && module.exports) {
     whiskyTastingAggregate, sortTastings, filterTastings, possessionKind,
     dramPrice, valueStats,
     WISHLIST_VALUES, WISHLIST_LABELS, whiskyKeyOf, effectiveVerdicts,
-    wishlistOverview, wishlistOverviewHTML,
+    wishlistOverview, wishlistOverviewHTML, buildResearchFillPayload,
   };
 }

@@ -29,11 +29,13 @@
         "description": "Update the API key or AI endpoint.",
         "data": {
           "ai_api_key": "API key",
-          "ai_base_url": "AI endpoint"
+          "ai_base_url": "AI endpoint",
+    "ai_web_search": "AI web search (market value & label)"
         },
         "data_description": {
           "ai_api_key": "Create a new key on console.mistral.ai. Leave empty for manual entry only.",
-          "ai_base_url": "Default: https://api.mistral.ai/v1 (Mistral). For local models e.g. http://localhost:11434/v1 (Ollama)."
+          "ai_base_url": "Default: https://api.mistral.ai/v1 (Mistral). For local models e.g. http://localhost:11434/v1 (Ollama).",
+    "ai_web_search": "Searches current retail prices and product label photos via web search (Mistral only; billed separately by Mistral). Default ON at the Mistral endpoint, OFF at local endpoints (Ollama/LM Studio)."
         }
       }
     },

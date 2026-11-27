@@ -129,6 +129,16 @@ Overview of all services: `whiskydb.add_rack`, `whiskydb.add_whisky`,
 `whiskydb.add_tasting` and more (see `services.yaml` or Developer Tools →
 Actions in Home Assistant).
 
+## What changed in v2.7.0
+
+**AI researches market value + label** — the purchase price (`price`) is NEVER touched by the AI, and already-maintained values are never auto-overwritten:
+
+- New option **AI web search (market value & label)** (`ai_web_search`): default ON at the Mistral endpoint, OFF at foreign endpoints (Ollama/LM Studio have no web-search tool; Mistral bills web searches separately). If the endpoint rejects the `web_search` tool (HTTP 400), the request cleanly retries without it — prices then stay `null`, never guessed from model memory.
+- The AI research target now also returns `market_value`, `market_value_source`, `market_value_source_url` and `label_image_url` (a real public product photo URL of the exact bottle — identical to the original label, no AI-generated art), mapped to `current_value` / `current_value_source` / `current_value_date` (today) / `label_image_url`. Only verifiable shop prices (whisky.de, whisky.com, whiskyfass.de, amazon.de, other retail) — no forum/archive/auction prices. Anti-hallucination unchanged: no verifiable find → null → gap in the validation screen. AI results still land in the form first; saving happens only on click.
+- Card detail view per bottle: **🔍 Research market value & label** (new websocket command `whiskydb/research_whisky`) fills ONLY empty fields — never the purchase price, never maintained market values, never discarded labels. **🚫 Discard label** clears `label_image_url` and sets the new `label_image_discarded` flag (missing field = false, no migration) so future batch research does not refill it; only an explicit edit does.
+- Phase 2: new service **`whiskydb/research_missing`** — batch over all records missing a market-value source or label image, serial with 1 s delay, fill-empty-only; fires `whiskydb_research_done` with {done, skipped, failed}. Started manually by the user.
+- Card 1.7.0 → 1.8.0; 12-language i18n for all new strings and service/option fields.
+
 ## What changed in v2.6.1
 
 Fix for the broken **photo analysis** (text search was unaffected):

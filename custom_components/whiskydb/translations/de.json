@@ -29,11 +29,13 @@
         "description": "API-Key oder KI-Endpunkt aktualisieren.",
         "data": {
           "ai_api_key": "API-Key",
-          "ai_base_url": "KI-Endpunkt"
+          "ai_base_url": "KI-Endpunkt",
+    "ai_web_search": "KI-Websuche (Marktwert & Etikett)"
         },
         "data_description": {
           "ai_api_key": "Neuen Key auf console.mistral.ai erstellen. Leer lassen für reine manuelle Eingabe.",
-          "ai_base_url": "Standard: https://api.mistral.ai/v1 (Mistral). Für lokale Modelle z. B. http://localhost:11434/v1 (Ollama)."
+          "ai_base_url": "Standard: https://api.mistral.ai/v1 (Mistral). Für lokale Modelle z. B. http://localhost:11434/v1 (Ollama).",
+    "ai_web_search": "Recherchiert aktuelle Fachhandelspreise und Produktfoto-Etiketten per Websuche (nur Mistral; bei Mistral separat abgerechnet). Standard AN beim Mistral-Endpunkt, AUS bei lokalen Endpunkten (Ollama/LM Studio)."
         }
       }
     },
@@ -150,6 +152,7 @@
         "whiskybase_url": { "description": "Whiskybase-Link (optional, wird nie automatisch abgefragt)" },
         "image_url": { "description": "URL des Fotos" },
         "label_image_url": { "description": "URL des Etikettfotos" },
+        "label_image_discarded": { "description": "Etikett vom Nutzer verworfen (true) — automatische Stapel-Recherche darf es NICHT wieder füllen, nur eine explizite Bearbeitung" },
         "price": { "description": "Kaufpreis" },
         "current_value": { "description": "Aktueller geschätzter Wert" },
         "current_value_source": { "description": "Quelle des Marktwerts (z. B. „whisky.de“)" },
@@ -188,6 +191,9 @@
         "current_value": { "description": "Aktueller geschätzter Wert" },
         "current_value_source": { "description": "Quelle des Marktwerts (z. B. „whisky.de“)" },
         "current_value_date": { "description": "Datum der Preisrecherche (JJJJ-MM-TT) — Pflicht, wenn current_value gesetzt ist" },
+        "label_image_discarded": { "description": "Etikett vom Nutzer verworfen (true) — automatische Stapel-Recherche darf es NICHT wieder füllen, nur eine explizite Bearbeitung" },
+        "label_image_url": { "description": "Etikettenfoto-URL (Leerstring leert das Feld)" },
+        "image_url": { "description": "Foto-URL" },
         "favorite": { "description": "Liebling" },
         "rating": { "description": "Persönliche Bewertung /5" }
       }
@@ -346,6 +352,7 @@
       "fields": {
         "tasting_id": { "description": "ID des Verkostungseintrags" }
       }
-    }
+    },
+   "research_missing": { "name": "Marktwert & Etikett recherchieren (Stapel)", "description": "v2.7.0 Phase 2, manuell gestartet: für jede Flasche ohne Marktwert-Quelle oder Etikett läuft eine KI-Textrecherche (mit Websuche, wenn in den Optionen aktiv) und füllt NUR leere Felder. Kaufpreis wird nie angefasst; gepflegte Marktwerte und verworfene Etiketten werden nie überschrieben. Seriell mit 1 s Pause. Feuert whiskydb_research_done {done, skipped, failed}." }
   }
 }

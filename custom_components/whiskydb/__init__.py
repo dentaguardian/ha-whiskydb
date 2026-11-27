@@ -166,7 +166,8 @@ def _apply_tasting_scores(entry: dict) -> None:
 # requiring a nested dict — easier to fill in from Developer Tools → Actions.
 # Routing to whisky_meta is internal.
 COMMON_FIELDS = [
-    "image_url", "label_image_url", "price", "current_value", "currency",
+    "image_url", "label_image_url", "label_image_discarded",
+    "price", "current_value", "currency",
     "current_value_source", "current_value_date",
     "purchase_date", "purchase_location", "storage_location", "notes",
     "favorite", "rating", "barcode", "external_id", "external_url",
@@ -335,6 +336,9 @@ def _new_whisky_record(name: str, whisky_meta: dict | None = None, **fields) -> 
         "name":             name,
         "image_url":        fields.get("image_url", ""),
         "label_image_url":  fields.get("label_image_url", ""),
+        # v2.7.0: true after the user discarded the AI label — batch research
+        # must NOT refill it (missing field = false, no migration needed)
+        "label_image_discarded": bool(fields.get("label_image_discarded", False)),
         "price":            float(fields.get("price", 0) or 0),
         "current_value":    float(fields.get("current_value", 0) or 0),
         "current_value_source": str(fields.get("current_value_source", "") or "").strip(),
@@ -400,6 +404,13 @@ def _new_whisky_record(name: str, whisky_meta: dict | None = None, **fields) -> 
 # /v1/chat/completions works (Ollama, LM Studio, OpenRouter, …).
 
 AI_BASE_URL_DEFAULT = "https://api.mistral.ai/v1"
+
+
+def _web_search_default(api_base: str) -> bool:
+    """v2.7.0 default for the web-search toggle: ON at the Mistral endpoint
+    (has the web_search tool), OFF at foreign endpoints (Ollama/LM Studio …
+    have no web-search tool)."""
+    return "api.mistral.ai" in (api_base or "")
 AI_TEXT_MODEL       = "mistral-small-latest"
 AI_VISION_MODEL     = "mistral-medium-latest"
 AI_TEXT_FALLBACK    = "open-mistral-nemo"
@@ -505,22 +516,26 @@ async def _ai_call(
 ) -> tuple[dict | None, str | None]:
     """Unified OpenAI-compatible chat-completions call.
 
-    `attempts` is a list of (messages, use_response_format) tried IN ORDER per
-    model; on HTTP 400 the next attempt runs, after the last one the next model
-    is tried. Default: [(messages, True), (messages, False)] — i.e. one retry
-    without response_format (JSON mode) on 400. Photo analysis passes
-    [(nested_image, True), (string_image, True)] instead: v2.6.1 first tries
-    the OpenAI/Ollama-standard nested image_url object, and on HTTP 400 once
-    retries with the plain-string variant that Mistral expects
-    ({"type":"image_url","image_url":"data:...;base64,..."}), then moves to
-    the next model. Immediate abort on 429/401/403."""
+    `attempts` is a list of (messages, use_response_format, tools) tried IN
+    ORDER per model; on HTTP 400 the next attempt runs, after the last one the
+    next model is tried. Default: [(messages, True, None), (messages, False, None)]
+    — i.e. one retry without response_format (JSON mode) on 400. Photo analysis
+    passes [(nested_image, True, None), (string_image, True, None)] instead:
+    v2.6.1 first tries the OpenAI/Ollama-standard nested image_url object, and
+    on HTTP 400 once retries with the plain-string variant that Mistral expects
+    ({"type":"image_url","image_url":"data:...;base64,..."}), then moves to the
+    next model. v2.7.0: when web search is enabled, tools=[{"type":"web_search"}]
+    is attached to the first attempt(s); if the endpoint rejects the tool
+    (HTTP 400), the next attempt runs WITHOUT tools — research then continues
+    cleanly without prices (null), never from model memory.
+    Immediate abort on 429/401/403."""
     session = session or async_get_clientsession(hass)
     saw_404 = saw_timeout = saw_other = False
     if attempts is None:
-        attempts = [(messages, True), (messages, False)]
+        attempts = [(messages, True, None), (messages, False, None)]
 
     for model in models:
-        for msgs, use_rf in attempts:
+        for msgs, use_rf, tools in attempts:
             body: dict = {
                 "model": model,
                 "messages": msgs,
@@ -529,6 +544,8 @@ async def _ai_call(
             }
             if use_rf:
                 body["response_format"] = {"type": "json_object"}
+            if tools:
+                body["tools"] = tools
             try:
                 async with session.post(
                     f"{_base_url(api_base)}/chat/completions",
@@ -689,6 +706,7 @@ genau diesen Feldern:
   age, vintage, bottling_year, abv, volume_ml,
   cask_type, finish, batch, edition, cask_number, bottle_number,
   limited_edition, peated,
+  market_value, market_value_source, market_value_source_url, label_image_url,
   confidence_score, field_confidence
 
 ABSOLUTE REGEL — NIE ETWAS ERFINDEN: Für JEDES Feld, das du nicht mit \
@@ -734,6 +752,19 @@ sichtbare Nummerierung erkennbar, sonst null
   Erkennung
 - field_confidence: Objekt {"feld": 0.0-1.0, ...} — Konfidenz nur für die \
   tatsächlich ausgefüllten (nicht-null) Felder; null-Felder weglassen
+
+RECHERCHE-FELDER (v2.7.0) — nur wenn du Websuche nutzen kannst, sonst ALLE \
+null (NIEMALS aus dem Modellgedächtnis raten):
+- market_value: üblicher AKTUELLER Fachhandelspreis in EUR (Zahl, z. B. \
+  45.90) — NUR aus verifizierbaren Websuche-Treffern echter Shops \
+  (whisky.de, whisky.com, whiskyfass.de, amazon.de, sonstiger Fachhandel). \
+  KEINE Foren-, Auktions- oder Archivpreise. Ohne verifizierbaren Fund: null.
+- market_value_source: Name des Shops, aus dem der Preis stammt (z. B. \
+  "whisky.de"); null wenn kein market_value
+- market_value_source_url: URL der Shop-Seite mit dem Preis; null falls unbekannt
+- label_image_url: echte, öffentliche PRODUKTFOTO-URL dieser exakten Flasche \
+  (identisches Etikett wie das Original — kein KI-generiertes Bild), aus \
+  verifizierbaren Websuche-Treffern; null ohne verifizierbaren Fund
 
 Falls das Bild erkennbar KEINE Whiskyflasche zeigt, gib \
 {"name": null, "confidence_score": 0.0, "field_confidence": {}} zurück und \
@@ -855,6 +886,18 @@ def _parse_ai_whisky_response(raw: str, source: str, finish: str = "") -> tuple[
                       if v.lower() == result["whisky_type"].strip().lower()), None)
         result["whisky_type"] = match  # None if no match: "Other" is not forced
 
+    # v2.7.0 research fields: mapped onto the record's value/label fields.
+    # current_value_date = today (research date); only set when a verifiable
+    # market_value exists. The purchase price is NEVER touched here.
+    mv = _safe_float_or_none(parsed.get("market_value"))
+    result["current_value"] = round(mv, 2) if (mv is not None and mv > 0) else None
+    result["current_value_source"] = _clean_str_or_none(parsed.get("market_value_source")) \
+        if result["current_value"] else None
+    result["current_value_source_url"] = _clean_str_or_none(parsed.get("market_value_source_url")) \
+        if result["current_value"] else None
+    result["current_value_date"] = datetime.now().strftime("%Y-%m-%d") if result["current_value"] else None
+    result["label_image_url"] = _clean_str_or_none(parsed.get("label_image_url"))
+
     score = _safe_float_or_none(parsed.get("confidence_score"))
     result["confidence_score"] = max(0.0, min(1.0, score)) if score is not None else None
 
@@ -874,14 +917,18 @@ def _parse_ai_whisky_response(raw: str, source: str, finish: str = "") -> tuple[
 
 
 async def _ai_analyze_whisky_photo(
-    hass: HomeAssistant, image_b64: str, mime_type: str, api_key: str, api_base: str, language: str = "de"
+    hass: HomeAssistant, image_b64: str, mime_type: str, api_key: str, api_base: str,
+    language: str = "de", web_search: bool = False,
 ) -> tuple[dict | None, str | None]:
     """Analyses a whisky label photo using a vision-capable model.
 
     v2.6.1: image_url format is tried per model in two variants — first the
     nested object (OpenAI/Ollama standard), on HTTP 400 once the plain string
-    variant that Mistral expects — then the next model (see _ai_call)."""
+    variant that Mistral expects — then the next model (see _ai_call).
+    v2.7.0: with web_search=True the web_search tool is attached first; if the
+    endpoint rejects it (400), the retry runs without tools."""
     data_url = f"data:{mime_type};base64,{image_b64}"
+    tools = [{"type": "web_search"}] if web_search else None
     msg_nested = [
         {"role": "system", "content": _ai_system_for(language)},
         {"role": "user", "content": [
@@ -896,11 +943,14 @@ async def _ai_analyze_whisky_photo(
             {"type": "image_url", "image_url": data_url},
         ]},
     ]
+    attempts = ([(msg_nested, True, tools), (msg_nested, True, None), (msg_string, True, None)]
+                if web_search else
+                [(msg_nested, True, None), (msg_string, True, None)])
     data, last_code = None, ERR_UNAVAILABLE
     for attempt in range(2):
         data, last_code = await _ai_call(
             hass, api_key, api_base, _vision_models(), msg_nested, 45, "WhiskyDB Foto",
-            attempts=[(msg_nested, True), (msg_string, True)],
+            attempts=attempts,
         )
         if data is not None or last_code not in (ERR_UNAVAILABLE, ERR_TIMEOUT):
             break
@@ -922,17 +972,23 @@ async def _ai_analyze_whisky_photo(
 
 
 async def _ai_search_whisky_text(
-    hass: HomeAssistant, query: str, api_key: str, api_base: str, language: str = "de"
+    hass: HomeAssistant, query: str, api_key: str, api_base: str,
+    language: str = "de", web_search: bool = False,
 ) -> tuple[dict | None, str | None]:
     """AI search by name (without an API key this function is never
-    called, see the WebSocket handler)."""
+    called, see the WebSocket handler). v2.7.0: with web_search=True the
+    web_search tool is attached first (market value + label research); if the
+    endpoint rejects it (400), the retry runs without tools."""
     messages = [
         {"role": "system", "content": _ai_system_for(language)},
         {"role": "user", "content": f'Identifiziere diesen Whisky: "{query}"'},
     ]
+    tools = [{"type": "web_search"}] if web_search else None
+    attempts = ([(messages, True, tools), (messages, True, None), (messages, False, None)]
+                if web_search else None)
     data, code = await _ai_call(
         hass, api_key, api_base, _text_models(), messages, 30,
-        f"WhiskyDB Text '{query}'", temperature=0.2,
+        f"WhiskyDB Text '{query}'", temperature=0.2, attempts=attempts,
     )
     if data is None:
         return None, code or ERR_UNAVAILABLE
@@ -1035,10 +1091,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         or AI_BASE_URL_DEFAULT
     ).strip().rstrip("/")
 
+    ai_base = ai_base or AI_BASE_URL_DEFAULT
+    ai_web = entry.options.get(
+        "ai_web_search", entry.data.get("ai_web_search", _web_search_default(ai_base))
+    )
     hass.data[DOMAIN][entry.entry_id] = {
-        "data":         data,
-        "ai_key":       ai_key,
-        "ai_base_url":  ai_base or AI_BASE_URL_DEFAULT,
+        "data":           data,
+        "ai_key":         ai_key,
+        "ai_base_url":    ai_base,
+        "ai_web_search":  bool(ai_web),
     }
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -1063,10 +1124,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     async def ws_analyze_photo(hass: HomeAssistant, connection, msg: dict) -> None:
         gkey = hass.data[DOMAIN][entry.entry_id]["ai_key"]
         gbase = hass.data[DOMAIN][entry.entry_id]["ai_base_url"]
+        gweb = hass.data[DOMAIN][entry.entry_id].get("ai_web_search", False)
         if not gkey:
             connection.send_result(msg["id"], {"result": None, "error": ERR_NO_KEY})
             return
-        result, err = await _ai_analyze_whisky_photo(hass, msg["image_b64"], msg["mime_type"], gkey, gbase, msg.get("language", "de"))
+        result, err = await _ai_analyze_whisky_photo(hass, msg["image_b64"], msg["mime_type"], gkey, gbase, msg.get("language", "de"), web_search=gweb)
         connection.send_result(msg["id"], {"result": result, "error": err})
 
     websocket_api.async_register_command(hass, ws_analyze_photo)
@@ -1080,6 +1142,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     async def ws_search_whisky(hass: HomeAssistant, connection, msg: dict) -> None:
         gkey = hass.data[DOMAIN][entry.entry_id]["ai_key"]
         gbase = hass.data[DOMAIN][entry.entry_id]["ai_base_url"]
+        gweb = hass.data[DOMAIN][entry.entry_id].get("ai_web_search", False)
         query = (msg.get("query") or "").strip()
         if not gkey:
             connection.send_result(msg["id"], {"result": None, "error": ERR_NO_KEY})
@@ -1087,10 +1150,41 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         if len(query) < 3:
             connection.send_result(msg["id"], {"result": None, "error": None})
             return
-        result, err = await _ai_search_whisky_text(hass, query, gkey, gbase, msg.get("language", "de"))
+        result, err = await _ai_search_whisky_text(hass, query, gkey, gbase, msg.get("language", "de"), web_search=gweb)
         connection.send_result(msg["id"], {"result": result, "error": err})
 
     websocket_api.async_register_command(hass, ws_search_whisky)
+
+    # ── WebSocket: research_whisky (v2.7.0 — market value + label for one record)
+    # Text research for an existing record (by name + distillery + expression);
+    # with the web-search option enabled this also returns current_value /
+    # current_value_source / current_value_date / label_image_url. The card
+    # fills ONLY empty fields from the result — never the purchase price.
+
+    @websocket_api.websocket_command({
+        vol.Required("type"):      "whiskydb/research_whisky",
+        vol.Required("whisky_id"): str,
+        vol.Optional("language", default="de"): str,
+    })
+    @websocket_api.async_response
+    async def ws_research_whisky(hass: HomeAssistant, connection, msg: dict) -> None:
+        gkey = hass.data[DOMAIN][entry.entry_id]["ai_key"]
+        gbase = hass.data[DOMAIN][entry.entry_id]["ai_base_url"]
+        gweb = hass.data[DOMAIN][entry.entry_id].get("ai_web_search", False)
+        if not gkey:
+            connection.send_result(msg["id"], {"result": None, "error": ERR_NO_KEY})
+            return
+        d = await hass.async_add_executor_job(_load, hass)
+        w = next((x for x in d.get("whiskies", []) if x.get("id") == msg["whisky_id"]), None)
+        if not w:
+            connection.send_result(msg["id"], {"result": None, "error": "not_found"})
+            return
+        meta = w.get("whisky_meta") or {}
+        query = " ".join(str(p) for p in [w.get("name"), meta.get("distillery"), meta.get("expression")] if p)
+        result, err = await _ai_search_whisky_text(hass, query, gkey, gbase, msg.get("language", "de"), web_search=gweb)
+        connection.send_result(msg["id"], {"result": result, "error": err})
+
+    websocket_api.async_register_command(hass, ws_research_whisky)
 
     # ── WebSocket: get_data (full load for the card) ───────────────────────────
 
@@ -1586,6 +1680,54 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.services.async_register(DOMAIN, "update_tasting", svc_update_tasting)
     hass.services.async_register(DOMAIN, "remove_tasting", svc_remove_tasting)
 
+    async def svc_research_missing(call: ServiceCall) -> None:
+        """v2.7.0 batch research (Phase 2, started manually): for every whisky
+        record missing a market-value source or a label image, run a text
+        research (with web search when enabled) and fill ONLY empty fields.
+
+        Never touches `price`; never overwrites maintained market values
+        (current_value_source set) or discarded labels (label_image_discarded
+        = true). Serial with a 1 s delay between calls (rate limit). Fires
+        whiskydb_research_done with {done, skipped, failed}."""
+        gkey = hass.data[DOMAIN][entry.entry_id]["ai_key"]
+        gbase = hass.data[DOMAIN][entry.entry_id]["ai_base_url"]
+        gweb = hass.data[DOMAIN][entry.entry_id].get("ai_web_search", False)
+        if not gkey:
+            raise HomeAssistantError("No AI API key configured.")
+        d = _get()
+        done, skipped, failed = [], [], []
+        for w in d.get("whiskies", []):
+            meta = w.get("whisky_meta") or {}
+            need_value = not str(w.get("current_value_source") or "").strip()
+            need_label = (not str(w.get("label_image_url") or "").strip()
+                          and not w.get("label_image_discarded", False))
+            if not (need_value or need_label):
+                skipped.append(w.get("name"))
+                continue
+            query = " ".join(str(p) for p in [w.get("name"), meta.get("distillery"), meta.get("expression")] if p)
+            result, err = await _ai_search_whisky_text(hass, query, gkey, gbase, "de", web_search=gweb)
+            if not result:
+                failed.append({"name": w.get("name"), "error": err})
+            else:
+                changed = False
+                if need_value and result.get("current_value") and result.get("current_value_source"):
+                    w["current_value"] = result["current_value"]
+                    w["current_value_source"] = result["current_value_source"]
+                    w["current_value_date"] = result.get("current_value_date") or datetime.now().strftime("%Y-%m-%d")
+                    changed = True
+                if need_label and result.get("label_image_url"):
+                    w["label_image_url"] = result["label_image_url"]
+                    changed = True
+                (done if changed else skipped).append(w.get("name"))
+            await asyncio.sleep(1.0)  # rate limit between calls
+        await _persist(d)
+        hass.bus.async_fire(f"{DOMAIN}_research_done",
+                            {"done": done, "skipped": skipped, "failed": failed})
+        _LOGGER.info("WhiskyDB research_missing: %d done, %d skipped, %d failed",
+                     len(done), len(skipped), len(failed))
+
+    hass.services.async_register(DOMAIN, "research_missing", svc_research_missing)
+
     _LOGGER.info("WhiskyDB v%s started (%d entries)", VERSION, len(data.get("whiskies", [])))
     return True
 
@@ -1595,6 +1737,10 @@ async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> Non
     new_base = ((entry.options.get("ai_base_url") or "").strip() or AI_BASE_URL_DEFAULT).rstrip("/")
     hass.data[DOMAIN][entry.entry_id]["ai_key"] = new_key
     hass.data[DOMAIN][entry.entry_id]["ai_base_url"] = new_base
+    if "ai_web_search" in entry.options:
+        hass.data[DOMAIN][entry.entry_id]["ai_web_search"] = bool(entry.options["ai_web_search"])
+    else:
+        hass.data[DOMAIN][entry.entry_id]["ai_web_search"] = _web_search_default(new_base)
     # Key or endpoint changed → re-discover available models
     _AI_MODELS["text"] = _AI_MODELS["vision"] = None
     _AI_MODELS["discovered"] = False

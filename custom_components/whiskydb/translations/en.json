@@ -29,11 +29,13 @@
         "description": "Update the API key or AI endpoint.",
         "data": {
           "ai_api_key": "API key",
-          "ai_base_url": "AI endpoint"
+          "ai_base_url": "AI endpoint",
+    "ai_web_search": "AI web search (market value & label)"
         },
         "data_description": {
           "ai_api_key": "Create a new key on console.mistral.ai. Leave empty for manual entry only.",
-          "ai_base_url": "Default: https://api.mistral.ai/v1 (Mistral). For local models e.g. http://localhost:11434/v1 (Ollama)."
+          "ai_base_url": "Default: https://api.mistral.ai/v1 (Mistral). For local models e.g. http://localhost:11434/v1 (Ollama).",
+    "ai_web_search": "Searches current retail prices and product label photos via web search (Mistral only; billed separately by Mistral). Default ON at the Mistral endpoint, OFF at local endpoints (Ollama/LM Studio)."
         }
       }
     },
@@ -150,6 +152,7 @@
         "whiskybase_url": { "description": "Whiskybase link (optional, never queried automatically)" },
         "image_url": { "description": "Photo URL" },
         "label_image_url": { "description": "Label photo URL" },
+        "label_image_discarded": { "description": "Label image discarded by the user (true) — automatic/batch research must NOT refill it; only an explicit edit does" },
         "price": { "description": "Purchase price" },
         "current_value": { "description": "Current estimated value" },
         "current_value_source": { "description": "Source of the market value (e.g. \"whisky.de\")" },
@@ -188,6 +191,9 @@
         "current_value": { "description": "Current estimated value" },
         "current_value_source": { "description": "Source of the market value (e.g. \"whisky.de\")" },
         "current_value_date": { "description": "Date of the price research (YYYY-MM-DD) — required when current_value is set" },
+        "label_image_discarded": { "description": "Label image discarded by the user (true) — automatic/batch research must NOT refill it; only an explicit edit does" },
+        "label_image_url": { "description": "Label photo URL (empty string clears it)" },
+        "image_url": { "description": "Photo URL" },
         "favorite": { "description": "Favourite" },
         "rating": { "description": "Personal rating /5" }
       }
@@ -346,6 +352,7 @@
       "fields": {
         "tasting_id": { "description": "ID of the tasting entry" }
       }
-    }
+    },
+   "research_missing": { "name": "Research market value & label (batch)", "description": "v2.7.0 Phase 2, started manually: for every whisky missing a market-value source or a label image, runs an AI text research (web search when enabled in the options) and fills ONLY empty fields. Never touches the purchase price; never overwrites maintained market values or discarded labels. Serial, 1 s delay. Fires whiskydb_research_done {done, skipped, failed}." }
   }
 }

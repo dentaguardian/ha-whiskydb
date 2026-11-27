@@ -29,11 +29,13 @@
         "description": "APIキーまたはAIエンドポイントを更新します。",
         "data": {
           "ai_api_key": "APIキー",
-          "ai_base_url": "AIエンドポイント"
+          "ai_base_url": "AIエンドポイント",
+    "ai_web_search": "AIウェブ検索（市場価値とラベル）"
         },
         "data_description": {
           "ai_api_key": "console.mistral.aiで新しいキーを作成してください。手動入力のみにする場合は空欄のままにします。",
-          "ai_base_url": "デフォルト：https://api.mistral.ai/v1（Mistral）。ローカルモデルは例：http://localhost:11434/v1（Ollama）。"
+          "ai_base_url": "デフォルト：https://api.mistral.ai/v1（Mistral）。ローカルモデルは例：http://localhost:11434/v1（Ollama）。",
+    "ai_web_search": "ウェブ検索で現在の小売価格と製品ラベル写真を検索します（Mistralのみ。Mistralが別途課金）。MistralエンドポイントではデフォルトON、ローカルエンドポイント（Ollama/LM Studio）ではOFF。"
         }
       }
     },
@@ -150,6 +152,7 @@
         "whiskybase_url": { "description": "Whiskybaseリンク（任意、自動照会は行われません）" },
         "image_url": { "description": "写真URL" },
         "label_image_url": { "description": "ラベル写真URL" },
+        "label_image_discarded": { "description": "ユーザーが破棄したラベル画像 (true) — 自動/バッチ検索では再設定されません。明示的な編集のみ" },
         "price": { "description": "購入価格" },
         "current_value": { "description": "現在の推定価値" },
         "current_value_source": { "description": "市場価値の出典（例: \"whisky.de\"）" },
@@ -188,6 +191,9 @@
         "current_value": { "description": "現在の推定価値" },
         "current_value_source": { "description": "市場価値の出典（例: \"whisky.de\"）" },
         "current_value_date": { "description": "価格調査日 (YYYY-MM-DD) — current_value 設定時は必須" },
+        "label_image_discarded": { "description": "ユーザーが破棄したラベル画像 (true) — 自動/バッチ検索では再設定されません。明示的な編集のみ" },
+        "label_image_url": { "description": "ラベル写真のURL（空文字でクリア）" },
+        "image_url": { "description": "写真のURL" },
         "favorite": { "description": "お気に入り" },
         "rating": { "description": "個人的評価 /5" }
       }
@@ -346,6 +352,7 @@
       "fields": {
         "tasting_id": { "description": "テイスティングエントリーID" }
       }
-    }
+    },
+   "research_missing": { "name": "市場価値とラベルを検索（バッチ）", "description": "v2.7.0 フェーズ2、手動開始：市場価値の出典またはラベル画像がない各ウイスキーに対してAIテキスト検索（オプションでウェブ検索有効時）を実行し、空のフィールドのみ 채웁니다.購入価格・維持済みの市場価値・破棄済みラベルは絶対に上書きしません。1秒間隔の直列実行。whiskydb_research_done {done, skipped, failed} を発行。" }
   }
 }

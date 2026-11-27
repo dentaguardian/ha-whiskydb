@@ -29,11 +29,13 @@
         "description": "Werk de API-sleutel of het AI-endpoint bij.",
         "data": {
           "ai_api_key": "API-sleutel",
-          "ai_base_url": "AI-endpoint"
+          "ai_base_url": "AI-endpoint",
+    "ai_web_search": "AI-webzoekopdracht (marktwaarde en etiket)"
         },
         "data_description": {
           "ai_api_key": "Maak een nieuwe sleutel aan op console.mistral.ai. Laat leeg voor alleen handmatige invoer.",
-          "ai_base_url": "Standaard: https://api.mistral.ai/v1 (Mistral). Voor lokale modellen bijv. http://localhost:11434/v1 (Ollama)."
+          "ai_base_url": "Standaard: https://api.mistral.ai/v1 (Mistral). Voor lokale modellen bijv. http://localhost:11434/v1 (Ollama).",
+    "ai_web_search": "Zoekt via websearch actuele winkelprijzen en productetiketfoto's (alleen Mistral; door Mistral apart gefactureerd). Standaard AAN op het Mistral-endpoint, UIT op lokale endpoints (Ollama/LM Studio)."
         }
       }
     },
@@ -150,6 +152,7 @@
         "whiskybase_url": { "description": "Whiskybase-link (optioneel, wordt nooit automatisch opgevraagd)" },
         "image_url": { "description": "URL van de foto" },
         "label_image_url": { "description": "URL van de etiketfoto" },
+        "label_image_discarded": { "description": "Etiketafbeelding door de gebruiker verworpen (true) — automatische batch-onderzoek mag deze NIET opnieuw vullen; alleen expliciete bewerking" },
         "price": { "description": "Aankoopprijs" },
         "current_value": { "description": "Huidige geschatte waarde" },
         "current_value_source": { "description": "Bron van de marktwaarde (bv. \"whisky.de\")" },
@@ -188,6 +191,9 @@
         "current_value": { "description": "Huidige geschatte waarde" },
         "current_value_source": { "description": "Bron van de marktwaarde (bv. \"whisky.de\")" },
         "current_value_date": { "description": "Datum van het prijsonderzoek (JJJJ-MM-DD) — verplicht als current_value is ingevuld" },
+        "label_image_discarded": { "description": "Etiketafbeelding door de gebruiker verworpen (true) — automatische batch-onderzoek mag deze NIET opnieuw vullen; alleen expliciete bewerking" },
+        "label_image_url": { "description": "Etiketfoto-URL (lege string wist het)" },
+        "image_url": { "description": "Foto-URL" },
         "favorite": { "description": "Favoriet" },
         "rating": { "description": "Persoonlijke beoordeling /5" }
       }
@@ -346,6 +352,7 @@
       "fields": {
         "tasting_id": { "description": "ID van het proefitem" }
       }
-    }
+    },
+   "research_missing": { "name": "Marktwaarde en etiket onderzoeken (batch)", "description": "v2.7.0 fase 2, handmatig gestart: voor elke whisky zonder marktwaarde-bron of etiketafbeelding draait een AI-tekstonderzoek (websearch indien ingeschakeld) en vult ALLEEN lege velden. Raakt de aankoopprijs nooit aan; overschrijft onderhouden marktwaarden of verworpen etiketten nooit. Serieel met 1 s pauze. Vuurt whiskydb_research_done {done, skipped, failed}." }
   }
 }

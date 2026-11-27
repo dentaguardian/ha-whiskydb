@@ -29,11 +29,13 @@
         "description": "Atualize a chave de API ou o endpoint de IA.",
         "data": {
           "ai_api_key": "Chave de API",
-          "ai_base_url": "Endpoint de IA"
+          "ai_base_url": "Endpoint de IA",
+    "ai_web_search": "Pesquisa web com IA (valor de mercado e rótulo)"
         },
         "data_description": {
           "ai_api_key": "Crie uma nova chave em console.mistral.ai. Deixe vazio para lançamento apenas manual.",
-          "ai_base_url": "Padrão: https://api.mistral.ai/v1 (Mistral). Para modelos locais, por ex. http://localhost:11434/v1 (Ollama)."
+          "ai_base_url": "Padrão: https://api.mistral.ai/v1 (Mistral). Para modelos locais, por ex. http://localhost:11434/v1 (Ollama).",
+    "ai_web_search": "Pesquisa preços atuais de varejo e fotos de rótulo via busca na web (somente Mistral; cobrado separadamente pela Mistral). Padrão LIGADO no endpoint da Mistral, DESLIGADO em endpoints locais (Ollama/LM Studio)."
         }
       }
     },
@@ -150,6 +152,7 @@
         "whiskybase_url": { "description": "Link do Whiskybase (opcional, nunca consultado automaticamente)" },
         "image_url": { "description": "URL da foto" },
         "label_image_url": { "description": "URL da foto do rótulo" },
+        "label_image_discarded": { "description": "Imagem do rótulo descartada pelo usuário (true) — a pesquisa automática em lote NÃO deve preenchê-la; somente edição explícita" },
         "price": { "description": "Preço de compra" },
         "current_value": { "description": "Valor estimado atual" },
         "current_value_source": { "description": "Fonte do valor de mercado (ex. \"whisky.de\")" },
@@ -188,6 +191,9 @@
         "current_value": { "description": "Valor estimado atual" },
         "current_value_source": { "description": "Fonte do valor de mercado (ex. \"whisky.de\")" },
         "current_value_date": { "description": "Data da pesquisa de preço (AAAA-MM-DD) — obrigatória quando current_value é informado" },
+        "label_image_discarded": { "description": "Imagem do rótulo descartada pelo usuário (true) — a pesquisa automática em lote NÃO deve preenchê-la; somente edição explícita" },
+        "label_image_url": { "description": "URL da foto do rótulo (string vazia limpa)" },
+        "image_url": { "description": "URL da foto" },
         "favorite": { "description": "Favorito" },
         "rating": { "description": "Avaliação pessoal /5" }
       }
@@ -346,6 +352,7 @@
       "fields": {
         "tasting_id": { "description": "ID da entrada de degustação" }
       }
-    }
+    },
+   "research_missing": { "name": "Pesquisar valor de mercado e rótulo (lote)", "description": "v2.7.0 fase 2, início manual: para cada whisky sem fonte de valor de mercado ou sem imagem de rótulo, executa uma pesquisa de texto com IA (busca web se ativada) e preenche SOMENTE campos vazios. Nunca altera o preço de compra nem sobrescreve valores mantidos ou rótulos descartados. Serial com 1 s de pausa. Emite whiskydb_research_done {done, skipped, failed}." }
   }
 }

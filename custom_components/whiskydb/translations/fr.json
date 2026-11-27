@@ -29,11 +29,13 @@
         "description": "Mettre à jour la clé API ou l'endpoint IA.",
         "data": {
           "ai_api_key": "Clé API",
-          "ai_base_url": "Endpoint IA"
+          "ai_base_url": "Endpoint IA",
+    "ai_web_search": "Recherche web IA (valeur de marché et étiquette)"
         },
         "data_description": {
           "ai_api_key": "Créez une nouvelle clé sur console.mistral.ai. Laissez vide pour une saisie uniquement manuelle.",
-          "ai_base_url": "Par défaut : https://api.mistral.ai/v1 (Mistral). Pour des modèles locaux, p. ex. http://localhost:11434/v1 (Ollama)."
+          "ai_base_url": "Par défaut : https://api.mistral.ai/v1 (Mistral). Pour des modèles locaux, p. ex. http://localhost:11434/v1 (Ollama).",
+    "ai_web_search": "Recherche les prix actuels du commerce et les photos d'étiquette via la recherche web (Mistral uniquement ; facturé séparément par Mistral). Activé par défaut sur l'endpoint Mistral, désactivé sur les endpoints locaux (Ollama/LM Studio)."
         }
       }
     },
@@ -150,6 +152,7 @@
         "whiskybase_url": { "description": "Lien Whiskybase (facultatif, jamais interrogé automatiquement)" },
         "image_url": { "description": "URL de la photo" },
         "label_image_url": { "description": "URL de la photo de l'étiquette" },
+        "label_image_discarded": { "description": "Image d'étiquette rejetée par l'utilisateur (true) — la recherche automatique par lot ne doit PAS la remplir ; seule une édition explicite" },
         "price": { "description": "Prix d'achat" },
         "current_value": { "description": "Valeur estimée actuelle" },
         "current_value_source": { "description": "Source de la valeur de marché (ex. \"whisky.de\")" },
@@ -188,6 +191,9 @@
         "current_value": { "description": "Valeur estimée actuelle" },
         "current_value_source": { "description": "Source de la valeur de marché (ex. \"whisky.de\")" },
         "current_value_date": { "description": "Date de la recherche de prix (AAAA-MM-JJ) — obligatoire si current_value est renseigné" },
+        "label_image_discarded": { "description": "Image d'étiquette rejetée par l'utilisateur (true) — la recherche automatique par lot ne doit PAS la remplir ; seule une édition explicite" },
+        "label_image_url": { "description": "URL de la photo d'étiquette (chaîne vide pour effacer)" },
+        "image_url": { "description": "URL de la photo" },
         "favorite": { "description": "Coup de cœur" },
         "rating": { "description": "Note personnelle /5" }
       }
@@ -346,6 +352,7 @@
       "fields": {
         "tasting_id": { "description": "ID de l'entrée de dégustation" }
       }
-    }
+    },
+   "research_missing": { "name": "Rechercher valeur de marché et étiquette (lot)", "description": "v2.7.0 phase 2, lancée manuellement : pour chaque whisky sans source de valeur de marché ou sans image d'étiquette, lance une recherche IA (recherche web si activée) et ne remplit QUE les champs vides. Ne touche jamais au prix d'achat ni aux valeurs maintenues ou étiquettes rejetées. En série, 1 s de pause. Émet whiskydb_research_done {done, skipped, failed}." }
   }
 }

@@ -29,11 +29,13 @@
         "description": "更新 API 密钥或 AI 端点。",
         "data": {
           "ai_api_key": "API 密钥",
-          "ai_base_url": "AI 端点"
+          "ai_base_url": "AI 端点",
+    "ai_web_search": "AI 网络搜索（市场价值和标签）"
         },
         "data_description": {
           "ai_api_key": "在 console.mistral.ai 创建新密钥。留空则仅支持手动录入。",
-          "ai_base_url": "默认：https://api.mistral.ai/v1（Mistral）。本地模型例如 http://localhost:11434/v1（Ollama）。"
+          "ai_base_url": "默认：https://api.mistral.ai/v1（Mistral）。本地模型例如 http://localhost:11434/v1（Ollama）。",
+    "ai_web_search": "通过网页搜索查找当前零售价格和产品标签照片（仅 Mistral；Mistral 另行计费）。在 Mistral 端点默认开启，本地端点（Ollama/LM Studio）默认关闭。"
         }
       }
     },
@@ -150,6 +152,7 @@
         "whiskybase_url": { "description": "Whiskybase 链接（可选，从不自动查询）" },
         "image_url": { "description": "照片 URL" },
         "label_image_url": { "description": "标签照片 URL" },
+        "label_image_discarded": { "description": "用户已丢弃的标签图片 (true) — 自动/批量搜索不得重新填充，只能手动编辑" },
         "price": { "description": "购买价格" },
         "current_value": { "description": "当前估值" },
         "current_value_source": { "description": "市场价值的来源（例如 \"whisky.de\"）" },
@@ -188,6 +191,9 @@
         "current_value": { "description": "当前估值" },
         "current_value_source": { "description": "市场价值的来源（例如 \"whisky.de\"）" },
         "current_value_date": { "description": "价格调研日期 (YYYY-MM-DD) — 设置 current_value 时必填" },
+        "label_image_discarded": { "description": "用户已丢弃的标签图片 (true) — 自动/批量搜索不得重新填充，只能手动编辑" },
+        "label_image_url": { "description": "标签图片 URL（空字符串则清除）" },
+        "image_url": { "description": "图片 URL" },
         "favorite": { "description": "收藏" },
         "rating": { "description": "个人评分 /5" }
       }
@@ -346,6 +352,7 @@
       "fields": {
         "tasting_id": { "description": "品饮记录 ID" }
       }
-    }
+    },
+   "research_missing": { "name": "搜索市场价值和标签（批量）", "description": "v2.7.0 第二阶段，手动启动：对缺少市场价值来源或标签图片的每瓶酒执行 AI 文本搜索（选项中启用网页搜索时），且只填充空字段。绝不触碰购买价，也绝不覆盖已维护的市场价值或已丢弃的标签。串行执行，间隔 1 秒。触发 whiskydb_research_done {done, skipped, failed}。" }
   }
 }

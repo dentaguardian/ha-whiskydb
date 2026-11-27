@@ -11,7 +11,7 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.data_entry_flow import FlowResult
 
-from . import AI_BASE_URL_DEFAULT, DOMAIN
+from . import AI_BASE_URL_DEFAULT, DOMAIN, _web_search_default
 
 
 def _clean_key(raw: str | None) -> str:
@@ -96,11 +96,15 @@ class WhiskyDBOptionsFlow(config_entries.OptionsFlow):
             if _key_looks_invalid(key):
                 errors["ai_api_key"] = "invalid_key"
             else:
+                base = _clean_base(user_input.get("ai_base_url"))
                 return self.async_create_entry(
                     title="",
                     data={
                         "ai_api_key": key,
-                        "ai_base_url": _clean_base(user_input.get("ai_base_url")),
+                        "ai_base_url": base,
+                        # v2.7.0: web-search toggle — default ON at the Mistral
+                        # endpoint, OFF at foreign endpoints (no web-search tool)
+                        "ai_web_search": bool(user_input.get("ai_web_search", _web_search_default(base))),
                     },
                 )
 
@@ -112,6 +116,10 @@ class WhiskyDBOptionsFlow(config_entries.OptionsFlow):
             "ai_base_url",
             self._config_entry.data.get("ai_base_url", AI_BASE_URL_DEFAULT),
         )
+        current_web = self._config_entry.options.get(
+            "ai_web_search",
+            self._config_entry.data.get("ai_web_search", _web_search_default(current_base)),
+        )
 
         return self.async_show_form(
             step_id="init",
@@ -119,5 +127,6 @@ class WhiskyDBOptionsFlow(config_entries.OptionsFlow):
             data_schema=vol.Schema({
                 vol.Optional("ai_api_key", default=current_key): str,
                 vol.Optional("ai_base_url", default=current_base): str,
+                vol.Optional("ai_web_search", default=bool(current_web)): bool,
             }),
         )

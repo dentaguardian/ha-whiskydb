@@ -167,6 +167,8 @@ add_whisky:
       description: "Photo URL"
     label_image_url:
       description: "Label photo URL"
+    label_image_discarded:
+      description: "Label image discarded by the user (true) — automatic/batch research must NOT refill it; only an explicit edit does"
     price:
       description: "Purchase price"
     current_value:
@@ -238,6 +240,12 @@ update_whisky:
       description: "Source of the market value (e.g. \"whisky.de\")"
     current_value_date:
       description: "Date of the price research (YYYY-MM-DD) — required when current_value is set"
+    image_url:
+      description: "Photo URL"
+    label_image_url:
+      description: "Label photo URL (empty string clears it)"
+    label_image_discarded:
+      description: "Label image discarded by the user (true) — automatic/batch research must NOT refill it"
     favorite:
       description: "Favourite"
     rating:
@@ -505,3 +513,7 @@ remove_tasting:
     tasting_id:
       description: "ID of the tasting entry"
       required: true
+
+research_missing:
+  name: "Research market value & label (batch)"
+  description: "v2.7.0 Phase 2, started manually: for every whisky record missing a market-value source or a label image, runs an AI text research (with web search when enabled in the options) and fills ONLY empty fields. Never touches the purchase price; never overwrites maintained market values or discarded labels (label_image_discarded). Serial with a 1 s delay between calls. Fires the whiskydb_research_done event with {done, skipped, failed}."

@@ -29,11 +29,13 @@
         "description": "Zaktualizuj klucz API lub punkt końcowy AI.",
         "data": {
           "ai_api_key": "Klucz API",
-          "ai_base_url": "Punkt końcowy AI"
+          "ai_base_url": "Punkt końcowy AI",
+    "ai_web_search": "Wyszukiwanie webowe AI (wartość rynkowa i etykieta)"
         },
         "data_description": {
           "ai_api_key": "Utwórz nowy klucz na console.mistral.ai. Zostaw puste, aby używać tylko ręcznego wpisywania.",
-          "ai_base_url": "Domyślnie: https://api.mistral.ai/v1 (Mistral). Dla modeli lokalnych np. http://localhost:11434/v1 (Ollama)."
+          "ai_base_url": "Domyślnie: https://api.mistral.ai/v1 (Mistral). Dla modeli lokalnych np. http://localhost:11434/v1 (Ollama).",
+    "ai_web_search": "Wyszukuje aktualne ceny sklepowe i zdjęcia etykiet przez wyszukiwarkę (tylko Mistral; osobno rozliczane przez Mistral). Domyślnie WŁĄCZONE na endpoincie Mistral, WYŁĄCZONE na lokalnych (Ollama/LM Studio)."
         }
       }
     },
@@ -150,6 +152,7 @@
         "whiskybase_url": { "description": "Link Whiskybase (opcjonalnie, nigdy nie odpytywany automatycznie)" },
         "image_url": { "description": "URL zdjęcia" },
         "label_image_url": { "description": "URL zdjęcia etykiety" },
+        "label_image_discarded": { "description": "Obraz etykiety odrzucony przez użytkownika (true) — automatyczne badanie wsadowe NIE może go ponownie wypełnić; tylko jawna edycja" },
         "price": { "description": "Cena zakupu" },
         "current_value": { "description": "Bieżąca szacowana wartość" },
         "current_value_source": { "description": "Źródło wartości rynkowej (np. \"whisky.de\")" },
@@ -188,6 +191,9 @@
         "current_value": { "description": "Bieżąca szacowana wartość" },
         "current_value_source": { "description": "Źródło wartości rynkowej (np. \"whisky.de\")" },
         "current_value_date": { "description": "Data badania ceny (RRRR-MM-DD) — wymagane, gdy ustawiono current_value" },
+        "label_image_discarded": { "description": "Obraz etykiety odrzucony przez użytkownika (true) — automatyczne badanie wsadowe NIE może go ponownie wypełnić; tylko jawna edycja" },
+        "label_image_url": { "description": "URL zdjęcia etykiety (pusty ciąg je czyści)" },
+        "image_url": { "description": "URL zdjęcia" },
         "favorite": { "description": "Ulubione" },
         "rating": { "description": "Osobista ocena /5" }
       }
@@ -346,6 +352,7 @@
       "fields": {
         "tasting_id": { "description": "ID wpisu degustacji" }
       }
-    }
+    },
+   "research_missing": { "name": "Wyszukaj wartość rynkową i etykietę (wsadowo)", "description": "v2.7.0 faza 2, start ręczny: dla każdego whisky bez źródła wartości rynkowej lub obrazu etykiety uruchamia badanie tekstowe AI (z wyszukiwarką, gdy włączone) i wypełnia TYLKO puste pola. Nigdy nie rusza ceny zakupu ani utrzymanych wartości lub odrzuconych etykiet. Szeregowo z 1 s przerwy. Emitowane whiskydb_research_done {done, skipped, failed}." }
   }
 }

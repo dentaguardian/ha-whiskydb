@@ -411,6 +411,14 @@ def _web_search_default(api_base: str) -> bool:
     (has the web_search tool), OFF at foreign endpoints (Ollama/LM Studio …
     have no web-search tool)."""
     return "api.mistral.ai" in (api_base or "")
+
+
+def _web_search_supported(api_base: str) -> bool:
+    """v2.7.1: web search runs ONLY at the Mistral endpoint — the
+    web_search tool exists only via the Agents/Conversations API
+    (api.mistral.ai), not via /v1/chat/completions and not at foreign
+    endpoints."""
+    return "api.mistral.ai" in (api_base or "")
 AI_TEXT_MODEL       = "mistral-small-latest"
 AI_VISION_MODEL     = "mistral-medium-latest"
 AI_TEXT_FALLBACK    = "open-mistral-nemo"
@@ -825,6 +833,26 @@ def _clean_str_or_none(value) -> str | None:
     return s or None
 
 
+def _map_research_fields(parsed: dict) -> dict:
+    """v2.7.1: maps the research fields (market_value / market_value_source /
+    market_value_source_url / label_image_url) onto the record's value/label
+    fields. current_value_date = today (research date), only set when a
+    verifiable market_value exists. The purchase price is NEVER touched here.
+    No verifiable find -> null (anti-hallucination: never guess)."""
+    mv = _safe_float_or_none(parsed.get("market_value"))
+    source = _clean_str_or_none(parsed.get("market_value_source"))
+    # Quelle ist Pflicht: ohne verifizierbare Quellenangabe (Shop-Name) wird
+    # der Preis auf null gesetzt — niemals raten.
+    current_value = round(mv, 2) if (mv is not None and mv > 0 and source) else None
+    return {
+        "current_value": current_value,
+        "current_value_source": source if current_value else None,
+        "current_value_source_url": _clean_str_or_none(parsed.get("market_value_source_url")) if current_value else None,
+        "current_value_date": datetime.now().strftime("%Y-%m-%d") if current_value else None,
+        "label_image_url": _clean_str_or_none(parsed.get("label_image_url")),
+    }
+
+
 _WHISKY_RESULT_FIELDS = (
     "name", "distillery", "bottler", "brand", "expression",
     "country", "region", "whisky_type",
@@ -886,17 +914,8 @@ def _parse_ai_whisky_response(raw: str, source: str, finish: str = "") -> tuple[
                       if v.lower() == result["whisky_type"].strip().lower()), None)
         result["whisky_type"] = match  # None if no match: "Other" is not forced
 
-    # v2.7.0 research fields: mapped onto the record's value/label fields.
-    # current_value_date = today (research date); only set when a verifiable
-    # market_value exists. The purchase price is NEVER touched here.
-    mv = _safe_float_or_none(parsed.get("market_value"))
-    result["current_value"] = round(mv, 2) if (mv is not None and mv > 0) else None
-    result["current_value_source"] = _clean_str_or_none(parsed.get("market_value_source")) \
-        if result["current_value"] else None
-    result["current_value_source_url"] = _clean_str_or_none(parsed.get("market_value_source_url")) \
-        if result["current_value"] else None
-    result["current_value_date"] = datetime.now().strftime("%Y-%m-%d") if result["current_value"] else None
-    result["label_image_url"] = _clean_str_or_none(parsed.get("label_image_url"))
+    # v2.7.0/2.7.1 research fields: mapped onto the record's value/label fields.
+    result.update(_map_research_fields(parsed))
 
     score = _safe_float_or_none(parsed.get("confidence_score"))
     result["confidence_score"] = max(0.0, min(1.0, score)) if score is not None else None
@@ -928,7 +947,6 @@ async def _ai_analyze_whisky_photo(
     v2.7.0: with web_search=True the web_search tool is attached first; if the
     endpoint rejects it (400), the retry runs without tools."""
     data_url = f"data:{mime_type};base64,{image_b64}"
-    tools = [{"type": "web_search"}] if web_search else None
     msg_nested = [
         {"role": "system", "content": _ai_system_for(language)},
         {"role": "user", "content": [
@@ -943,9 +961,9 @@ async def _ai_analyze_whisky_photo(
             {"type": "image_url", "image_url": data_url},
         ]},
     ]
-    attempts = ([(msg_nested, True, tools), (msg_nested, True, None), (msg_string, True, None)]
-                if web_search else
-                [(msg_nested, True, None), (msg_string, True, None)])
+    # v2.7.1: no tools on chat/completions (web_search unsupported there → 400);
+    # image variants only (v2.6.1 behavior). Web research is stage 2 below.
+    attempts = [(msg_nested, True, None), (msg_string, True, None)]
     data, last_code = None, ERR_UNAVAILABLE
     for attempt in range(2):
         data, last_code = await _ai_call(
@@ -967,6 +985,15 @@ async def _ai_analyze_whisky_photo(
     except Exception as exc:
         _LOGGER.warning("WhiskyDB Foto: Lesefehler (%s)", exc)
         return None, ERR_TRUNCATED if finish == "length" else ERR_PARSE_ERROR
+    # v2.7.1 stage 2: web research (market value + label) via Agents API,
+    # query built from the recognised profile; fields stay null on failure
+    if result is not None and web_search:
+        meta_parts = [result.get("name"), result.get("distillery"), result.get("expression")]
+        query = " ".join(str(p) for p in meta_parts if p)
+        if query:
+            research = await _ai_agents_research(hass, api_key, api_base, query, language)
+            if research:
+                result.update(research)
     _LOGGER.info("WhiskyDB photo: %s", "result found" if result else "nothing usable")
     return result, err
 
@@ -983,9 +1010,9 @@ async def _ai_search_whisky_text(
         {"role": "system", "content": _ai_system_for(language)},
         {"role": "user", "content": f'Identifiziere diesen Whisky: "{query}"'},
     ]
-    tools = [{"type": "web_search"}] if web_search else None
-    attempts = ([(messages, True, tools), (messages, True, None), (messages, False, None)]
-                if web_search else None)
+    # v2.7.1: NO tools on /v1/chat/completions — the web_search tool is not
+    # supported there (HTTP 400 invalid_tools). Web research is stage 2 via
+    # the Agents/Conversations API (see _ai_agents_research below).
     data, code = await _ai_call(
         hass, api_key, api_base, _text_models(), messages, 30,
         f"WhiskyDB Text '{query}'", temperature=0.2, attempts=attempts,
@@ -995,10 +1022,150 @@ async def _ai_search_whisky_text(
     raw, finish = _ai_text(data)
     try:
         result, err = _parse_ai_whisky_response(raw, f"text:'{query}'", finish)
-        return result, err
     except Exception as exc:
         _LOGGER.warning("WhiskyDB text error for '%s': %s", query, exc)
         return None, ERR_UNAVAILABLE
+    # v2.7.1 stage 2: web research (market value + label) via Agents API —
+    # merged into the result; fields stay null when it fails (no hallucination)
+    if result is not None and web_search:
+        research = await _ai_agents_research(hass, api_key, api_base, query, language)
+        if research:
+            result.update(research)
+    return result, err
+
+
+# ── v2.7.1: stage-2 web research via the Mistral Agents/Conversations API ───
+# The web_search tool is NOT supported on /v1/chat/completions (HTTP 400
+# invalid_tools) — only via the Agents/Conversations API (api.mistral.ai).
+# One agent is created once and cached; each research action is exactly ONE
+# stateless conversation (store:false) → exactly ONE billed web search, no
+# model-fallback repeats (Mistral bills web searches separately, currently
+# about $30 per 1,000 searches).
+_AI_AGENT_ID: dict = {"agent_id": None, "key": None}
+
+_AI_AGENT_INSTRUCTIONS = """\
+Du bist ein Recherche-Assistent für eine Whisky-Sammlung. Du hast das \
+Websuche-Tool. Antworte AUSSCHLIESSLICH mit einem gültigen JSON-Objekt {} \
+(ohne Markdown, ohne Backticks) mit genau diesen Feldern:
+  market_value, market_value_source, market_value_source_url, label_image_url
+
+ABSOLUTE REGEL — NIE ETWAS ERFINDEN:
+- market_value: üblicher AKTUELLER Fachhandelspreis in EUR (Zahl), NUR aus \
+  verifizierbaren Websuche-Treffern echter Shops (whisky.de, whisky.com, \
+  whiskyfass.de, amazon.de, sonstiger Fachhandel). KEINE Foren-, Auktions- \
+  oder Archivpreise. Ohne verifizierbaren Fund: null. NIEMALS aus dem \
+  Modellgedächtnis raten.
+- market_value_source: Shop-Name des Preis-Funds; market_value_source_url: \
+  URL der Shop-Seite (Pflicht wenn market_value gesetzt, sonst null)
+- label_image_url: echte, öffentliche PRODUKTFOTO-URL dieser exakten Flasche \
+  (identisches Etikett wie das Original, kein KI-generiertes Bild), aus \
+  verifizierbaren Websuche-Treffern; null ohne verifizierbaren Fund.
+"""
+
+
+def _parse_ai_research_response(raw: str) -> dict | None:
+    """Parses the stage-2 research answer (strict JSON with market_value /
+    market_value_source / market_value_source_url / label_image_url) and maps
+    it onto the record fields. Returns None when nothing usable — fields then
+    stay null (anti-hallucination)."""
+    if not raw:
+        return None
+    txt = re.sub(r"^```(?:json)?\s*", "", raw.strip())
+    txt = re.sub(r"\s*```$", "", txt)
+    try:
+        parsed = json.loads(txt)
+    except json.JSONDecodeError:
+        parsed = _json_salvage(txt)
+    if isinstance(parsed, list):
+        parsed = parsed[0] if parsed else {}
+    if not isinstance(parsed, dict):
+        return None
+    mapped = _map_research_fields(parsed)
+    if not any(mapped.get(k) for k in ("current_value", "label_image_url")):
+        return None
+    return mapped
+
+
+async def _ai_agents_research(
+    hass: HomeAssistant, api_key: str, api_base: str, query: str, language: str = "de"
+) -> dict | None:
+    """v2.7.1 stage 2: ONE web-search call via Agents/Conversations API.
+    Mistral endpoint only. Returns mapped research fields or None on ANY
+    failure (400/403/404 incl. free tier without web search, network, parse) —
+    the card stays usable and the fields simply stay null."""
+    base = _base_url(api_base)
+    if not _web_search_supported(base) or not api_key or not query.strip():
+        return None
+    session = async_get_clientsession(hass)
+    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+
+    # 1) ensure the research agent exists (created once, cached per API key)
+    agent_id = _AI_AGENT_ID["agent_id"] if _AI_AGENT_ID["key"] == api_key else None
+    if not agent_id:
+        try:
+            async with session.post(
+                f"{base}/agents", json={
+                    "name": "whiskydb-research",
+                    "model": "mistral-small-latest",
+                    "instructions": _AI_AGENT_INSTRUCTIONS,
+                    "tools": [{"type": "web_search"}],
+                    "completion_args": {"temperature": 0.1},
+                }, headers=headers, timeout=20,
+            ) as resp:
+                if resp.status != 200:
+                    snippet = (await resp.text())[:300]
+                    _LOGGER.warning("WhiskyDB research: agent create HTTP %s — body: %.300s", resp.status, snippet)
+                    return None
+                agent_id = (await resp.json(content_type=None)).get("id")
+        except Exception as exc:
+            _LOGGER.warning("WhiskyDB research: agent create failed (%s)", exc)
+            return None
+        if agent_id:
+            _AI_AGENT_ID["agent_id"] = agent_id
+            _AI_AGENT_ID["key"] = api_key
+            _LOGGER.info("WhiskyDB research: agent created (%s)", agent_id)
+
+    # 2) exactly ONE stateless conversation (store:false) = one billed search
+    lang_name = _AI_LANGUAGE_NAMES.get((language or "de").split("-")[0].lower(), "Deutsch")
+    user_msg = (
+        f'Recherchiere per Websuche für diesen Whisky: "{query}". '
+        f'Antworte AUSSCHLIESSLICH auf {lang_name} mit dem JSON-Objekt '
+        "(market_value, market_value_source, market_value_source_url, label_image_url)."
+    )
+    try:
+        async with session.post(
+            f"{base}/conversations",
+            json={"agent_id": agent_id, "store": False,
+                  "inputs": [{"role": "user", "content": user_msg}]},
+            headers=headers, timeout=45,
+        ) as resp:
+            if resp.status != 200:
+                snippet = (await resp.text())[:300]
+                _LOGGER.warning("WhiskyDB research: conversations HTTP %s — body: %.300s "
+                                "(fields stay null, no hallucination)", resp.status, snippet)
+                return None
+            data = await resp.json(content_type=None)
+    except Exception as exc:
+        _LOGGER.warning("WhiskyDB research: conversations failed (%s)", exc)
+        return None
+
+    # 3) extract the assistant text from outputs and parse strict JSON
+    text = ""
+    for out in data.get("outputs") or []:
+        if isinstance(out, dict) and out.get("type") == "message.output":
+            content = out.get("content")
+            if isinstance(content, str):
+                text = content
+            elif isinstance(content, list):
+                text = "".join(p.get("text", "") for p in content if isinstance(p, dict) and p.get("type") == "text")
+            if text:
+                break
+    result = _parse_ai_research_response(text)
+    if result:
+        _LOGGER.info("WhiskyDB research: value=%s source=%s label=%s",
+                     result.get("current_value"), result.get("current_value_source"),
+                     "yes" if result.get("label_image_url") else "no")
+    return result
 
 
 # ── Lovelace card: self-served (taken verbatim from the Millésime fork) ─────
@@ -1719,7 +1886,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                     w["label_image_url"] = result["label_image_url"]
                     changed = True
                 (done if changed else skipped).append(w.get("name"))
-            await asyncio.sleep(1.0)  # rate limit between calls
+            await asyncio.sleep(2.0)  # v2.7.1: cost/rate protection (web searches billed separately, ~$30/1000)
         await _persist(d)
         hass.bus.async_fire(f"{DOMAIN}_research_done",
                             {"done": done, "skipped": skipped, "failed": failed})

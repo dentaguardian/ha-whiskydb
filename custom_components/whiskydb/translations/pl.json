@@ -30,7 +30,7 @@
         "data": {
           "ai_api_key": "Klucz API",
           "ai_base_url": "Punkt końcowy AI",
-    "ai_web_search": "Wyszukiwanie webowe AI (wartość rynkowa i etykieta)"
+    "ai_web_search": "Wyszukiwanie webowe AI (wartość rynkowa i etykieta) Mistral rozlicza wyszukiwania osobno — obecnie ok. 30 $ za 1 000 wyszukiwań."
         },
         "data_description": {
           "ai_api_key": "Utwórz nowy klucz na console.mistral.ai. Zostaw puste, aby używać tylko ręcznego wpisywania.",

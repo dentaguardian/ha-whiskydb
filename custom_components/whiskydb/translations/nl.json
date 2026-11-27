@@ -30,7 +30,7 @@
         "data": {
           "ai_api_key": "API-sleutel",
           "ai_base_url": "AI-endpoint",
-    "ai_web_search": "AI-webzoekopdracht (marktwaarde en etiket)"
+    "ai_web_search": "AI-webzoekopdracht (marktwaarde en etiket) Mistral factureert webzoekopdrachten apart — momenteel ca. $30 per 1.000 zoekopdrachten."
         },
         "data_description": {
           "ai_api_key": "Maak een nieuwe sleutel aan op console.mistral.ai. Laat leeg voor alleen handmatige invoer.",

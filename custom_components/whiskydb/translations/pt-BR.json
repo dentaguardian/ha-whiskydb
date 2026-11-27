@@ -30,7 +30,7 @@
         "data": {
           "ai_api_key": "Chave de API",
           "ai_base_url": "Endpoint de IA",
-    "ai_web_search": "Pesquisa web com IA (valor de mercado e rótulo)"
+    "ai_web_search": "Pesquisa web com IA (valor de mercado e rótulo) A Mistral cobra as buscas na web separadamente — atualmente cerca de US$ 30 por 1.000 buscas."
         },
         "data_description": {
           "ai_api_key": "Crie uma nova chave em console.mistral.ai. Deixe vazio para lançamento apenas manual.",

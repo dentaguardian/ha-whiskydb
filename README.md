@@ -129,6 +129,15 @@ Overview of all services: `whiskydb.add_rack`, `whiskydb.add_whisky`,
 `whiskydb.add_tasting` and more (see `services.yaml` or Developer Tools →
 Actions in Home Assistant).
 
+## What changed in v2.7.1
+
+**Web-search research moved to the Mistral Agents API** — `web_search` is not supported on `/v1/chat/completions` (HTTP 400 "WebSearchTool connector is not supported"), so the market-value & label research is now a separate, text-based second stage over the Agents API (create agent once per API key, then a stateless `POST /v1/conversations` with `store: false`). Photo/text recognition (stage 1) stays on chat completions, untouched.
+
+- Stage 2 runs only when the **AI web search** option is ON **and** the endpoint is `api.mistral.ai`; foreign endpoints behave as before (fields stay null). Exactly **one billed web search per research action** — no model-fallback repeats (Mistral bills web searches separately, currently **$30 per 1,000 searches**; the option description now says so). If the endpoint rejects agent/tool (400/403/404, e.g. free tier without web search), it logs the response body and continues cleanly without the tool — fields null, no hallucinated prices, no exception, card stays usable.
+- The agent returns strict JSON (`market_value`, `market_value_source`, `market_value_source_url`, `label_image_url`); source citation stays mandatory, otherwise the value is null. Purchase price untouched, maintained values and discarded labels never refilled — all unchanged.
+- Batch service `whiskydb/research_missing` stays serial, per bottle max. 1 search, inter-bottle pause raised from 1 s to **2 s** (cost/rate protection); completion event {done, skipped, failed} unchanged.
+- Card 1.8.0 → **1.8.1**: the per-bottle research button now shows a "Research running…" loading state while the websocket command is in flight (12-language i18n).
+
 ## What changed in v2.7.0
 
 **AI researches market value + label** — the purchase price (`price`) is NEVER touched by the AI, and already-maintained values are never auto-overwritten:

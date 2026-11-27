@@ -30,7 +30,7 @@
         "data": {
           "ai_api_key": "Clave API",
           "ai_base_url": "Endpoint de IA",
-    "ai_web_search": "Búsqueda web con IA (valor de mercado y etiqueta)"
+    "ai_web_search": "Búsqueda web con IA (valor de mercado y etiqueta) Mistral factura las búsquedas web por separado — actualmente unos 30 $ por cada 1.000 búsquedas."
         },
         "data_description": {
           "ai_api_key": "Crea una clave nueva en console.mistral.ai. Déjalo vacío para entrada solo manual.",

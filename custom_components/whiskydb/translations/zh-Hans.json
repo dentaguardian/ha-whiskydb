@@ -30,7 +30,7 @@
         "data": {
           "ai_api_key": "API 密钥",
           "ai_base_url": "AI 端点",
-    "ai_web_search": "AI 网络搜索（市场价值和标签）"
+    "ai_web_search": "AI 网络搜索（市场价值和标签） Mistral 对网页搜索单独计费 — 目前约每 1,000 次搜索 30 美元。"
         },
         "data_description": {
           "ai_api_key": "在 console.mistral.ai 创建新密钥。留空则仅支持手动录入。",

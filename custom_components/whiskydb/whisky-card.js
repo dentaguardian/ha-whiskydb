@@ -9,7 +9,7 @@
 // can be tested with Node (see tests/), without a browser or HA.
 
 const DOMAIN = "whiskydb";
-const VERSION = "1.8.0";
+const VERSION = "1.8.1";
 
 // ── i18n: multilingual UI (German source strings) ──
 // Language dictionaries: German source string -> translation.
@@ -170,6 +170,7 @@ const CARD_I18N = {
   "Platz": "Slot",
   "Preislimit (€)": "Price limit (€)",
   "Recherche fehlgeschlagen:": "Research failed:",
+  "Recherche läuft…": "Research in progress…",
   "Regal": "Rack",
   "Region": "Region",
   "Reifungsdauer (Jahre)": "Maturation (years)",
@@ -439,6 +440,7 @@ const CARD_I18N = {
   "Platz": "Hueco",
   "Preislimit (€)": "Límite de precio (€)",
   "Recherche fehlgeschlagen:": "Investigación fallida:",
+  "Recherche läuft…": "Investigación en curso…",
   "Regal": "Estantería",
   "Region": "Región",
   "Reifungsdauer (Jahre)": "Duración de crianza (años)",
@@ -708,6 +710,7 @@ const CARD_I18N = {
   "Platz": "Emplacement",
   "Preislimit (€)": "Plafond de prix (€)",
   "Recherche fehlgeschlagen:": "Recherche échouée :",
+  "Recherche läuft…": "Recherche en cours…",
   "Regal": "Étagère",
   "Region": "Région",
   "Reifungsdauer (Jahre)": "Durée d'élevage (années)",
@@ -977,6 +980,7 @@ const CARD_I18N = {
   "Platz": "Postazione",
   "Preislimit (€)": "Limite di prezzo (€)",
   "Recherche fehlgeschlagen:": "Ricerca fallita:",
+  "Recherche läuft…": "Ricerca in corso…",
   "Regal": "Mensola",
   "Region": "Regione",
   "Reifungsdauer (Jahre)": "Durata di invecchiamento (anni)",
@@ -1246,6 +1250,7 @@ const CARD_I18N = {
   "Platz": "位置",
   "Preislimit (€)": "上限価格 (€)",
   "Recherche fehlgeschlagen:": "検索に失敗しました:",
+  "Recherche läuft…": "検索中…",
   "Regal": "棚",
   "Region": "地方",
   "Reifungsdauer (Jahre)": "熟成期間 (年)",
@@ -1515,6 +1520,7 @@ const CARD_I18N = {
   "Platz": "칸",
   "Preislimit (€)": "가격 상한 (€)",
   "Recherche fehlgeschlagen:": "검색 실패:",
+  "Recherche läuft…": "검색 중…",
   "Regal": "선반",
   "Region": "지역",
   "Reifungsdauer (Jahre)": "숙성 기간 (년)",
@@ -1784,6 +1790,7 @@ const CARD_I18N = {
   "Platz": "Plek",
   "Preislimit (€)": "Prijslimiet (€)",
   "Recherche fehlgeschlagen:": "Onderzoek mislukt:",
+  "Recherche läuft…": "Onderzoek bezig…",
   "Regal": "Rek",
   "Region": "Regio",
   "Reifungsdauer (Jahre)": "Rijping (jaar)",
@@ -2053,6 +2060,7 @@ const CARD_I18N = {
   "Platz": "Miejsce",
   "Preislimit (€)": "Limit ceny (€)",
   "Recherche fehlgeschlagen:": "Wyszukiwanie nie powiodło się:",
+  "Recherche läuft…": "Wyszukiwanie w toku…",
   "Regal": "Półka",
   "Region": "Region",
   "Reifungsdauer (Jahre)": "Czas leżakowania (lata)",
@@ -2322,6 +2330,7 @@ const CARD_I18N = {
   "Platz": "Posição",
   "Preislimit (€)": "Limite de preço (€)",
   "Recherche fehlgeschlagen:": "Pesquisa falhou:",
+  "Recherche läuft…": "Pesquisa em andamento…",
   "Regal": "Estante",
   "Region": "Região",
   "Reifungsdauer (Jahre)": "Tempo de maturação (anos)",
@@ -2591,6 +2600,7 @@ const CARD_I18N = {
   "Platz": "格位",
   "Preislimit (€)": "价格上限 (€)",
   "Recherche fehlgeschlagen:": "搜索失败：",
+  "Recherche läuft…": "搜索中…",
   "Regal": "酒架",
   "Region": "产区",
   "Reifungsdauer (Jahre)": "熟成时长(年)",
@@ -2860,6 +2870,7 @@ const CARD_I18N = {
   "Platz": "格位",
   "Preislimit (€)": "價格上限 (€)",
   "Recherche fehlgeschlagen:": "搜尋失敗：",
+  "Recherche läuft…": "搜尋中…",
   "Regal": "酒架",
   "Region": "產區",
   "Reifungsdauer (Jahre)": "熟成時長(年)",
@@ -4252,6 +4263,8 @@ class WhiskyCard extends HTMLElement {
     const researchBtn = box.querySelector("#wc-detail-research");
     if (researchBtn) researchBtn.addEventListener("click", async () => {
       researchBtn.disabled = true;
+      const origLabel = researchBtn.textContent;
+      researchBtn.textContent = tr("Recherche läuft…");
       try {
         const resp = await this._hass.connection.sendMessagePromise({ type: `${DOMAIN}/research_whisky`, whisky_id: w.id });
         const result = resp && resp.result;
@@ -4267,6 +4280,7 @@ class WhiskyCard extends HTMLElement {
         this._toast(box, `${tr("Fehler:")} ${(err && err.message) || err}`);
       } finally {
         researchBtn.disabled = false;
+        researchBtn.textContent = origLabel;
       }
     });
     const discardBtn = box.querySelector("#wc-detail-discard-label");

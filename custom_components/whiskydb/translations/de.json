@@ -30,7 +30,7 @@
         "data": {
           "ai_api_key": "API-Key",
           "ai_base_url": "KI-Endpunkt",
-    "ai_web_search": "KI-Websuche (Marktwert & Etikett)"
+    "ai_web_search": "KI-Websuche (Marktwert & Etikett) Mistral rechnet Websuchen separat ab — aktuell ca. 30 $ pro 1.000 Suchen."
         },
         "data_description": {
           "ai_api_key": "Neuen Key auf console.mistral.ai erstellen. Leer lassen für reine manuelle Eingabe.",

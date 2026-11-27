@@ -30,7 +30,7 @@
         "data": {
           "ai_api_key": "API 키",
           "ai_base_url": "AI 엔드포인트",
-    "ai_web_search": "AI 웹 검색(시장 가치 및 라벨)"
+    "ai_web_search": "AI 웹 검색(시장 가치 및 라벨) Mistral은 웹 검색을 별도로과금합니다 — 현재 1,000회 검색당 약 30달러입니다."
         },
         "data_description": {
           "ai_api_key": "console.mistral.ai에서 새 키를 만드세요. 수동 입력만 사용하려면 비워 두세요.",

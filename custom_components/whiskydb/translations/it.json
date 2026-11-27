@@ -30,7 +30,7 @@
         "data": {
           "ai_api_key": "Chiave API",
           "ai_base_url": "Endpoint IA",
-    "ai_web_search": "Ricerca web IA (valore di mercato ed etichetta)"
+    "ai_web_search": "Ricerca web IA (valore di mercato ed etichetta) Mistral addebita le ricerche web separatamente — attualmente circa 30 $ ogni 1.000 ricerche."
         },
         "data_description": {
           "ai_api_key": "Crea una nuova chiave su console.mistral.ai. Lascia vuoto per solo inserimento manuale.",

@@ -9,7 +9,7 @@
 // can be tested with Node (see tests/), without a browser or HA.
 
 const DOMAIN = "whiskydb";
-const VERSION = "1.6.0";
+const VERSION = "1.7.0";
 
 // ── i18n: multilingual UI (German source strings) ──
 // Language dictionaries: German source string -> translation.
@@ -29,6 +29,7 @@ const CARD_I18N = {
   "Alle Arten": "All types",
   "Alle Status": "All statuses",
   "Alle Typen": "All types",
+  "Alle Verdicts": "All verdicts",
   "Allgemeine Notizen": "General notes",
   "Als leer markieren": "Mark as empty",
   "Alter (Jahre)": "Age (years)",
@@ -71,6 +72,7 @@ const CARD_I18N = {
   "Einzelscores (0–5, 0,25er-Schritte)": "Sub-scores (0–5, 0.25 steps)",
   "Enddatum unbekannt": "End date unknown",
   "Entfernen": "Remove",
+  "Entscheidung vom": "Decision of",
   "Ergebnisse der Erkennung": "Recognition results",
   "Etikett": "Label",
   "Etikettenfoto (URL)": "Label photo (URL)",
@@ -146,12 +148,14 @@ const CARD_I18N = {
   "Neueste zuerst": "Newest first",
   "Nicht angegeben": "Not specified",
   "Nicht einsortiert": "Not placed in rack",
+  "Nie wieder": "Never again",
   "Niedrig": "Low",
   "Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.": "No whisky yet — click ➕ Add to start your collection.",
   "Noch keine Verkostungen — lege eine über „🥂 Verkostung“ an.": "No tastings yet — add one via \"🥂 Tasting\".",
   "Noch keine geleerten Flaschen oder Samples.": "No emptied bottles or samples yet.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "No finished whiskies yet — mark a bottle as empty or add a tasting outside your collection.",
   "Nosing": "Nosing",
+  "Nur bei Preis X": "Only at price X",
   "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "Only regular retail prices as market value (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — no promo or portal low prices.",
   "Offizielle Bewertung (/5)": "Official rating (/5)",
   "Offizielle/externe Noten": "Official/external notes",
@@ -161,6 +165,7 @@ const CARD_I18N = {
   "Persönliche Bewertung (/5)": "Personal rating (/5)",
   "Phenole (ppm)": "Phenols (ppm)",
   "Platz": "Slot",
+  "Preislimit (€)": "Price limit (€)",
   "Regal": "Rack",
   "Region": "Region",
   "Reifungsdauer (Jahre)": "Maturation (years)",
@@ -200,9 +205,14 @@ const CARD_I18N = {
   "Whiskybase-ID (optional)": "Whiskybase ID (optional)",
   "Whiskybase-Link (optional)": "Whiskybase link (optional)",
   "Wie lange offen (Min.)": "Open for (min)",
+  "Wieder kaufen": "Buy again",
+  "Wiederkauf": "Repurchase",
+  "Wishlist-Übersicht": "Wishlist overview",
   "Währung": "Currency",
   "Zeitüberschreitung — bitte erneut versuchen.": "Timed out — please try again.",
+  "Zu kaufen": "To buy",
   "Zur Sammlung hinzufügen": "Add to collection",
+  "Zur Verkostung springen": "Jump to tasting",
   "[WhiskyDB] getUserMedia nicht verfügbar:": "[WhiskyDB] getUserMedia unavailable:",
   "aus der Sammlung,": "from the collection,",
   "außerhalb)": "outside)",
@@ -282,6 +292,7 @@ const CARD_I18N = {
   "Alle Arten": "Todos los tipos",
   "Alle Status": "Todos los estados",
   "Alle Typen": "Todos los tipos",
+  "Alle Verdicts": "Todos los juicios",
   "Allgemeine Notizen": "Notas generales",
   "Als leer markieren": "Marcar como terminada",
   "Alter (Jahre)": "Edad (años)",
@@ -324,6 +335,7 @@ const CARD_I18N = {
   "Einzelscores (0–5, 0,25er-Schritte)": "Subpuntuaciones (0–5, pasos de 0,25)",
   "Enddatum unbekannt": "Fecha de fin desconocida",
   "Entfernen": "Retirar",
+  "Entscheidung vom": "Decisión del",
   "Ergebnisse der Erkennung": "Resultados del reconocimiento",
   "Etikett": "Etiqueta",
   "Etikettenfoto (URL)": "Foto de etiqueta (URL)",
@@ -399,12 +411,14 @@ const CARD_I18N = {
   "Neueste zuerst": "Más recientes primero",
   "Nicht angegeben": "Sin especificar",
   "Nicht einsortiert": "Sin ubicar",
+  "Nie wieder": "Nunca más",
   "Niedrig": "Baja",
   "Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.": "Todavía no hay ningún whisky — pulsa ➕ Añadir para empezar tu colección.",
   "Noch keine Verkostungen — lege eine über „🥂 Verkostung“ an.": "Aún no hay catas — añade una con \"🥂 Cata\".",
   "Noch keine geleerten Flaschen oder Samples.": "Aún no hay botellas ni samples vacíos.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Todavía no hay whiskys terminados — marca una botella como terminada o añade una degustación fuera de la colección.",
   "Nosing": "Nariz",
+  "Nur bei Preis X": "Solo a precio X",
   "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "Solo precios regulares de tienda especializada como valor de mercado (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — sin precios promocionales ni mínimos de portales.",
   "Offizielle Bewertung (/5)": "Valoración oficial (/5)",
   "Offizielle/externe Noten": "Notas oficiales/externas",
@@ -414,6 +428,7 @@ const CARD_I18N = {
   "Persönliche Bewertung (/5)": "Valoración personal (/5)",
   "Phenole (ppm)": "Fenoles (ppm)",
   "Platz": "Hueco",
+  "Preislimit (€)": "Límite de precio (€)",
   "Regal": "Estantería",
   "Region": "Región",
   "Reifungsdauer (Jahre)": "Duración de crianza (años)",
@@ -453,9 +468,14 @@ const CARD_I18N = {
   "Whiskybase-ID (optional)": "ID de Whiskybase (opcional)",
   "Whiskybase-Link (optional)": "Enlace de Whiskybase (opcional)",
   "Wie lange offen (Min.)": "Tiempo abierta (min)",
+  "Wieder kaufen": "Comprar de nuevo",
+  "Wiederkauf": "Recompra",
+  "Wishlist-Übersicht": "Resumen de la lista de deseos",
   "Währung": "Moneda",
   "Zeitüberschreitung — bitte erneut versuchen.": "Tiempo de espera agotado — inténtalo de nuevo.",
+  "Zu kaufen": "Por comprar",
   "Zur Sammlung hinzufügen": "Añadir a la colección",
+  "Zur Verkostung springen": "Ir a la cata",
   "[WhiskyDB] getUserMedia nicht verfügbar:": "[WhiskyDB] getUserMedia no disponible:",
   "aus der Sammlung,": "de la colección,",
   "außerhalb)": "fuera)",
@@ -535,6 +555,7 @@ const CARD_I18N = {
   "Alle Arten": "Tous les types",
   "Alle Status": "Tous les statuts",
   "Alle Typen": "Tous les types",
+  "Alle Verdicts": "Tous les verdicts",
   "Allgemeine Notizen": "Notes générales",
   "Als leer markieren": "Marquer comme terminée",
   "Alter (Jahre)": "Âge (années)",
@@ -577,6 +598,7 @@ const CARD_I18N = {
   "Einzelscores (0–5, 0,25er-Schritte)": "Sous-scores (0–5, pas de 0,25)",
   "Enddatum unbekannt": "Date de fin inconnue",
   "Entfernen": "Retirer",
+  "Entscheidung vom": "Décision du",
   "Ergebnisse der Erkennung": "Résultats de la reconnaissance",
   "Etikett": "Étiquette",
   "Etikettenfoto (URL)": "Photo d'étiquette (URL)",
@@ -652,12 +674,14 @@ const CARD_I18N = {
   "Neueste zuerst": "Plus récentes d'abord",
   "Nicht angegeben": "Non renseigné",
   "Nicht einsortiert": "Non rangé",
+  "Nie wieder": "Plus jamais",
   "Niedrig": "Basse",
   "Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.": "Aucun whisky pour l'instant — clique sur ➕ Ajouter pour démarrer ta collection.",
   "Noch keine Verkostungen — lege eine über „🥂 Verkostung“ an.": "Pas encore de dégustations — ajoutez-en une via « 🥂 Dégustation ».",
   "Noch keine geleerten Flaschen oder Samples.": "Aucune bouteille ou sample vidée pour l'instant.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Aucun whisky bu pour l'instant — marque une bouteille comme terminée ou ajoute une dégustation hors collection.",
   "Nosing": "Nez",
+  "Nur bei Preis X": "Seulement au prix X",
   "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "Uniquement des prix réguliers du commerce spécialisé comme valeur de marché (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — pas de prix promo ni de portails.",
   "Offizielle Bewertung (/5)": "Note officielle (/5)",
   "Offizielle/externe Noten": "Notes officielles/externes",
@@ -667,6 +691,7 @@ const CARD_I18N = {
   "Persönliche Bewertung (/5)": "Note personnelle (/5)",
   "Phenole (ppm)": "Phénols (ppm)",
   "Platz": "Emplacement",
+  "Preislimit (€)": "Plafond de prix (€)",
   "Regal": "Étagère",
   "Region": "Région",
   "Reifungsdauer (Jahre)": "Durée d'élevage (années)",
@@ -706,9 +731,14 @@ const CARD_I18N = {
   "Whiskybase-ID (optional)": "ID Whiskybase (optionnel)",
   "Whiskybase-Link (optional)": "Lien Whiskybase (optionnel)",
   "Wie lange offen (Min.)": "Ouverte depuis (min)",
+  "Wieder kaufen": "Racheter",
+  "Wiederkauf": "Rachat",
+  "Wishlist-Übersicht": "Aperçu de la liste d'envies",
   "Währung": "Devise",
   "Zeitüberschreitung — bitte erneut versuchen.": "Délai dépassé — veuillez réessayer.",
+  "Zu kaufen": "À acheter",
   "Zur Sammlung hinzufügen": "Ajouter à la collection",
+  "Zur Verkostung springen": "Aller à la dégustation",
   "[WhiskyDB] getUserMedia nicht verfügbar:": "[WhiskyDB] getUserMedia indisponible :",
   "aus der Sammlung,": "de la collection,",
   "außerhalb)": "hors collection)",
@@ -788,6 +818,7 @@ const CARD_I18N = {
   "Alle Arten": "Tutti i tipi",
   "Alle Status": "Tutti gli stati",
   "Alle Typen": "Tutti i tipi",
+  "Alle Verdicts": "Tutti i giudizi",
   "Allgemeine Notizen": "Note generali",
   "Als leer markieren": "Segna come terminata",
   "Alter (Jahre)": "Età (anni)",
@@ -830,6 +861,7 @@ const CARD_I18N = {
   "Einzelscores (0–5, 0,25er-Schritte)": "Sotto-punteggi (0–5, passi da 0,25)",
   "Enddatum unbekannt": "Data di fine sconosciuta",
   "Entfernen": "Rimuovi",
+  "Entscheidung vom": "Decisione del",
   "Ergebnisse der Erkennung": "Risultati del riconoscimento",
   "Etikett": "Etichetta",
   "Etikettenfoto (URL)": "Foto etichetta (URL)",
@@ -905,12 +937,14 @@ const CARD_I18N = {
   "Neueste zuerst": "Più recenti prima",
   "Nicht angegeben": "Non specificato",
   "Nicht einsortiert": "Non riposta",
+  "Nie wieder": "Mai più",
   "Niedrig": "Bassa",
   "Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.": "Ancora nessun whisky — premi ➕ Aggiungi per iniziare la tua collezione.",
   "Noch keine Verkostungen — lege eine über „🥂 Verkostung“ an.": "Nessuna degustazione — aggiungine una con \"🥂 Degustazione\".",
   "Noch keine geleerten Flaschen oder Samples.": "Nessuna bottiglia o sample vuota.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Ancora nessun whisky terminato — segna una bottiglia come terminata oppure aggiungi una degustazione fuori dalla collezione.",
   "Nosing": "Naso",
+  "Nur bei Preis X": "Solo al prezzo X",
   "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "Solo prezzi regolari del commercio specializzato come valore di mercato (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — niente prezzi promo o minimi dei portali.",
   "Offizielle Bewertung (/5)": "Valutazione ufficiale (/5)",
   "Offizielle/externe Noten": "Note ufficiali/esterne",
@@ -920,6 +954,7 @@ const CARD_I18N = {
   "Persönliche Bewertung (/5)": "Valutazione personale (/5)",
   "Phenole (ppm)": "Fenoli (ppm)",
   "Platz": "Postazione",
+  "Preislimit (€)": "Limite di prezzo (€)",
   "Regal": "Mensola",
   "Region": "Regione",
   "Reifungsdauer (Jahre)": "Durata di invecchiamento (anni)",
@@ -959,9 +994,14 @@ const CARD_I18N = {
   "Whiskybase-ID (optional)": "ID Whiskybase (opzionale)",
   "Whiskybase-Link (optional)": "Link Whiskybase (opzionale)",
   "Wie lange offen (Min.)": "Aperta da (min)",
+  "Wieder kaufen": "Riacquista",
+  "Wiederkauf": "Riacquisto",
+  "Wishlist-Übersicht": "Panoramica della wishlist",
   "Währung": "Valuta",
   "Zeitüberschreitung — bitte erneut versuchen.": "Timeout — riprova.",
+  "Zu kaufen": "Da comprare",
   "Zur Sammlung hinzufügen": "Aggiungi alla collezione",
+  "Zur Verkostung springen": "Vai alla degustazione",
   "[WhiskyDB] getUserMedia nicht verfügbar:": "[WhiskyDB] getUserMedia non disponibile:",
   "aus der Sammlung,": "dalla collezione,",
   "außerhalb)": "fuori)",
@@ -1041,6 +1081,7 @@ const CARD_I18N = {
   "Alle Arten": "すべての種類",
   "Alle Status": "すべてのステータス",
   "Alle Typen": "すべてのタイプ",
+  "Alle Verdicts": "すべてのverdict",
   "Allgemeine Notizen": "一般メモ",
   "Als leer markieren": "空きボトルにする",
   "Alter (Jahre)": "熟成年数 (年)",
@@ -1083,6 +1124,7 @@ const CARD_I18N = {
   "Einzelscores (0–5, 0,25er-Schritte)": "サブスコア (0–5、0.25刻み)",
   "Enddatum unbekannt": "終了日不明",
   "Entfernen": "取り除く",
+  "Entscheidung vom": "決定日",
   "Ergebnisse der Erkennung": "認識結果",
   "Etikett": "ラベル",
   "Etikettenfoto (URL)": "ラベル写真 (URL)",
@@ -1158,12 +1200,14 @@ const CARD_I18N = {
   "Neueste zuerst": "新しい順",
   "Nicht angegeben": "未入力",
   "Nicht einsortiert": "未配置",
+  "Nie wieder": "二度と買わない",
   "Niedrig": "低",
   "Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.": "まだウイスキーがありません — ➕ 追加を押してコレクションを始めましょう。",
   "Noch keine Verkostungen — lege eine über „🥂 Verkostung“ an.": "まだテイスティングがありません — 「🥂 テイスティング」から追加してください。",
   "Noch keine geleerten Flaschen oder Samples.": "空になったボトル/サンプルはまだありません。",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "まだ飲んだウイスキーがありません — ボトルを空きにするか、コレクション外のテイスティングを追加してください。",
   "Nosing": "ノーズ",
+  "Nur bei Preis X": "価格Xの場合のみ",
   "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "市場価値には正規の専門店価格のみ（whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL）— セールやポータル最安値は不可。",
   "Offizielle Bewertung (/5)": "公式評価 (/5)",
   "Offizielle/externe Noten": "公式/外部ノート",
@@ -1173,6 +1217,7 @@ const CARD_I18N = {
   "Persönliche Bewertung (/5)": "個人評価 (/5)",
   "Phenole (ppm)": "フェノール値 (ppm)",
   "Platz": "位置",
+  "Preislimit (€)": "上限価格 (€)",
   "Regal": "棚",
   "Region": "地方",
   "Reifungsdauer (Jahre)": "熟成期間 (年)",
@@ -1212,9 +1257,14 @@ const CARD_I18N = {
   "Whiskybase-ID (optional)": "Whiskybase ID（任意）",
   "Whiskybase-Link (optional)": "Whiskybaseリンク（任意）",
   "Wie lange offen (Min.)": "開封後の時間(分)",
+  "Wieder kaufen": "また買う",
+  "Wiederkauf": "再購入",
+  "Wishlist-Übersicht": "ウィッシュリスト概要",
   "Währung": "通貨",
   "Zeitüberschreitung — bitte erneut versuchen.": "タイムアウト — もう一度お試しください。",
+  "Zu kaufen": "購入予定",
   "Zur Sammlung hinzufügen": "コレクションに追加",
+  "Zur Verkostung springen": "テイスティングへ移動",
   "[WhiskyDB] getUserMedia nicht verfügbar:": "[WhiskyDB] getUserMediaを利用できません:",
   "aus der Sammlung,": "コレクションから、",
   "außerhalb)": "コレクション外)",
@@ -1294,6 +1344,7 @@ const CARD_I18N = {
   "Alle Arten": "모든 종류",
   "Alle Status": "모든 상태",
   "Alle Typen": "모든 타입",
+  "Alle Verdicts": "모든 판정",
   "Allgemeine Notizen": "일반 노트",
   "Als leer markieren": "빈 병으로 표시",
   "Alter (Jahre)": "숙성 연수 (년)",
@@ -1336,6 +1387,7 @@ const CARD_I18N = {
   "Einzelscores (0–5, 0,25er-Schritte)": "하위 점수 (0–5, 0.25 단위)",
   "Enddatum unbekannt": "종료일 미상",
   "Entfernen": "제거",
+  "Entscheidung vom": "결정일",
   "Ergebnisse der Erkennung": "인식 결과",
   "Etikett": "라벨",
   "Etikettenfoto (URL)": "라벨 사진 (URL)",
@@ -1411,12 +1463,14 @@ const CARD_I18N = {
   "Neueste zuerst": "최신순",
   "Nicht angegeben": "미지정",
   "Nicht einsortiert": "미배치",
+  "Nie wieder": "다시는 안买",
   "Niedrig": "낮음",
   "Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.": "아직 위스키가 없습니다 — ➕ 추가를 눌러 컬렉션을 시작하세요.",
   "Noch keine Verkostungen — lege eine über „🥂 Verkostung“ an.": "아직 테이스팅이 없습니다 — \"🥂 테이스팅\"으로 추가하세요.",
   "Noch keine geleerten Flaschen oder Samples.": "비어 있는 병이나 샘플이 아직 없습니다.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "아직 마신 위스키가 없습니다 — 병을 빈 병으로 표시하거나 컬렉션 외 테이스팅을 추가하세요.",
   "Nosing": "향",
+  "Nur bei Preis X": "가격 X일 때만",
   "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "시장 가치는 정가 전문점 가격만 (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — 행사/포털 최저가는 불가.",
   "Offizielle Bewertung (/5)": "공식 평점 (/5)",
   "Offizielle/externe Noten": "공식/외부 노트",
@@ -1426,6 +1480,7 @@ const CARD_I18N = {
   "Persönliche Bewertung (/5)": "개인 평점 (/5)",
   "Phenole (ppm)": "페놀 (ppm)",
   "Platz": "칸",
+  "Preislimit (€)": "가격 상한 (€)",
   "Regal": "선반",
   "Region": "지역",
   "Reifungsdauer (Jahre)": "숙성 기간 (년)",
@@ -1465,9 +1520,14 @@ const CARD_I18N = {
   "Whiskybase-ID (optional)": "Whiskybase ID (선택)",
   "Whiskybase-Link (optional)": "Whiskybase 링크 (선택)",
   "Wie lange offen (Min.)": "열린 시간(분)",
+  "Wieder kaufen": "다시 구매",
+  "Wiederkauf": "재구매",
+  "Wishlist-Übersicht": "위시리스트 개요",
   "Währung": "통화",
   "Zeitüberschreitung — bitte erneut versuchen.": "시간 초과 — 다시 시도해 주세요.",
+  "Zu kaufen": "구매 예정",
   "Zur Sammlung hinzufügen": "컬렉션에 추가",
+  "Zur Verkostung springen": "시음으로 이동",
   "[WhiskyDB] getUserMedia nicht verfügbar:": "[WhiskyDB] getUserMedia를 사용할 수 없습니다:",
   "aus der Sammlung,": "컬렉션에서,",
   "außerhalb)": "컬렉션 외)",
@@ -1547,6 +1607,7 @@ const CARD_I18N = {
   "Alle Arten": "Alle soorten",
   "Alle Status": "Alle statussen",
   "Alle Typen": "Alle types",
+  "Alle Verdicts": "Alle oordelen",
   "Allgemeine Notizen": "Algemene notities",
   "Als leer markieren": "Als leeg markeren",
   "Alter (Jahre)": "Leeftijd (jaar)",
@@ -1589,6 +1650,7 @@ const CARD_I18N = {
   "Einzelscores (0–5, 0,25er-Schritte)": "Subscores (0–5, stappen van 0,25)",
   "Enddatum unbekannt": "Einddatum onbekend",
   "Entfernen": "Verwijderen",
+  "Entscheidung vom": "Beslissing van",
   "Ergebnisse der Erkennung": "Herkenningsresultaten",
   "Etikett": "Etiket",
   "Etikettenfoto (URL)": "Etiketfoto (URL)",
@@ -1664,12 +1726,14 @@ const CARD_I18N = {
   "Neueste zuerst": "Nieuwste eerst",
   "Nicht angegeben": "Niet opgegeven",
   "Nicht einsortiert": "Niet ingedeeld",
+  "Nie wieder": "Nooit meer",
   "Niedrig": "Laag",
   "Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.": "Nog geen whisky — klik op ➕ Toevoegen om je collectie te starten.",
   "Noch keine Verkostungen — lege eine über „🥂 Verkostung“ an.": "Nog geen proeverijen — voeg er een toe via \"🥂 Proeverij\".",
   "Noch keine geleerten Flaschen oder Samples.": "Nog geen lege flessen of samples.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Nog geen gedronken whisky's — markeer een fles als leeg of voeg een proeverij buiten je collectie toe.",
   "Nosing": "Neus",
+  "Nur bei Preis X": "Alleen bij prijs X",
   "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "Alleen reguliere winkelprijzen als marktwaarde (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — geen actie- of portal bodemprijzen.",
   "Offizielle Bewertung (/5)": "Officiële beoordeling (/5)",
   "Offizielle/externe Noten": "Officiële/externe notities",
@@ -1679,6 +1743,7 @@ const CARD_I18N = {
   "Persönliche Bewertung (/5)": "Persoonlijke beoordeling (/5)",
   "Phenole (ppm)": "Fenolen (ppm)",
   "Platz": "Plek",
+  "Preislimit (€)": "Prijslimiet (€)",
   "Regal": "Rek",
   "Region": "Regio",
   "Reifungsdauer (Jahre)": "Rijping (jaar)",
@@ -1718,9 +1783,14 @@ const CARD_I18N = {
   "Whiskybase-ID (optional)": "Whiskybase-ID (optioneel)",
   "Whiskybase-Link (optional)": "Whiskybase-link (optioneel)",
   "Wie lange offen (Min.)": "Open sinds (min)",
+  "Wieder kaufen": "Opnieuw kopen",
+  "Wiederkauf": "Heraankoop",
+  "Wishlist-Übersicht": "Wishlist-overzicht",
   "Währung": "Valuta",
   "Zeitüberschreitung — bitte erneut versuchen.": "Time-out — probeer het opnieuw.",
+  "Zu kaufen": "Te kopen",
   "Zur Sammlung hinzufügen": "Aan collectie toevoegen",
+  "Zur Verkostung springen": "Naar proeverij springen",
   "[WhiskyDB] getUserMedia nicht verfügbar:": "[WhiskyDB] getUserMedia niet beschikbaar:",
   "aus der Sammlung,": "uit de collectie,",
   "außerhalb)": "buiten)",
@@ -1800,6 +1870,7 @@ const CARD_I18N = {
   "Alle Arten": "Wszystkie rodzaje",
   "Alle Status": "Wszystkie statusy",
   "Alle Typen": "Wszystkie typy",
+  "Alle Verdicts": "Wszystkie oceny",
   "Allgemeine Notizen": "Notatki ogólne",
   "Als leer markieren": "Oznacz jako pustą",
   "Alter (Jahre)": "Wiek (lata)",
@@ -1842,6 +1913,7 @@ const CARD_I18N = {
   "Einzelscores (0–5, 0,25er-Schritte)": "Sub-oceny (0–5, co 0,25)",
   "Enddatum unbekannt": "Data zakończenia nieznana",
   "Entfernen": "Usuń",
+  "Entscheidung vom": "Decyzja z dnia",
   "Ergebnisse der Erkennung": "Wyniki rozpoznawania",
   "Etikett": "Etykieta",
   "Etikettenfoto (URL)": "Zdjęcie etykiety (URL)",
@@ -1917,12 +1989,14 @@ const CARD_I18N = {
   "Neueste zuerst": "Najnowsze pierwsze",
   "Nicht angegeben": "Nie podano",
   "Nicht einsortiert": "Nie umieszczona",
+  "Nie wieder": "Nigdy więcej",
   "Niedrig": "Niskie",
   "Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.": "Nie ma jeszcze żadnej whisky — kliknij ➕ Dodaj, aby rozpocząć kolekcję.",
   "Noch keine Verkostungen — lege eine über „🥂 Verkostung“ an.": "Brak degustacji — dodaj jedną przez „🥂 Degustacja\".",
   "Noch keine geleerten Flaschen oder Samples.": "Nie ma jeszcze opróżnionych butelek ani próbek.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Nie ma jeszcze wypitych whisky — oznacz butelkę jako pustą lub dodaj degustację poza kolekcją.",
   "Nosing": "Nos",
+  "Nur bei Preis X": "Tylko w cenie X",
   "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "Tylko zwykłe ceny sklepów specjalistycznych jako wartość rynkowa (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — bez promocji i najniższych cen portali.",
   "Offizielle Bewertung (/5)": "Oficjalna ocena (/5)",
   "Offizielle/externe Noten": "Oficjalne/zewnętrzne noty",
@@ -1932,6 +2006,7 @@ const CARD_I18N = {
   "Persönliche Bewertung (/5)": "Ocena osobista (/5)",
   "Phenole (ppm)": "Fenole (ppm)",
   "Platz": "Miejsce",
+  "Preislimit (€)": "Limit ceny (€)",
   "Regal": "Półka",
   "Region": "Region",
   "Reifungsdauer (Jahre)": "Czas leżakowania (lata)",
@@ -1971,9 +2046,14 @@ const CARD_I18N = {
   "Whiskybase-ID (optional)": "ID Whiskybase (opcjonalnie)",
   "Whiskybase-Link (optional)": "Link Whiskybase (opcjonalnie)",
   "Wie lange offen (Min.)": "Otwarta od (min)",
+  "Wieder kaufen": "Kup ponownie",
+  "Wiederkauf": "Ponowny zakup",
+  "Wishlist-Übersicht": "Przegląd listy życzeń",
   "Währung": "Waluta",
   "Zeitüberschreitung — bitte erneut versuchen.": "Przekroczono czas — spróbuj ponownie.",
+  "Zu kaufen": "Do kupienia",
   "Zur Sammlung hinzufügen": "Dodaj do kolekcji",
+  "Zur Verkostung springen": "Przejdź do degustacji",
   "[WhiskyDB] getUserMedia nicht verfügbar:": "[WhiskyDB] getUserMedia niedostępne:",
   "aus der Sammlung,": "z kolekcji,",
   "außerhalb)": "poza)",
@@ -2053,6 +2133,7 @@ const CARD_I18N = {
   "Alle Arten": "Todos os tipos",
   "Alle Status": "Todos os status",
   "Alle Typen": "Todos os tipos",
+  "Alle Verdicts": "Todos os vereditos",
   "Allgemeine Notizen": "Notas gerais",
   "Als leer markieren": "Marcar como vazia",
   "Alter (Jahre)": "Idade (anos)",
@@ -2095,6 +2176,7 @@ const CARD_I18N = {
   "Einzelscores (0–5, 0,25er-Schritte)": "Subnotas (0–5, passos de 0,25)",
   "Enddatum unbekannt": "Data de término desconhecida",
   "Entfernen": "Remover",
+  "Entscheidung vom": "Decisão de",
   "Ergebnisse der Erkennung": "Resultados do reconhecimento",
   "Etikett": "Rótulo",
   "Etikettenfoto (URL)": "Foto do rótulo (URL)",
@@ -2170,12 +2252,14 @@ const CARD_I18N = {
   "Neueste zuerst": "Mais recentes primeiro",
   "Nicht angegeben": "Não informado",
   "Nicht einsortiert": "Não alocada",
+  "Nie wieder": "Nunca mais",
   "Niedrig": "Baixa",
   "Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.": "Ainda não há nenhum whisky — clique em ➕ Adicionar para começar sua coleção.",
   "Noch keine Verkostungen — lege eine über „🥂 Verkostung“ an.": "Ainda não há degustações — adicione uma com \"🥂 Degustação\".",
   "Noch keine geleerten Flaschen oder Samples.": "Ainda não há garrafas ou samples vazios.",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "Ainda não há whiskys concluídos — marque uma garrafa como vazia ou adicione uma degustação fora da coleção.",
   "Nosing": "Nariz",
+  "Nur bei Preis X": "Só ao preço X",
   "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "Apenas preços regulares de varejo como valor de mercado (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — sem preços promocionais ou mínimos de portais.",
   "Offizielle Bewertung (/5)": "Avaliação oficial (/5)",
   "Offizielle/externe Noten": "Notas oficiais/externas",
@@ -2185,6 +2269,7 @@ const CARD_I18N = {
   "Persönliche Bewertung (/5)": "Avaliação pessoal (/5)",
   "Phenole (ppm)": "Fenóis (ppm)",
   "Platz": "Posição",
+  "Preislimit (€)": "Limite de preço (€)",
   "Regal": "Estante",
   "Region": "Região",
   "Reifungsdauer (Jahre)": "Tempo de maturação (anos)",
@@ -2224,9 +2309,14 @@ const CARD_I18N = {
   "Whiskybase-ID (optional)": "ID Whiskybase (opcional)",
   "Whiskybase-Link (optional)": "Link Whiskybase (opcional)",
   "Wie lange offen (Min.)": "Aberta há (min)",
+  "Wieder kaufen": "Comprar de novo",
+  "Wiederkauf": "Recompra",
+  "Wishlist-Übersicht": "Visão geral da lista de desejos",
   "Währung": "Moeda",
   "Zeitüberschreitung — bitte erneut versuchen.": "Tempo esgotado — tente novamente.",
+  "Zu kaufen": "A comprar",
   "Zur Sammlung hinzufügen": "Adicionar à coleção",
+  "Zur Verkostung springen": "Ir para a degustação",
   "[WhiskyDB] getUserMedia nicht verfügbar:": "[WhiskyDB] getUserMedia indisponível:",
   "aus der Sammlung,": "da coleção,",
   "außerhalb)": "fora)",
@@ -2306,6 +2396,7 @@ const CARD_I18N = {
   "Alle Arten": "所有类型",
   "Alle Status": "所有状态",
   "Alle Typen": "所有类型",
+  "Alle Verdicts": "全部评价",
   "Allgemeine Notizen": "常规笔记",
   "Als leer markieren": "标记为已喝完",
   "Alter (Jahre)": "酒龄(年)",
@@ -2348,6 +2439,7 @@ const CARD_I18N = {
   "Einzelscores (0–5, 0,25er-Schritte)": "分项评分 (0–5，0.25 步进)",
   "Enddatum unbekannt": "结束日期未知",
   "Entfernen": "移除",
+  "Entscheidung vom": "决定于",
   "Ergebnisse der Erkennung": "识别结果",
   "Etikett": "标签",
   "Etikettenfoto (URL)": "酒标照片(URL)",
@@ -2423,12 +2515,14 @@ const CARD_I18N = {
   "Neueste zuerst": "最新优先",
   "Nicht angegeben": "未注明",
   "Nicht einsortiert": "未分类",
+  "Nie wieder": "再也不买",
   "Niedrig": "低",
   "Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.": "还没有威士忌 — 点击 ➕ 添加,开启你的收藏。",
   "Noch keine Verkostungen — lege eine über „🥂 Verkostung“ an.": "还没有品饮记录 — 通过「🥂 品饮」添加。",
   "Noch keine geleerten Flaschen oder Samples.": "还没有喝空的酒瓶或样品。",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "还没有喝过的威士忌 — 把一瓶标记为已喝完,或添加一次收藏之外的品鉴。",
   "Nosing": "香气",
+  "Nur bei Preis X": "仅当价格为 X",
   "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "市场价值只取正规专卖店价格（whisky.de、whisky.com、whiskyfass.de、Whisky-Erlebnis-OL）— 不含促销价或比价网站最低价。",
   "Offizielle Bewertung (/5)": "官方评分 (/5)",
   "Offizielle/externe Noten": "官方/外部笔记",
@@ -2438,6 +2532,7 @@ const CARD_I18N = {
   "Persönliche Bewertung (/5)": "个人评分(/5)",
   "Phenole (ppm)": "泥煤酚含量(ppm)",
   "Platz": "格位",
+  "Preislimit (€)": "价格上限 (€)",
   "Regal": "酒架",
   "Region": "产区",
   "Reifungsdauer (Jahre)": "熟成时长(年)",
@@ -2477,9 +2572,14 @@ const CARD_I18N = {
   "Whiskybase-ID (optional)": "Whiskybase ID(可选)",
   "Whiskybase-Link (optional)": "Whiskybase 链接(可选)",
   "Wie lange offen (Min.)": "已开封(分钟)",
+  "Wieder kaufen": "再买",
+  "Wiederkauf": "复购",
+  "Wishlist-Übersicht": "心愿单概览",
   "Währung": "货币",
   "Zeitüberschreitung — bitte erneut versuchen.": "请求超时 — 请重试。",
+  "Zu kaufen": "待购买",
   "Zur Sammlung hinzufügen": "加入收藏",
+  "Zur Verkostung springen": "跳转到品饮",
   "[WhiskyDB] getUserMedia nicht verfügbar:": "[WhiskyDB] getUserMedia 不可用:",
   "aus der Sammlung,": "来自收藏,",
   "außerhalb)": "收藏之外)",
@@ -2559,6 +2659,7 @@ const CARD_I18N = {
   "Alle Arten": "所有類型",
   "Alle Status": "所有狀態",
   "Alle Typen": "所有類型",
+  "Alle Verdicts": "全部評價",
   "Allgemeine Notizen": "一般筆記",
   "Als leer markieren": "標記為已喝完",
   "Alter (Jahre)": "酒齡(年)",
@@ -2601,6 +2702,7 @@ const CARD_I18N = {
   "Einzelscores (0–5, 0,25er-Schritte)": "分項評分 (0–5，0.25 級距)",
   "Enddatum unbekannt": "結束日期未知",
   "Entfernen": "移除",
+  "Entscheidung vom": "決定於",
   "Ergebnisse der Erkennung": "辨識結果",
   "Etikett": "標籤",
   "Etikettenfoto (URL)": "酒標照片(URL)",
@@ -2676,12 +2778,14 @@ const CARD_I18N = {
   "Neueste zuerst": "最新優先",
   "Nicht angegeben": "未註明",
   "Nicht einsortiert": "未分類",
+  "Nie wieder": "再也不買",
   "Niedrig": "低",
   "Noch kein Whisky vorhanden — klicke auf ➕ Hinzufügen, um deine Sammlung zu starten.": "還沒有威士忌 — 點選 ➕ 新增,開始你的收藏。",
   "Noch keine Verkostungen — lege eine über „🥂 Verkostung“ an.": "還沒有品飲紀錄 — 透過「🥂 品飲」新增。",
   "Noch keine geleerten Flaschen oder Samples.": "還沒有喝空的酒瓶或樣品。",
   "Noch keine getrunkenen Whiskys — markiere eine Flasche als leer oder füge eine Verkostung außerhalb der Sammlung hinzu.": "還沒有喝過的威士忌 — 將一瓶標記為已喝完,或新增一次收藏之外的品嚐。",
   "Nosing": "香氣",
+  "Nur bei Preis X": "僅當價格為 X",
   "Nur reguläre Fachhandelspreise als Marktwert (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL) — keine Aktions- oder Portaltiefstpreise.": "市場價值只取正規專賣店價格（whisky.de、whisky.com、whiskyfass.de、Whisky-Erlebnis-OL）— 不含促銷價或比價網站最低價。",
   "Offizielle Bewertung (/5)": "官方評分 (/5)",
   "Offizielle/externe Noten": "官方/外部筆記",
@@ -2691,6 +2795,7 @@ const CARD_I18N = {
   "Persönliche Bewertung (/5)": "個人評分(/5)",
   "Phenole (ppm)": "泥煤酚含量(ppm)",
   "Platz": "格位",
+  "Preislimit (€)": "價格上限 (€)",
   "Regal": "酒架",
   "Region": "產區",
   "Reifungsdauer (Jahre)": "熟成時長(年)",
@@ -2730,9 +2835,14 @@ const CARD_I18N = {
   "Whiskybase-ID (optional)": "Whiskybase ID(選填)",
   "Whiskybase-Link (optional)": "Whiskybase 連結(選填)",
   "Wie lange offen (Min.)": "已開封(分鐘)",
+  "Wieder kaufen": "再買",
+  "Wiederkauf": "復購",
+  "Wishlist-Übersicht": "心願單概覽",
   "Währung": "貨幣",
   "Zeitüberschreitung — bitte erneut versuchen.": "請求逾時 — 請再試一次。",
+  "Zu kaufen": "待購買",
   "Zur Sammlung hinzufügen": "加入收藏",
+  "Zur Verkostung springen": "跳轉到品飲",
   "[WhiskyDB] getUserMedia nicht verfügbar:": "[WhiskyDB] getUserMedia 無法使用:",
   "aus der Sammlung,": "來自收藏,",
   "außerhalb)": "收藏之外)",
@@ -3131,6 +3241,14 @@ const SCORE_DIMS = [
 const SCORE_WEIGHTS = {};
 for (const d of SCORE_DIMS) SCORE_WEIGHTS[d.key] = d.w;
 
+// Repurchase verdict (v2.6.0) — categorical, NOT part of the quality score.
+const WISHLIST_VALUES = ["again", "only_at_price", "never"];
+const WISHLIST_LABELS = {
+  again: tr("Wieder kaufen"),
+  only_at_price: tr("Nur bei Preis X"),
+  never: tr("Nie wieder"),
+};
+
 /** Nearest 0.25 step, ties round UP: floor(x*4 + 0.5) / 4. */
 function roundQuarterUp(x) {
   return Math.floor(Number(x) * 4 + 0.5 + 1e-9) / 4;
@@ -3210,6 +3328,7 @@ function filterTastings(log, filters) {
   return (log || []).filter((t) => {
     if (f.source && (t.source || "other") !== f.source) return false;
     if (f.whisky_type && (t.whisky_type || "") !== f.whisky_type) return false;
+    if (f.wishlist && (t.wishlist || "") !== f.wishlist) return false;
     if (needle) {
       const hay = [t.name, t.distillery, t.region, t.country, t.place].filter(Boolean).join(" ").toLowerCase();
       if (!hay.includes(needle)) return false;
@@ -3274,6 +3393,99 @@ function valueStats(whiskies) {
   const delta = Math.round((market - purchase) * 100) / 100;
   const deltaPct = purchase > 0 ? Math.round(((market - purchase) / purchase) * 1000) / 10 : null;
   return { purchaseValue: purchase, marketValue: market, marketCount, marketTotal: list.length, delta, deltaPct };
+}
+
+// ── Wishlist (v2.6.0) ────────────────────────────────────────────────────────
+// A verdict lives ON a tasting (linked or free). Tastings of the same whisky
+// are grouped by identity: linked_whisky_id when linked, otherwise the
+// normalised name + distillery of a free tasting.
+function _norm(s) {
+  return String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function whiskyKeyOf(t) {
+  if (t.linked_whisky_id) return `id:${t.linked_whisky_id}`;
+  return `free:${_norm(t.name)}|${_norm(t.distillery)}`;
+}
+
+/**
+ * Effective verdict per whisky key (rule: the temporally NEWEST tasting WITH a
+ * verdict is the current recommendation; a newer tasting WITHOUT a verdict
+ * does not change it; older verdicts stay as history in the tasting detail).
+ * -> Map key -> { verdict, wishlist_price, tasted_date, tasting_id } | null
+ */
+function effectiveVerdicts(tastings) {
+  const groups = new Map();
+  for (const t of tastings || []) {
+    const key = whiskyKeyOf(t);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(t);
+  }
+  const out = new Map();
+  for (const [key, list] of groups) {
+    const withVerdict = list
+      .filter((t) => WISHLIST_VALUES.includes(t.wishlist))
+      .sort((a, b) => String(b.tasted_date || "").localeCompare(String(a.tasted_date || "")));
+    const newest = withVerdict[0];
+    out.set(key, newest
+      ? { verdict: newest.wishlist, wishlist_price: newest.wishlist_price ?? null, tasted_date: newest.tasted_date || "", tasting_id: newest.id, name: newest.name, distillery: newest.distillery || "" }
+      : null);
+  }
+  return out;
+}
+
+/**
+ * Wishlist overview rows (shopping list): one row per whisky key that HAS an
+ * effective verdict, "never" excluded (only visible in the tasting detail).
+ * owned = a collection whisky matches (linked id, or same name+distillery).
+ * -> [{ key, name, distillery, verdict, wishlist_price, tasted_date, tasting_id, owned }]
+ */
+function wishlistOverview(tastings, whiskies) {
+  const verdicts = effectiveVerdicts(tastings);
+  const ownedKeys = new Set();
+  for (const w of whiskies || []) {
+    ownedKeys.add(`id:${w.id}`);
+    const meta = w.whisky_meta || {};
+    for (const t of tastings || []) {
+      if (t.linked_whisky_id) continue;
+      if (_norm(t.name) === _norm(w.name) && (!t.distillery || !meta.distillery || _norm(t.distillery) === _norm(meta.distillery))) {
+        ownedKeys.add(whiskyKeyOf(t));
+      }
+    }
+  }
+  const rows = [];
+  for (const [key, v] of verdicts) {
+    if (!v || v.verdict === "never") continue;
+    rows.push({ key, name: v.name, distillery: v.distillery, verdict: v.verdict, wishlist_price: v.wishlist_price, tasted_date: v.tasted_date, tasting_id: v.tasting_id, owned: ownedKeys.has(key) });
+  }
+  // "Zu kaufen" (not owned) first, then "Wieder kaufen" (owned); newest decision first within each
+  rows.sort((a, b) => (a.owned !== b.owned ? (a.owned ? 1 : -1) : String(b.tasted_date).localeCompare(String(a.tasted_date))));
+  return rows;
+}
+
+/** Wishlist overview block for the "🥂 Verkostungen" tab: grouped shopping list. */
+function wishlistOverviewHTML(rows) {
+  if (!rows || !rows.length) return "";
+  const toBuy = rows.filter((r) => !r.owned);
+  const repurchase = rows.filter((r) => r.owned);
+  const rowHTML = (r) => `
+    <div class="wc-fin-row wc-wl-row" data-tasting-id="${escapeHtml(r.tasting_id)}" title="${escapeHtml(tr("Zur Verkostung springen"))}">
+      <div class="wc-fin-img wc-fin-img-placeholder">🛒</div>
+      <div class="wc-fin-body">
+        <div class="wc-fin-name">${escapeHtml(r.name)}</div>
+        ${r.distillery ? `<div class="wc-fin-sub">${escapeHtml(r.distillery)}</div>` : ""}
+        <div class="wc-fin-sub wc-tasting-badge">${escapeHtml(WISHLIST_LABELS[r.verdict] || r.verdict)}${r.verdict === "only_at_price" && r.wishlist_price !== null && r.wishlist_price !== undefined && r.wishlist_price !== "" ? ` ≤ ${Number(r.wishlist_price).toFixed(2)} €` : ""}${r.tasted_date ? ` · ${tr("Entscheidung vom")} ${escapeHtml(r.tasted_date)}` : ""}</div>
+      </div>
+    </div>`;
+  const group = (label, list) => list.length
+    ? `<div class="wc-wl-group">${escapeHtml(label)} (${list.length})</div>${list.map(rowHTML).join("")}`
+    : "";
+  return `
+    <fieldset class="wc-section wc-wishlist-overview">
+      <legend>🛒 ${tr("Wishlist-Übersicht")}</legend>
+      ${group(tr("Zu kaufen"), toBuy)}
+      ${group(tr("Wieder kaufen"), repurchase)}
+    </fieldset>`;
 }
 
 /** Ligne "Islay · Single Malt" / "16 ans · 43 %" pour la tuile, en omettant les champs absents. */
@@ -3525,6 +3737,7 @@ class WhiskyCard extends HTMLElement {
     this._filters = { q: "", whisky_type: "", status: "", favorite: false };
     this._view = "collection"; // "collection" | "finished" | "tastings"
     this._tastingSource = "";   // source filter of the "🥂 Verkostungen" tab
+    this._tastingWishlist = ""; // verdict filter of the "🥂 Verkostungen" tab
     this._tastingSort = "date";  // "date" (newest first) | "score" (best first)
   }
 
@@ -3612,8 +3825,10 @@ class WhiskyCard extends HTMLElement {
     // "🥂 Verkostungen": the diary, filtered by search/type/source and sorted
     // (newest first by default, optionally best first).
     const tastings = view === "tastings"
-      ? sortTastings(filterTastings(allTastings, { q: filters.q, whisky_type: filters.whisky_type, source: this._tastingSource }), this._tastingSort)
+      ? sortTastings(filterTastings(allTastings, { q: filters.q, whisky_type: filters.whisky_type, source: this._tastingSource, wishlist: this._tastingWishlist }), this._tastingSort)
       : [];
+    // Wishlist overview (shopping list) above the diary — independent of the filters
+    const wlBlock = view === "tastings" ? wishlistOverviewHTML(wishlistOverview(allTastings, allWhiskies)) : "";
 
     const hint = view === "finished"
       ? `${finished.length} ${tr("Einträge,")}`
@@ -3663,6 +3878,7 @@ class WhiskyCard extends HTMLElement {
           <select id="wc-filter-type"><option value="">${tr("Alle Typen")}</option>${typeOptions}</select>
           ${view === "tastings" ? `
             <select id="wc-filter-source"><option value="">${tr("Alle Arten")}</option>${TASTING_SOURCES.map((s) => `<option value="${s}" ${this._tastingSource === s ? "selected" : ""}>${escapeHtml(TASTING_SOURCE_LABELS[s])}</option>`).join("")}</select>
+            <select id="wc-filter-wishlist"><option value="">${tr("Alle Verdicts")}</option>${WISHLIST_VALUES.map((v) => `<option value="${v}" ${this._tastingWishlist === v ? "selected" : ""}>${escapeHtml(WISHLIST_LABELS[v])}</option>`).join("")}</select>
             <select id="wc-sort-tastings">
               <option value="date" ${this._tastingSort === "date" ? "selected" : ""}>${tr("Neueste zuerst")}</option>
               <option value="score" ${this._tastingSort === "score" ? "selected" : ""}>${tr("Beste zuerst")}</option>
@@ -3672,6 +3888,7 @@ class WhiskyCard extends HTMLElement {
           ${view === "collection" ? `<label class="wc-filter-fav"><input type="checkbox" id="wc-filter-fav" ${filters.favorite ? "checked" : ""} /> ${tr("Lieblinge")}</label>` : ""}
         </div>
         <div class="wc-hint">${hint}</div>
+        ${wlBlock}
         ${body}
       </div>
     `;
@@ -3700,6 +3917,12 @@ class WhiskyCard extends HTMLElement {
         if (t) this._openTastingDetail(t);
       });
     });
+    root.querySelectorAll(".wc-wl-row").forEach((el) => {
+      el.addEventListener("click", () => {
+        const t = allTastings.find((x) => x.id === el.dataset.tastingId);
+        if (t) this._openTastingDetail(t);
+      });
+    });
     root.querySelectorAll(".wc-tasting-remove").forEach((btn) => {
       btn.addEventListener("click", async (e) => {
         e.stopPropagation();
@@ -3722,6 +3945,8 @@ class WhiskyCard extends HTMLElement {
     if (favEl) favEl.addEventListener("change", (e) => { this._filters.favorite = e.target.checked; this._render(); });
     const sourceEl = root.getElementById("wc-filter-source");
     if (sourceEl) sourceEl.addEventListener("change", (e) => { this._tastingSource = e.target.value; this._render(); });
+    const wishlistEl = root.getElementById("wc-filter-wishlist");
+    if (wishlistEl) wishlistEl.addEventListener("change", (e) => { this._tastingWishlist = e.target.value; this._render(); });
     const sortEl = root.getElementById("wc-sort-tastings");
     if (sortEl) sortEl.addEventListener("change", (e) => { this._tastingSort = e.target.value; this._render(); });
 
@@ -4180,6 +4405,10 @@ class WhiskyCard extends HTMLElement {
               <span>${tr("Wasser dazu")}</span></label>
             <label class="wc-field"><span>${tr("Wie lange offen (Min.)")}</span>
               <input type="number" id="wc-t-opened" min="0" step="1" value="${val("opened_minutes")}" /></label>
+            <label class="wc-field"><span>${tr("Wiederkauf")}</span>
+              <select id="wc-t-wishlist"><option value="">—</option>${WISHLIST_VALUES.map((v) => `<option value="${v}" ${t.wishlist === v ? "selected" : ""}>${escapeHtml(WISHLIST_LABELS[v])}</option>`).join("")}</select></label>
+            <label class="wc-field"><span>${tr("Preislimit (€)")}</span>
+              <input type="number" id="wc-t-wishlist-price" step="0.01" min="0" value="${val("wishlist_price")}" /></label>
           </div>
         </fieldset>
         <fieldset class="wc-section">
@@ -4230,6 +4459,7 @@ class WhiskyCard extends HTMLElement {
         tasted_date: "#wc-t-date", occasion: "#wc-t-occasion", company: "#wc-t-company",
         glass: "#wc-t-glass", nose_notes: "#wc-t-nose", palate_notes: "#wc-t-palate",
         finish_notes: "#wc-t-finish", comment: "#wc-t-comment", official_notes: "#wc-t-official-notes",
+        wishlist: "#wc-t-wishlist",
       };
       for (const [k, sel] of Object.entries(textMap)) {
         const el = box.querySelector(sel);
@@ -4249,6 +4479,9 @@ class WhiskyCard extends HTMLElement {
       const opened = box.querySelector("#wc-t-opened").value;
       if (opened !== "") payload.opened_minutes = Number(opened);
       else if (existing) payload.opened_minutes = null;
+      const wprice = box.querySelector("#wc-t-wishlist-price").value;
+      if (wprice !== "") payload.wishlist_price = Number(wprice);
+      else if (existing) payload.wishlist_price = null;
       payload.water = !!box.querySelector("#wc-t-water").checked;
       try {
         if (existing) {
@@ -4313,6 +4546,7 @@ class WhiskyCard extends HTMLElement {
         ${row(tr("Glas"), t.glass)}
         ${row(tr("Wasser dazu"), t.water === true ? tr("Ja") : t.water === false ? tr("Nein") : "")}
         ${row(tr("Wie lange offen (Min.)"), t.opened_minutes)}
+        ${row(tr("Wiederkauf"), t.wishlist ? WISHLIST_LABELS[t.wishlist] + (t.wishlist === "only_at_price" && t.wishlist_price !== null && t.wishlist_price !== undefined && t.wishlist_price !== "" ? ` ≤ ${Number(t.wishlist_price).toFixed(2)} €` : "") : "")}
       </fieldset>
       ${dimRows ? `<fieldset class="wc-section"><legend>${tr("Einzelscores (0–5, 0,25er-Schritte)")}</legend>${dimRows}</fieldset>` : ""}
       <fieldset class="wc-section"><legend>${tr("👃 Eigene Notizen")}</legend>
@@ -4659,6 +4893,9 @@ const CARD_CSS = `
   .wc-fin-comment { font-size: .8em; opacity: .7; font-style: italic; margin-top: 2px; }
   .wc-fin-rating { font-size: .85em; color: #d97706; flex: 0 0 auto; white-space: nowrap; }
   .wc-tasting-badge { color: #b45309; opacity: .85; }
+.wc-wl-group { font-weight: 700; font-size: .85em; margin: 10px 0 6px; opacity: .85; }
+.wc-wl-row { margin-bottom: 6px; }
+.wc-wishlist-overview { margin-bottom: 14px; }
 .wc-score-badge { font-weight: 700; color: #1d4ed8; white-space: nowrap; }
 .wc-tasting-link { color: #1d4ed8; }
 .wc-tasting-row { cursor: pointer; }
@@ -4780,5 +5017,7 @@ if (typeof module !== "undefined" && module.exports) {
     roundQuarterUp, computeTastingScore, tastingScoreBadge,
     whiskyTastingAggregate, sortTastings, filterTastings, possessionKind,
     dramPrice, valueStats,
+    WISHLIST_VALUES, WISHLIST_LABELS, whiskyKeyOf, effectiveVerdicts,
+    wishlistOverview, wishlistOverviewHTML,
   };
 }

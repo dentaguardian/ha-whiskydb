@@ -129,6 +129,15 @@ Overview of all services: `whiskydb.add_rack`, `whiskydb.add_whisky`,
 `whiskydb.add_tasting` and more (see `services.yaml` or Developer Tools →
 Actions in Home Assistant).
 
+## What changed in v2.6.0
+
+**Wishlist / repurchase decisions** on tastings — a verdict is its own categorical field, deliberately NOT part of the quality score:
+
+- New optional tasting fields `wishlist` (`again` / `only_at_price` / `never`, validated) and `wishlist_price` (price limit, only relevant for `only_at_price`), accepted by `add_tasting` / `update_tasting` and editable in the tasting form; shown as a row in the tasting detail.
+- **Effective recommendation per whisky**: among several tastings of the same whisky (linked or free, grouped by linked id or name+distillery), the temporally newest tasting WITH a verdict is the current recommendation; newer tastings without a verdict don't change it, older verdicts remain visible as history in the tasting detail.
+- **Wishlist overview** at the top of the 🥂 Verkostungen tab: one row per whisky with name, distillery, effective verdict badge, price limit, decision date and a jump link to the tasting — grouped into "Zu kaufen" (not owned) and "Wieder kaufen" (owned). `never` stays in the tasting detail only (the overview is a shopping list, not a graveyard). Plus a verdict filter in the tab toolbar.
+- 12-language i18n for all new strings and service fields. Card 1.6.0 → 1.7.0.
+
 ## What changed in v2.5.0
 
 **Label images**: every whisky record can carry a label image via `label_image_url` (card form, `add_whisky`/`update_whisky` — field already existed). The detail view now shows it **large** (up to 320 px, `object-fit: contain` so the whole label is visible) with an "Etikett" caption; tiles prefer the label image too. Fallback chain is clean: `label_image_url` → `image_url` → styled placeholder ("Kein Bild hinterlegt"). No AI label generation in this release (nice-to-have, later).

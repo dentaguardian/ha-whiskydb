@@ -425,6 +425,12 @@ add_tasting:
       description: "Legacy personal rating /5 (kept for backward compatibility; the card uses the sub-scores instead)"
     comment:
       description: "Tasting comment"
+    wishlist:
+      description: "Repurchase verdict (not part of the quality score): again, only_at_price, never"
+      example: "only_at_price"
+    wishlist_price:
+      description: "Price limit in EUR — only relevant when wishlist is only_at_price (\"only at price <= X\")"
+      example: "45"
 
 update_tasting:
   name: "Update tasting"
@@ -487,6 +493,10 @@ update_tasting:
       description: "Legacy personal rating /5"
     comment:
       description: "Tasting comment"
+    wishlist:
+      description: "Repurchase verdict (not part of the quality score): again, only_at_price, never (empty string clears)"
+    wishlist_price:
+      description: "Price limit in EUR — only relevant when wishlist is only_at_price"
 
 remove_tasting:
   name: "Delete tasting (outside the collection)"

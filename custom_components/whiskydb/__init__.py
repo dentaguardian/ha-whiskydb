@@ -104,13 +104,26 @@ SCORE_FIELDS = tuple(SCORE_WEIGHTS)
 TASTING_TEXT_FIELDS = (
     "name", "distillery", "whisky_type", "region", "country", "place",
     "tasted_date", "comment", "source", "linked_whisky_id",
-    "occasion", "company", "glass",
+    "occasion", "company", "glass", "wishlist",
     "nose_notes", "palate_notes", "finish_notes", "official_notes",
 )
 TASTING_NUM_FIELDS = (
-    "rating", "official_rating", "opened_minutes",
+    "rating", "official_rating", "opened_minutes", "wishlist_price",
 ) + SCORE_FIELDS
 TASTING_BOOL_FIELDS = ("water", "notes_revealed")
+
+# Repurchase verdict (v2.6.0): a plain categorical field, NOT part of the
+# quality score. wishlist_price (max price willing to pay) is only meaningful
+# for "only_at_price". A tasting's verdict grounds the wishlist recommendation.
+WISHLIST_VALUES = ("again", "only_at_price", "never")
+
+
+def _validate_wishlist(raw) -> str:
+    v = str(raw or "").strip()
+    if v and v not in WISHLIST_VALUES:
+        raise HomeAssistantError(
+            f"Invalid wishlist '{v}' — must be one of: {', '.join(WISHLIST_VALUES)}")
+    return v
 
 
 def _round_quarter_up(x: float) -> float:
@@ -1398,6 +1411,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         if source and source not in TASTING_SOURCES:
             raise HomeAssistantError(
                 f"Invalid source '{source}' — must be one of: {', '.join(TASTING_SOURCES)}")
+        if "wishlist" in call.data:
+            _validate_wishlist(call.data["wishlist"])
         entry = {"id": entry_id, "name": name}
         for k in TASTING_TEXT_FIELDS:
             if k == "name":
@@ -1474,6 +1489,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         if "source" in call.data and source and source not in TASTING_SOURCES:
             raise HomeAssistantError(
                 f"Invalid source '{source}' — must be one of: {', '.join(TASTING_SOURCES)}")
+        if "wishlist" in call.data:
+            _validate_wishlist(call.data["wishlist"])
         for k in TASTING_TEXT_FIELDS:
             if k in call.data:
                 entry[k] = str(call.data[k] or "").strip()

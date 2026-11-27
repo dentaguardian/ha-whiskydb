@@ -964,6 +964,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     websocket_api.async_register_command(hass, ws_get_data)
 
+    # ── WebSocket: subscribe_updates (live refresh for ALL users) ──────────────
+    # HA's websocket API only allows admins to subscribe_events() on custom
+    # events, so non-admin users (e.g. a second household account) received
+    # "Unauthorized" errors and no auto-refresh. The card subscribes through
+    # this command instead: no admin required, one message per data mutation.
+
+    @websocket_api.websocket_command({vol.Required("type"): "whiskydb/subscribe_updates"})
+    @websocket_api.async_response
+    async def ws_subscribe_updates(hass: HomeAssistant, connection, msg: dict) -> None:
+        def _forward(event) -> None:
+            connection.send_message(websocket_api.event_message(msg["id"], {}))
+
+        connection.subscriptions[msg["id"]] = hass.bus.async_listen(f"{DOMAIN}_updated", _forward)
+        connection.send_result(msg["id"])
+
+    websocket_api.async_register_command(hass, ws_subscribe_updates)
+
     # ── Services ──────────────────────────────────────────────────────────────
 
     def _get() -> dict:

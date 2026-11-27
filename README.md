@@ -129,6 +129,19 @@ Overview of all services: `whiskydb.add_rack`, `whiskydb.add_whisky`,
 `whiskydb.add_tasting` and more (see `services.yaml` or Developer Tools →
 Actions in Home Assistant).
 
+## What changed in v2.2.1
+
+Live refresh of the Lovelace card now works for **every user, not just admins**:
+
+- HA's websocket API allows only admins to subscribe to custom events, so
+  non-admin users (e.g. a second household account) got `Unauthorized` errors
+  and no auto-refresh of the card.
+- The integration now provides a `whiskydb/subscribe_updates` websocket
+  command (no admin required) and the card subscribes through it instead of
+  listening to the `whiskydb_updated` event directly.
+- After updating, reload the integration and do a hard refresh of the
+  dashboard so the new card is served.
+
 ## What changed in v2.2.0
 
 The repository was internationalized to English:

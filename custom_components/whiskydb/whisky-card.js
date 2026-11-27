@@ -9,7 +9,7 @@
 // can be tested with Node (see tests/), without a browser or HA.
 
 const DOMAIN = "whiskydb";
-const VERSION = "1.3.0";
+const VERSION = "1.3.1";
 
 // ── i18n: multilingual UI (German source strings) ──
 // Language dictionaries: German source string -> translation.
@@ -2752,8 +2752,12 @@ class WhiskyCard extends HTMLElement {
     this._inited = true;
     await this._fetchData();
     try {
-      this._unsubUpdated = await this._hass.connection.subscribeEvents(
-        () => this._fetchData(), `${DOMAIN}_updated`
+      // Live refresh for ALL users: HA's websocket API allows only admins to
+      // subscribeEvents() on custom events (non-admins get "Unauthorized"),
+      // so the card subscribes through the integration's own
+      // whiskydb/subscribe_updates command, which requires no admin.
+      this._unsubUpdated = await this._hass.connection.subscribeMessage(
+        () => this._fetchData(), { type: `${DOMAIN}/subscribe_updates` }
       );
     } catch (e) {
       // Optional subscription: the card stays usable without auto-refresh.

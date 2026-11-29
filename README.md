@@ -129,6 +129,10 @@ Overview of all services: `whiskydb.add_rack`, `whiskydb.add_whisky`,
 `whiskydb.add_tasting` and more (see `services.yaml` or Developer Tools →
 Actions in Home Assistant).
 
+## What changed in v2.7.2
+
+Hotfix for a **NameError in all text-based AI functions** (`whiskydb/search_whisky`, `whiskydb/research_whisky`, batch `whiskydb/research_missing`): the v2.7.1 refactor had removed the local `attempts` variable in `_ai_search_whisky_text` but still passed `attempts=attempts` to `_ai_call` → `NameError: name 'attempts' is not defined`. The argument is removed again; `_ai_call` then uses its default (both model attempts, with and without JSON mode) — exactly the pre-v2.7.0 behaviour. Photo analysis was not affected (its `attempts` is defined correctly). Also cleaned up the stale v2.7.0 docstrings that still described `tools` on chat/completions. Card stays 1.8.1 (no card change).
+
 ## What changed in v2.7.1
 
 **Web-search research moved to the Mistral Agents API** — `web_search` is not supported on `/v1/chat/completions` (HTTP 400 "WebSearchTool connector is not supported"), so the market-value & label research is now a separate, text-based second stage over the Agents API (create agent once per API key, then a stateless `POST /v1/conversations` with `store: false`). Photo/text recognition (stage 1) stays on chat completions, untouched.

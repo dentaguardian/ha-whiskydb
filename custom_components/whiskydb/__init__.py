@@ -532,11 +532,10 @@ async def _ai_call(
     v2.6.1 first tries the OpenAI/Ollama-standard nested image_url object, and
     on HTTP 400 once retries with the plain-string variant that Mistral expects
     ({"type":"image_url","image_url":"data:...;base64,..."}), then moves to the
-    next model. v2.7.0: when web search is enabled, tools=[{"type":"web_search"}]
-    is attached to the first attempt(s); if the endpoint rejects the tool
-    (HTTP 400), the next attempt runs WITHOUT tools — research then continues
-    cleanly without prices (null), never from model memory.
-    Immediate abort on 429/401/403."""
+    next model. v2.7.1: no attempt carries tools anymore — the web_search
+    tool is not supported on /v1/chat/completions (HTTP 400 invalid_tools);
+    web research runs as a separate stage via the Agents/Conversations API
+    (see _ai_agents_research). Immediate abort on 429/401/403."""
     session = session or async_get_clientsession(hass)
     saw_404 = saw_timeout = saw_other = False
     if attempts is None:
@@ -944,8 +943,9 @@ async def _ai_analyze_whisky_photo(
     v2.6.1: image_url format is tried per model in two variants — first the
     nested object (OpenAI/Ollama standard), on HTTP 400 once the plain string
     variant that Mistral expects — then the next model (see _ai_call).
-    v2.7.0: with web_search=True the web_search tool is attached first; if the
-    endpoint rejects it (400), the retry runs without tools."""
+    v2.7.1: no tools on chat/completions; with web_search=True the market
+    value + label research runs afterwards as stage 2 via the Agents API
+    (see _ai_agents_research)."""
     data_url = f"data:{mime_type};base64,{image_b64}"
     msg_nested = [
         {"role": "system", "content": _ai_system_for(language)},
@@ -1003,9 +1003,9 @@ async def _ai_search_whisky_text(
     language: str = "de", web_search: bool = False,
 ) -> tuple[dict | None, str | None]:
     """AI search by name (without an API key this function is never
-    called, see the WebSocket handler). v2.7.0: with web_search=True the
-    web_search tool is attached first (market value + label research); if the
-    endpoint rejects it (400), the retry runs without tools."""
+    called, see the WebSocket handler). v2.7.1: plain chat/completions call
+    without tools; with web_search=True the market value + label research
+    runs afterwards as stage 2 via the Agents API (see _ai_agents_research)."""
     messages = [
         {"role": "system", "content": _ai_system_for(language)},
         {"role": "user", "content": f'Identifiziere diesen Whisky: "{query}"'},
@@ -1015,7 +1015,7 @@ async def _ai_search_whisky_text(
     # the Agents/Conversations API (see _ai_agents_research below).
     data, code = await _ai_call(
         hass, api_key, api_base, _text_models(), messages, 30,
-        f"WhiskyDB Text '{query}'", temperature=0.2, attempts=attempts,
+        f"WhiskyDB Text '{query}'", temperature=0.2,
     )
     if data is None:
         return None, code or ERR_UNAVAILABLE

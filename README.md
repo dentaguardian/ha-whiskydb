@@ -242,6 +242,16 @@ Example response:
 
 `error` is `null` on success; on failure the fields stay `null` (never guessed).
 
+## What changed in v2.8.4
+
+- **Stage-2 fix (HTTP 422 extra_forbidden on `temperature`)**: the Conversations
+  request schema allows only `model`/`agent_id`, `inputs`, `tools`, `store` at
+  top level — sampler parameters must go into `completion_args`. Both the
+  `/v1/conversations` body and the `/v1/agents/completions` fallback now send
+  `completion_args: {"temperature": 0.1}` instead of a top-level `temperature`.
+  422 regression tests extended (no top-level temperature, completion_args present).
+  manifest 2.8.4, card stays 1.9.1 (backend-only fix)
+
 ## What changed in v2.8.3
 
 - **Stage-2 fix (HTTP 422 literal_error)**: the Conversations API request schema

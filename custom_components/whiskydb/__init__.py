@@ -1291,13 +1291,19 @@ async def _ai_agents_research(
         # managed agent (created manually in the Mistral console, web_search
         # tool attached there) — no agent creation needed
         url = f"{base}/agents/completions"
-        body = {"agent_id": agent_id, "store": False, "inputs": inputs, "temperature": 0.1}
+        # v2.8.4: sampler params live in completion_args (top-level temperature
+        # is extra_forbidden in the request schema -> HTTP 422)
+        body = {"agent_id": agent_id, "store": False, "inputs": inputs,
+                "completion_args": {"temperature": 0.1}}
     else:
         # v2.8.1: stateless conversation with INLINE tools = exactly ONE billed
-        # web search; no POST /v1/agents (agent create) anymore
+        # web search; no POST /v1/agents (agent create) anymore.
+        # v2.8.4: only schema-conform top-level fields; temperature in
+        # completion_args (top-level temperature -> HTTP 422 extra_forbidden).
         url = f"{base}/conversations"
         body = {"model": "mistral-small-latest", "store": False, "inputs": inputs,
-                "tools": [{"type": "web_search"}], "temperature": 0.1}
+                "tools": [{"type": "web_search"}],
+                "completion_args": {"temperature": 0.1}}
     try:
         async with session.post(url, json=body, headers=headers, timeout=45) as resp:
             if resp.status != 200:

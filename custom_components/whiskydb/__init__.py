@@ -1279,9 +1279,12 @@ async def _ai_agents_research(
         f'sonst null. Antworte AUSSCHLIESSLICH auf {lang_name} mit dem JSON-Objekt '
         "(market_value, market_value_currency, market_value_source, market_value_source_url, label_image_url)."
     )
+    # v2.8.3: the Conversations request schema only allows "user"/"assistant"
+    # roles inside inputs — a "system" entry is rejected with HTTP 422
+    # (literal_error). The system text is therefore embedded as a prefix of
+    # the first user message (schema-stable).
     inputs = [
-        {"role": "system", "content": _AI_AGENT_INSTRUCTIONS},
-        {"role": "user", "content": user_msg},
+        {"role": "user", "content": _AI_AGENT_INSTRUCTIONS + "\n\n" + user_msg},
     ]
     agent_id = (agent_id or "").strip()
     if agent_id:

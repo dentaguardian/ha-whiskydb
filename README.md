@@ -242,6 +242,14 @@ Example response:
 
 `error` is `null` on success; on failure the fields stay `null` (never guessed).
 
+## What changed in v2.8.3
+
+- **Stage-2 fix (HTTP 422 literal_error)**: the Conversations API request schema
+  only allows `user`/`assistant` roles inside `inputs` — a separate `system`
+  entry was rejected. The research system instructions are now embedded as a
+  prefix of the first user message (schema-stable). 422 regression test added.
+  manifest 2.8.3, card stays 1.9.1 (backend-only fix)
+
 ## What changed in v2.8.2 — Security hardening (audit findings S1–S7)
 
 - **S1 (critical) — XSS in the card closed**: every interpolation into `innerHTML`

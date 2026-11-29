@@ -242,6 +242,27 @@ Example response:
 
 `error` is `null` on success; on failure the fields stay `null` (never guessed).
 
+## What changed in v2.8.6 — swipe direction fix + modal button styles (card 1.9.3)
+
+- **Swipe-to-dismiss is now horizontal-left** (was vertical-up): the modal box
+  follows the finger on `translate3d(-dx, 0, 0)` only for leftward,
+  horizontally-dominant drags (|dx| > |dy|, > 10 px intent threshold) and
+  dismisses past ~100 px or a fast flick (>= 40 px at > 0.4 px/ms), sliding out
+  to the left (`translate3d(-120%, 0, 0)`), otherwise snapping back. Vertical
+  gestures are ignored completely, so native scrolling inside modals keeps
+  working. X button, ESC, backdrop click and the dirty-confirm funnel are
+  unchanged.
+- **Modal buttons now match the card design**: the overlay lives on `<body>`
+  outside the card, so the card CSS never reached it — `MODAL_CSS` now carries
+  scoped `.wc-modal-box .wc-btn` / `.wc-btn-primary` / `.wc-btn-danger` base
+  styles (radius 10px, `font: inherit`, amber hover/focus-visible accent
+  #d97706/#b45309, red-tinted danger button with #b3261e border + pale
+  background). The X button got a 36px hit area (top/right 12px) and a subtler
+  resting look. In-card rules like `.wc-slot-actions .wc-btn` still win by
+  source order.
+- Found during Dean's real-device test — thank you!
+- manifest 2.8.6, card 1.9.3 (cache buster `?v=2.8.6`)
+
 ## What changed in v2.8.5 — modal close overhaul + responsive fixes (card 1.9.2)
 
 - **Every popup can now be closed easily**: generic ✕ button top-right in the

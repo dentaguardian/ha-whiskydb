@@ -9,7 +9,7 @@
 // can be tested with Node (see tests/), without a browser or HA.
 
 const DOMAIN = "whiskydb";
-const VERSION = "1.9.2";
+const VERSION = "1.9.3";
 
 // ── i18n: multilingual UI (German source strings) ──
 // Language dictionaries: German source string -> translation.
@@ -7793,13 +7793,13 @@ function safeUrl(u) {
   return /^https:\/\//i.test(str) ? str : "";
 }
 
-// v2.8.5: swipe-to-dismiss decision — upward swipe past ~100 px, or a fast
-// flick (>= ~40 px with velocity > 0.4 px/ms). Returns true = dismiss.
-function swipeDismissDecision(dyUp, durationMs) {
-  const dy = Number(dyUp) || 0;
+// v2.8.6: swipe-to-dismiss decision — horizontal swipe LEFT past ~100 px, or a
+// fast flick (>= ~40 px with velocity > 0.4 px/ms). Returns true = dismiss.
+function swipeDismissDecision(dxLeft, durationMs) {
+  const dx = Number(dxLeft) || 0;
   const dt = Number(durationMs) || 0;
-  if (dy > 100) return true;
-  if (dy >= 40 && dt > 0 && dy / dt > 0.4) return true;
+  if (dx > 100) return true;
+  if (dx >= 40 && dt > 0 && dx / dt > 0.4) return true;
   return false;
 }
 
@@ -8678,10 +8678,11 @@ class WhiskyCard extends HTMLElement {
     overlay.innerHTML = `<style>${MODAL_CSS}</style><div class="wc-modal-box" role="dialog" aria-modal="true">${html}</div>`;
     const box = overlay.querySelector(".wc-modal-box");
 
-    // v2.8.5: every modal gets the same close affordances — X button, ESC,
-    // swipe-up, backdrop click. Forms with unsaved changes ask first.
+    // v2.8.5/2.8.6: every modal gets the same close affordances — X button, ESC,
+    // swipe-LEFT (horizontal; vertical gestures stay native scroll), backdrop click.
+    // Forms with unsaved changes ask first.
     const isForm = /<form[\s>]/.test(html);
-    const state = { dirty: false, startY: null, lastY: 0, startT: 0 };
+    const state = { dirty: false, startX: null, lastX: 0, startY: 0, startT: 0 };
 
     const xBtn = document.createElement("button");
     xBtn.type = "button";
@@ -8701,36 +8702,39 @@ class WhiskyCard extends HTMLElement {
     box.addEventListener("change", onDirty);
     box.addEventListener("input", onDirty);
 
-    // swipe-to-dismiss: vertical upward drag, box follows the finger (Y only)
+    // v2.8.6 swipe-to-dismiss: horizontal drag LEFT, box follows the finger (X only).
+    // Vertical-dominant gestures are ignored completely → native scrolling stays intact.
     const onTouchStart = (e) => {
       const t = e.changedTouches && e.changedTouches[0];
       if (!t) return;
-      state.startY = t.clientY; state.lastY = t.clientY; state.startT = Date.now();
+      state.startX = t.clientX; state.lastX = t.clientX; state.startY = t.clientY; state.startT = Date.now();
     };
     const onTouchMove = (e) => {
-      if (state.startY === null) return;
+      if (state.startX === null) return;
       const t = e.changedTouches && e.changedTouches[0];
       if (!t) return;
-      const dy = state.startY - t.clientY; // upward = positive
-      if (dy > 0) {
+      const dx = state.startX - t.clientX; // left = positive
+      const dy = Math.abs(t.clientY - state.startY);
+      // horizontal intent only: leftwards, dominant over vertical, past ~10 px intent threshold
+      if (dx > 0 && dx > dy && dx > 10) {
         box.style.transition = "none";
-        box.style.transform = `translate3d(0, ${-dy}px, 0)`;
-        state.lastY = t.clientY;
+        box.style.transform = `translate3d(${-dx}px, 0, 0)`;
+        state.lastX = t.clientX;
       }
     };
     const onTouchEnd = () => {
-      if (state.startY === null) return;
-      const dy = state.startY - state.lastY;
+      if (state.startX === null) return;
+      const dx = state.startX - state.lastX;
       const dt = Date.now() - state.startT;
-      if (swipeDismissDecision(dy, dt)) {
+      if (swipeDismissDecision(dx, dt)) {
         box.style.transition = "transform .18s ease-out";
-        box.style.transform = "translate3d(0, -120%, 0)";
+        box.style.transform = "translate3d(-120%, 0, 0)"; // slide out to the left
         setTimeout(() => this._requestClose(overlay), 180);
       } else {
         box.style.transition = "transform .18s ease-out";
         box.style.transform = "translate3d(0, 0, 0)"; // snap back
       }
-      state.startY = null;
+      state.startX = null;
     };
     overlay.addEventListener("touchstart", onTouchStart, { passive: true });
     overlay.addEventListener("touchmove", onTouchMove, { passive: true });
@@ -9709,14 +9713,37 @@ const MODAL_CSS = `
     border-top: 4px solid #d97706;
   }
   .wc-modal-box { position: relative; }
-  .wc-modal-title { margin: 0 0 12px; font-size: 1.2em; padding-right: 34px; }
-  /* v2.8.5: generic X close button top right in every modal */
+  .wc-modal-title { margin: 0 0 12px; font-size: 1.2em; padding-right: 44px; }
+  /* v2.8.6: base button styles inside the modal — the overlay hangs on <body>,
+     outside the card, so CARD_CSS does not reach it. Scoped to .wc-modal-box so
+     in-card rules (e.g. .wc-slot-actions .wc-btn below) keep winning by order. */
+  .wc-modal-box .wc-btn {
+    border: 1px solid var(--divider-color, #ccc); background: var(--secondary-background-color, #f2f2f2);
+    color: var(--primary-text-color, #000); border-radius: 10px; padding: 8px 14px; cursor: pointer;
+    font: inherit; font-size: .95em;
+    transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+  }
+  .wc-modal-box .wc-btn:hover { border-color: #d97706; }
+  .wc-modal-box .wc-btn:focus-visible { outline: 2px solid #d97706; outline-offset: 2px; border-color: #b45309; }
+  .wc-modal-box .wc-btn-primary {
+    background: linear-gradient(135deg, #d97706, #92400e); color: #fff; border-color: transparent;
+    box-shadow: 0 1px 4px rgba(146, 64, 14, .35);
+  }
+  .wc-modal-box .wc-btn-primary:hover { background: linear-gradient(135deg, #f2a638, #b45309); }
+  .wc-modal-box .wc-btn-danger {
+    border-color: #b3261e; color: #b3261e; background: rgba(179, 38, 30, .08);
+  }
+  .wc-modal-box .wc-btn-danger:hover { background: rgba(179, 38, 30, .16); border-color: #b3261e; }
+  .wc-modal-box .wc-btn-danger:focus-visible { outline: 2px solid #b3261e; outline-offset: 2px; }
+  /* v2.8.5/2.8.6: generic X close button top right in every modal — 36px hit area */
   .wc-modal-x {
-    position: absolute; top: 8px; right: 10px; z-index: 2;
-    border: none; background: transparent; color: inherit; opacity: .7;
-    font-size: 1.05em; line-height: 1; padding: 6px 9px; border-radius: 8px; cursor: pointer;
+    position: absolute; top: 12px; right: 12px; z-index: 2;
+    width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+    border: none; background: transparent; color: inherit; opacity: .55;
+    font-size: 1.1em; line-height: 1; border-radius: 10px; cursor: pointer;
   }
   .wc-modal-x:hover, .wc-modal-x:focus-visible { opacity: 1; background: rgba(127,127,127,.15); }
+  .wc-modal-x:focus-visible { outline: 2px solid #d97706; outline-offset: 1px; }
   /* v2.8.5: dirty-confirm bar at the bottom of form modals */
   .wc-modal-confirm {
     display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap;

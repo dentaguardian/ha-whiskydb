@@ -9,13 +9,19 @@
 // can be tested with Node (see tests/), without a browser or HA.
 
 const DOMAIN = "whiskydb";
-const VERSION = "1.9.1";
+const VERSION = "1.9.2";
 
 // ── i18n: multilingual UI (German source strings) ──
 // Language dictionaries: German source string -> translation.
 // Fallback chain in tr(): language -> English -> German (source).
 const CARD_I18N = {
-"en": {  "% verbleibend": "% remaining",
+"en": {
+  "Nur für Administratoren.": "Administrators only.",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "Too many requests — please wait a moment and try again.",
+  "Bild zu groß (max. 8 MB).": "Image too large (max. 8 MB).",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "Unsupported image format (PNG, JPEG, WebP only).",
+  "Änderungen verwerfen?": "Discard changes?",
+  "Verwerfen": "Discard",  "% verbleibend": "% remaining",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(Settings → Apps → Home Assistant → Permissions → Camera). ",
   "<em>Keine verwertbaren Felder.</em>": "<em>No usable fields.</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "API key invalid or rejected by the provider.",
@@ -284,7 +290,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 Collection",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Collection"
 },
-"es": {  "% verbleibend": "% restante",
+"es": {
+  "Nur für Administratoren.": "Solo administradores.",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "Demasiadas solicitudes: espera un momento e inténtalo de nuevo.",
+  "Bild zu groß (max. 8 MB).": "Imagen demasiado grande (máx. 8 MB).",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "Formato de imagen no compatible (solo PNG, JPEG, WebP).",
+  "Änderungen verwerfen?": "¿Descartar los cambios?",
+  "Verwerfen": "Descartar",  "% verbleibend": "% restante",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(Ajustes → Aplicaciones → Home Assistant → Permisos → Cámara). ",
   "<em>Keine verwertbaren Felder.</em>": "<em>No hay campos aprovechables.</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "Clave de API no válida o rechazada por el proveedor.",
@@ -553,7 +565,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 Colección",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Colección"
 },
-"fr": {  "% verbleibend": "% restante",
+"fr": {
+  "Nur für Administratoren.": "Administrateurs uniquement.",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "Trop de requêtes — veuillez patienter un instant puis réessayer.",
+  "Bild zu groß (max. 8 MB).": "Image trop volumineuse (8 Mo max).",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "Format d'image non pris en charge (PNG, JPEG, WebP uniquement).",
+  "Änderungen verwerfen?": "Abandonner les modifications ?",
+  "Verwerfen": "Abandonner",  "% verbleibend": "% restante",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(Réglages → Applications → Home Assistant → Autorisations → Caméra). ",
   "<em>Keine verwertbaren Felder.</em>": "<em>Aucun champ exploitable.</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "Clé d'API invalide ou refusée par le fournisseur.",
@@ -822,7 +840,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 Collection",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Collection"
 },
-"it": {  "% verbleibend": "% rimanente",
+"it": {
+  "Nur für Administratoren.": "Solo amministratori.",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "Troppe richieste: attendi un momento e riprova.",
+  "Bild zu groß (max. 8 MB).": "Immagine troppo grande (max 8 MB).",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "Formato immagine non supportato (solo PNG, JPEG, WebP).",
+  "Änderungen verwerfen?": "Scartare le modifiche?",
+  "Verwerfen": "Scarta",  "% verbleibend": "% rimanente",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(Impostazioni → App → Home Assistant → Permessi → Fotocamera). ",
   "<em>Keine verwertbaren Felder.</em>": "<em>Nessun campo utilizzabile.</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "Chiave API non valida o rifiutata dal fornitore.",
@@ -1091,7 +1115,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 Collezione",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Collezione"
 },
-"ja": {  "% verbleibend": "% 残量",
+"ja": {
+  "Nur für Administratoren.": "管理者のみ。",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "リクエストが多すぎます。しばらくしてからもう一度お試しください。",
+  "Bild zu groß (max. 8 MB).": "画像が大きすぎます（最大8MB）。",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "サポートされていない画像形式です（PNG、JPEG、WebPのみ）。",
+  "Änderungen verwerfen?": "変更を破棄しますか？",
+  "Verwerfen": "破棄",  "% verbleibend": "% 残量",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(設定 → アプリ → Home Assistant → 権限 → カメラ)。 ",
   "<em>Keine verwertbaren Felder.</em>": "<em>利用可能なフィールドがありません。</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "APIキーが無効か、プロバイダーに拒否されました。",
@@ -1360,7 +1390,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 コレクション",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — コレクション"
 },
-"ko": {  "% verbleibend": "% 남음",
+"ko": {
+  "Nur für Administratoren.": "관리자만 사용할 수 있습니다.",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+  "Bild zu groß (max. 8 MB).": "이미지가 너무 큽니다(최대 8MB).",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "지원되지 않는 이미지 형식입니다(PNG, JPEG, WebP만 가능).",
+  "Änderungen verwerfen?": "변경 사항을 버리시겠습니까?",
+  "Verwerfen": "버리기",  "% verbleibend": "% 남음",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(설정 → 앱 → Home Assistant → 권한 → 카메라). ",
   "<em>Keine verwertbaren Felder.</em>": "<em>사용 가능한 항목이 없습니다.</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "API 키가 잘못되었거나 제공자가 거부했습니다.",
@@ -1629,7 +1665,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 컬렉션",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — 컬렉션"
 },
-"nl": {  "% verbleibend": "% remaining",
+"nl": {
+  "Nur für Administratoren.": "Alleen beheerders.",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "Te veel verzoeken — wacht even en probeer het opnieuw.",
+  "Bild zu groß (max. 8 MB).": "Afbeelding te groot (max. 8 MB).",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "Niet-ondersteund afbeeldingsformaat (alleen PNG, JPEG, WebP).",
+  "Änderungen verwerfen?": "Wijzigingen verwerpen?",
+  "Verwerfen": "Verwerpen",  "% verbleibend": "% remaining",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(Instellingen → Apps → Home Assistant → Machtigingen → Camera). ",
   "<em>Keine verwertbaren Felder.</em>": "<em>Geen bruikbare velden.</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "API-sleutel ongeldig of geweigerd door de aanbieder.",
@@ -1898,7 +1940,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 Collectie",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Collectie"
 },
-"pl": {  "% verbleibend": "% pozostało",
+"pl": {
+  "Nur für Administratoren.": "Tylko administratorzy.",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "Za dużo żądań — poczekaj chwilę i spróbuj ponownie.",
+  "Bild zu groß (max. 8 MB).": "Obraz za duży (maks. 8 MB).",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "Nieobsługiwany format obrazu (tylko PNG, JPEG, WebP).",
+  "Änderungen verwerfen?": "Odrzucić zmiany?",
+  "Verwerfen": "Odrzuć",  "% verbleibend": "% pozostało",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(Ustawienia → Aplikacje → Home Assistant → Uprawnienia → Aparat). ",
   "<em>Keine verwertbaren Felder.</em>": "<em>Brak użytecznych pól.</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "Klucz API jest nieprawidłowy lub odrzucony przez dostawcę.",
@@ -2167,7 +2215,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 Kolekcja",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Kolekcja"
 },
-"pt-BR": {  "% verbleibend": "% restante",
+"pt-BR": {
+  "Nur für Administratoren.": "Somente administradores.",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "Muitas solicitações — aguarde um momento e tente novamente.",
+  "Bild zu groß (max. 8 MB).": "Imagem muito grande (máx. 8 MB).",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "Formato de imagem sem suporte (somente PNG, JPEG, WebP).",
+  "Änderungen verwerfen?": "Descartar alterações?",
+  "Verwerfen": "Descartar",  "% verbleibend": "% restante",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(Configurações → Apps → Home Assistant → Permissões → Câmera). ",
   "<em>Keine verwertbaren Felder.</em>": "<em>Nenhum campo utilizável.</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "Chave de API inválida ou rejeitada pelo provedor.",
@@ -2436,7 +2490,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 Coleção",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Coleção"
 },
-"zh-Hans": {  "% verbleibend": "剩余 %",
+"zh-Hans": {
+  "Nur für Administratoren.": "仅限管理员。",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "请求过多 — 请稍等片刻后重试。",
+  "Bild zu groß (max. 8 MB).": "图片过大（最大 8 MB）。",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "不支持的图片格式（仅限 PNG、JPEG、WebP）。",
+  "Änderungen verwerfen?": "放弃更改？",
+  "Verwerfen": "放弃",  "% verbleibend": "剩余 %",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(设置 → 应用 → Home Assistant → 权限 → 相机)。 ",
   "<em>Keine verwertbaren Felder.</em>": "<em>没有可用的字段。</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "API 密钥无效或被服务商拒绝。",
@@ -2705,7 +2765,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 收藏",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — 收藏"
 },
-"zh-Hant": {  "% verbleibend": "剩餘 %",
+"zh-Hant": {
+  "Nur für Administratoren.": "僅限管理員。",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "要求過多 — 請稍候片刻後再試。",
+  "Bild zu groß (max. 8 MB).": "圖片過大（最大 8 MB）。",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "不支援的圖片格式（僅限 PNG、JPEG、WebP）。",
+  "Änderungen verwerfen?": "放棄變更？",
+  "Verwerfen": "放棄",  "% verbleibend": "剩餘 %",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(設定 → 應用程式 → Home Assistant → 權限 → 相機)。 ",
   "<em>Keine verwertbaren Felder.</em>": "<em>沒有可用的欄位。</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "API 金鑰無效或被服務商拒絕。",
@@ -2974,7 +3040,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 收藏",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — 收藏"
 },
-"sv": {  "% verbleibend": "% kvar",
+"sv": {
+  "Nur für Administratoren.": "Endast administratörer.",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "För många förfrågningar — vänta en stund och försök igen.",
+  "Bild zu groß (max. 8 MB).": "Bilden är för stor (max 8 MB).",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "Bildformat som inte stöds (endast PNG, JPEG, WebP).",
+  "Änderungen verwerfen?": "Kasta ändringarna?",
+  "Verwerfen": "Kasta",  "% verbleibend": "% kvar",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(Inställningar → Appar → Home Assistant → Behörigheter → Kamera). ",
   "<em>Keine verwertbaren Felder.</em>": "<em>Inga användbara fält.</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "API-nyckeln är ogiltig eller avvisades av leverantören.",
@@ -3243,7 +3315,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 Samling",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Samling",
 },
-"da": {  "% verbleibend": "% tilbage",
+"da": {
+  "Nur für Administratoren.": "Kun administratorer.",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "For mange anmodninger — vent et øjeblik og prøv igen.",
+  "Bild zu groß (max. 8 MB).": "Billedet er for stort (maks. 8 MB).",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "Ikke-understøttet billedformat (kun PNG, JPEG, WebP).",
+  "Änderungen verwerfen?": "Kassér ændringerne?",
+  "Verwerfen": "Kassér",  "% verbleibend": "% tilbage",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(Indstillinger → Apps → Home Assistant → Tilladelser → Kamera). ",
   "<em>Keine verwertbaren Felder.</em>": "<em>Ingen brugbare felter.</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "API-nøglen er ugyldig eller afvist af udbyderen.",
@@ -3512,7 +3590,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 Samling",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Samling",
 },
-"nb": {  "% verbleibend": "% igjen",
+"nb": {
+  "Nur für Administratoren.": "Kun administratorer.",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "For mange forespørsler — vent et øyeblikk og prøv igjen.",
+  "Bild zu groß (max. 8 MB).": "Bildet er for stort (maks. 8 MB).",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "Bildetformatet støttes ikke (kun PNG, JPEG, WebP).",
+  "Änderungen verwerfen?": "Forkast endringene?",
+  "Verwerfen": "Forkast",  "% verbleibend": "% igjen",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(Innstillinger → Apper → Home Assistant → Tillatelser → Kamera). ",
   "<em>Keine verwertbaren Felder.</em>": "<em>Ingen brukbare felter.</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "API-nøkkelen er ugyldig eller avvist av leverandøren.",
@@ -3781,7 +3865,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 Samling",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Samling",
 },
-"nn": {  "% verbleibend": "% igjen",
+"nn": {
+  "Nur für Administratoren.": "Berre administratorar.",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "For mange førespurnader — vent eit augneblink og prøv igjen.",
+  "Bild zu groß (max. 8 MB).": "Biletet er for stort (maks. 8 MB).",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "Biletformatet støttast ikkje (berre PNG, JPEG, WebP).",
+  "Änderungen verwerfen?": "Kasta endringane?",
+  "Verwerfen": "Kasta",  "% verbleibend": "% igjen",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(Innstillinger → Apper → Home Assistant → Tillatelser → Kamera). ",
   "<em>Keine verwertbaren Felder.</em>": "<em>Ingen brukberre felt.</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "API-nøkkelen er ugyldig eller avvist av leverandøren.",
@@ -4050,7 +4140,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 Samling",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Samling",
 },
-"fi": {  "% verbleibend": "% jäljellä",
+"fi": {
+  "Nur für Administratoren.": "Vain ylläpitäjät.",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "Liikaa pyyntöjä — odota hetki ja yritä uudelleen.",
+  "Bild zu groß (max. 8 MB).": "Kuva on liian suuri (enint. 8 Mt).",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "Kuvanmuotoa ei tueta (vain PNG, JPEG, WebP).",
+  "Änderungen verwerfen?": "Hylätäänkö muutokset?",
+  "Verwerfen": "Hylkää",  "% verbleibend": "% jäljellä",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(Asetukset → Sovellukset → Home Assistant → Käyttöoikeudet → Kamera). ",
   "<em>Keine verwertbaren Felder.</em>": "<em>Käyttökelpoisia kenttiä ei löytynyt.</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "API-avain on virheellinen tai palveluntarjoaja hylkäsi sen.",
@@ -4319,7 +4415,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 Kokoelma",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Kokoelma",
 },
-"tr": {  "% verbleibend": "% kaldı",
+"tr": {
+  "Nur für Administratoren.": "Yalnızca yöneticiler.",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "Çok fazla istek — lütfen kısa bir süre bekleyip tekrar deneyin.",
+  "Bild zu groß (max. 8 MB).": "Görsel çok büyük (maks. 8 MB).",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "Desteklenmeyen görsel formatı (yalnızca PNG, JPEG, WebP).",
+  "Änderungen verwerfen?": "Değişiklikler yok sayılsın mı?",
+  "Verwerfen": "Yok say",  "% verbleibend": "% kaldı",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(Ayarlar → Uygulamalar → Home Assistant → İzinler → Kamera). ",
   "<em>Keine verwertbaren Felder.</em>": "<em>Kullanılabilir alan yok.</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "API anahtarı geçersiz veya sağlayıcı tarafından reddedildi.",
@@ -4588,7 +4690,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 Koleksiyon",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Koleksiyon",
 },
-"cs": {  "% verbleibend": "% zbývá",
+"cs": {
+  "Nur für Administratoren.": "Pouze administrátoři.",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "Příliš mnoho požadavků — chvíli počkejte a zkuste to znovu.",
+  "Bild zu groß (max. 8 MB).": "Obrázek je příliš velký (max. 8 MB).",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "Nepodporovaný formát obrázku (pouze PNG, JPEG, WebP).",
+  "Änderungen verwerfen?": "Zahodit změny?",
+  "Verwerfen": "Zahodit",  "% verbleibend": "% zbývá",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(Nastavení → Aplikace → Home Assistant → Oprávnění → Kamera). ",
   "<em>Keine verwertbaren Felder.</em>": "<em>Žádná použitelná pole.</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "API klíč je neplatný nebo byl poskytovatelem odmítnut.",
@@ -4857,7 +4965,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 Sbírka",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Sbírka",
 },
-"ru": {  "% verbleibend": "% осталось",
+"ru": {
+  "Nur für Administratoren.": "Только для администраторов.",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "Слишком много запросов — подождите немного и попробуйте снова.",
+  "Bild zu groß (max. 8 MB).": "Изображение слишком большое (макс. 8 МБ).",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "Неподдерживаемый формат изображения (только PNG, JPEG, WebP).",
+  "Änderungen verwerfen?": "Отменить изменения?",
+  "Verwerfen": "Отменить",  "% verbleibend": "% осталось",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(Настройки → Приложения → Home Assistant → Разрешения → Камера). ",
   "<em>Keine verwertbaren Felder.</em>": "<em>Нет подходящих полей.</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "API-ключ недействителен или отклонён провайдером.",
@@ -5126,7 +5240,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 Коллекция",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Коллекция",
 },
-"uk": {  "% verbleibend": "% залишилось",
+"uk": {
+  "Nur für Administratoren.": "Лише для адміністраторів.",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "Забагато запитів — зачекайте трохи і спробуйте ще раз.",
+  "Bild zu groß (max. 8 MB).": "Зображення завелике (макс. 8 МБ).",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "Непідтримуваний формат зображення (лише PNG, JPEG, WebP).",
+  "Änderungen verwerfen?": "Скасувати зміни?",
+  "Verwerfen": "Скасувати",  "% verbleibend": "% залишилось",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(Налаштування → Програми → Home Assistant → Дозволи → Камера). ",
   "<em>Keine verwertbaren Felder.</em>": "<em>Немає придатних полів.</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "API-ключ недійсний або відхилений провайдером.",
@@ -5395,7 +5515,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 Колекція",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Колекція",
 },
-"hu": {  "% verbleibend": "% maradt",
+"hu": {
+  "Nur für Administratoren.": "Csak adminisztrátorok.",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "Túl sok kérés — kérjük, várjon egy pillanatot, majd próbálja újra.",
+  "Bild zu groß (max. 8 MB).": "A kép túl nagy (max. 8 MB).",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "Nem támogatott képformátum (csak PNG, JPEG, WebP).",
+  "Änderungen verwerfen?": "Elveted a módosításokat?",
+  "Verwerfen": "Elvetés",  "% verbleibend": "% maradt",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(Beállítások → Alkalmazások → Home Assistant → Engedélyek → Kamera). ",
   "<em>Keine verwertbaren Felder.</em>": "<em>Nincs használható mező.</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "Az API-kulcs érvénytelen vagy a szolgáltató elutasította.",
@@ -5664,7 +5790,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 Gyűjtemény",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Gyűjtemény",
 },
-"ca": {  "% verbleibend": "% restant",
+"ca": {
+  "Nur für Administratoren.": "Només administradors.",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "Massa sol·licituds: espereu un moment i torneu-ho a provar.",
+  "Bild zu groß (max. 8 MB).": "La imatge és massa gran (màx. 8 MB).",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "Format d'imatge no compatible (només PNG, JPEG, WebP).",
+  "Änderungen verwerfen?": "Descartar els canvis?",
+  "Verwerfen": "Descarta",  "% verbleibend": "% restant",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(Configuració → Aplicacions → Home Assistant → Permisos → Càmera). ",
   "<em>Keine verwertbaren Felder.</em>": "<em>No hi ha camps utilitzables.</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "La clau API no és vàlida o el proveïdor l'ha rebutjada.",
@@ -5933,7 +6065,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 Col·lecció",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Col·lecció",
 },
-"el": {  "% verbleibend": "% απομένει",
+"el": {
+  "Nur für Administratoren.": "Μόνο για διαχειριστές.",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "Πάρα πολλά αιτήματα — περιμένετε λίγο και δοκιμάστε ξανά.",
+  "Bild zu groß (max. 8 MB).": "Η εικόνα είναι πολύ μεγάλη (μέγ. 8 MB).",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "Μη υποστηριζόμενη μορφή εικόνας (μόνο PNG, JPEG, WebP).",
+  "Änderungen verwerfen?": "Απόρριψη αλλαγών;",
+  "Verwerfen": "Απόρριψη",  "% verbleibend": "% απομένει",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(Ρυθμίσεις → Εφαρμογές → Home Assistant → Άδειες → Κάμερα). ",
   "<em>Keine verwertbaren Felder.</em>": "<em>Χωρίς χρησιμοποιήσιμα πεδία.</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "Το κλειδί API δεν είναι έγκυρο ή απορρίφθηκε από τον πάροχο.",
@@ -6202,7 +6340,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 Συλλογή",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Συλλογή",
 },
-"id": {  "% verbleibend": "% tersisa",
+"id": {
+  "Nur für Administratoren.": "Hanya administrator.",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "Terlalu banyak permintaan — tunggu sebentar dan coba lagi.",
+  "Bild zu groß (max. 8 MB).": "Gambar terlalu besar (maks. 8 MB).",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "Format gambar tidak didukung (hanya PNG, JPEG, WebP).",
+  "Änderungen verwerfen?": "Buang perubahan?",
+  "Verwerfen": "Buang",  "% verbleibend": "% tersisa",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(Pengaturan → Aplikasi → Home Assistant → Izin → Kamera). ",
   "<em>Keine verwertbaren Felder.</em>": "<em>Tidak ada kolom yang dapat digunakan.</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "Kunci API tidak valid atau ditolak oleh penyedia.",
@@ -6471,7 +6615,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 Koleksi",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Koleksi",
 },
-"vi": {  "% verbleibend": "% còn lại",
+"vi": {
+  "Nur für Administratoren.": "Chỉ dành cho quản trị viên.",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "Quá nhiều yêu cầu — vui lòng đợi một lát rồi thử lại.",
+  "Bild zu groß (max. 8 MB).": "Hình ảnh quá lớn (tối đa 8 MB).",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "Định dạng hình ảnh không được hỗ trợ (chỉ PNG, JPEG, WebP).",
+  "Änderungen verwerfen?": "Hủy các thay đổi?",
+  "Verwerfen": "Hủy",  "% verbleibend": "% còn lại",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(Cài đặt → Ứng dụng → Home Assistant → Quyền → Máy ảnh). ",
   "<em>Keine verwertbaren Felder.</em>": "<em>Không có trường nào khả dụng.</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "Khóa API không hợp lệ hoặc bị nhà cung cấp từ chối.",
@@ -6740,7 +6890,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 Bộ sưu tập",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — Bộ sưu tập",
 },
-"th": {  "% verbleibend": "% คงเหลือ",
+"th": {
+  "Nur für Administratoren.": "สำหรับผู้ดูแลระบบเท่านั้น",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "มีคำขอมากเกินไป — โปรดรอสักครู่แล้วลองอีกครั้ง",
+  "Bild zu groß (max. 8 MB).": "รูปภาพใหญ่เกินไป (สูงสุด 8 MB)",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "รูปแบบรูปภาพที่ไม่รองรับ (เฉพาะ PNG, JPEG, WebP)",
+  "Änderungen verwerfen?": "ยกเลิกการเปลี่ยนแปลง?",
+  "Verwerfen": "ยกเลิก",  "% verbleibend": "% คงเหลือ",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(การตั้งค่า → แอป → Home Assistant → การอนุญาต → กล้อง). ",
   "<em>Keine verwertbaren Felder.</em>": "<em>ไม่มีฟิลด์ที่ใช้งานได้</em>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "คีย์ API ไม่ถูกต้องหรือถูกปฏิเสธโดยผู้ให้บริการ",
@@ -7009,7 +7165,13 @@ const CARD_I18N = {
   "🥃 Sammlung": "🥃 คอลเลกชัน",
   "🥃 WhiskyDB — Sammlung": "🥃 WhiskyDB — คอลเลกชัน",
 },
-"hi": {  "% verbleibend": "% शेश",
+"hi": {
+  "Nur für Administratoren.": "सिरf प्रशासकोन के लिये",
+  "Zu viele Anfragen — bitte kurz warten und erneut versuchen.": "बहुत सारे अनुरोध — क्रिप्य थोदि देर रुको और फिर कोशिश करेन",
+  "Bild zu groß (max. 8 MB).": "चित्र बहुत बदि है (अधिकतम 8 ंB)",
+  "Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP).": "असमर्थित चित्र fओर्मत (केवल PणG, JPEG, WएबP)",
+  "Änderungen verwerfen?": "क्य बद्लाव त्यग देन?",
+  "Verwerfen": "त्यग देन",  "% verbleibend": "% शेश",
   "(Einstellungen → Apps → Home Assistant → Berechtigungen → Kamera). ": "(सेतिन्ग्स → अप्प्स → ःओमे Aस्सिस्तन्त → अधिकार → कामेरा). ",
   "<em>Keine verwertbaren Felder.</em>": "<एम>कोई उपयोगि खेत्र नहेएन.</एम>",
   "API-Key ungültig oder vom Anbieter abgelehnt.": "API कुन्जि अमान्य य प्रदाता द्वार अस्विक्रित.",
@@ -7629,6 +7791,16 @@ function escapeHtml(s) {
 function safeUrl(u) {
   const str = String(u == null ? "" : u).trim();
   return /^https:\/\//i.test(str) ? str : "";
+}
+
+// v2.8.5: swipe-to-dismiss decision — upward swipe past ~100 px, or a fast
+// flick (>= ~40 px with velocity > 0.4 px/ms). Returns true = dismiss.
+function swipeDismissDecision(dyUp, durationMs) {
+  const dy = Number(dyUp) || 0;
+  const dt = Number(durationMs) || 0;
+  if (dy > 100) return true;
+  if (dy >= 40 && dt > 0 && dy / dt > 0.4) return true;
+  return false;
 }
 
 const STATUS_ORDER = ["sealed", "opened", "finished"];
@@ -8502,15 +8674,122 @@ class WhiskyCard extends HTMLElement {
     this._closeModal();
     const overlay = document.createElement("div");
     overlay.className = "wc-overlay";
-    overlay.innerHTML = `<style>${MODAL_CSS}</style><div class="wc-modal-box">${html}</div>`;
-    overlay.addEventListener("click", (e) => { if (e.target === overlay) this._closeModal(); });
+    overlay.setAttribute("lang", CARD_LANG || "de"); // hyphens: auto follows card language
+    overlay.innerHTML = `<style>${MODAL_CSS}</style><div class="wc-modal-box" role="dialog" aria-modal="true">${html}</div>`;
+    const box = overlay.querySelector(".wc-modal-box");
+
+    // v2.8.5: every modal gets the same close affordances — X button, ESC,
+    // swipe-up, backdrop click. Forms with unsaved changes ask first.
+    const isForm = /<form[\s>]/.test(html);
+    const state = { dirty: false, startY: null, lastY: 0, startT: 0 };
+
+    const xBtn = document.createElement("button");
+    xBtn.type = "button";
+    xBtn.className = "wc-modal-x";
+    xBtn.setAttribute("aria-label", tr("Schließen"));
+    xBtn.title = tr("Schließen");
+    xBtn.textContent = "\u2715";
+    xBtn.addEventListener("click", () => this._requestClose(overlay));
+    box.prepend(xBtn);
+
+    const onKey = (e) => {
+      if (e && e.key === "Escape") { e.stopPropagation(); this._requestClose(overlay); }
+    };
+    document.addEventListener("keydown", onKey);
+
+    const onDirty = () => { state.dirty = true; };
+    box.addEventListener("change", onDirty);
+    box.addEventListener("input", onDirty);
+
+    // swipe-to-dismiss: vertical upward drag, box follows the finger (Y only)
+    const onTouchStart = (e) => {
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      state.startY = t.clientY; state.lastY = t.clientY; state.startT = Date.now();
+    };
+    const onTouchMove = (e) => {
+      if (state.startY === null) return;
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      const dy = state.startY - t.clientY; // upward = positive
+      if (dy > 0) {
+        box.style.transition = "none";
+        box.style.transform = `translate3d(0, ${-dy}px, 0)`;
+        state.lastY = t.clientY;
+      }
+    };
+    const onTouchEnd = () => {
+      if (state.startY === null) return;
+      const dy = state.startY - state.lastY;
+      const dt = Date.now() - state.startT;
+      if (swipeDismissDecision(dy, dt)) {
+        box.style.transition = "transform .18s ease-out";
+        box.style.transform = "translate3d(0, -120%, 0)";
+        setTimeout(() => this._requestClose(overlay), 180);
+      } else {
+        box.style.transition = "transform .18s ease-out";
+        box.style.transform = "translate3d(0, 0, 0)"; // snap back
+      }
+      state.startY = null;
+    };
+    overlay.addEventListener("touchstart", onTouchStart, { passive: true });
+    overlay.addEventListener("touchmove", onTouchMove, { passive: true });
+    overlay.addEventListener("touchend", onTouchEnd);
+
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) this._requestClose(overlay); });
+
+    overlay._wcCleanup = () => {
+      document.removeEventListener("keydown", onKey);
+      box.removeEventListener("change", onDirty);
+      box.removeEventListener("input", onDirty);
+      overlay.removeEventListener("touchstart", onTouchStart);
+      overlay.removeEventListener("touchmove", onTouchMove);
+      overlay.removeEventListener("touchend", onTouchEnd);
+    };
+    overlay._wcDirty = () => isForm && state.dirty;
+
     document.body.appendChild(overlay);
     this._overlay = overlay;
-    return overlay.querySelector(".wc-modal-box");
+    return box;
+  }
+
+  // v2.8.5: close funnel — forms with unsaved changes get a confirm bar first.
+  _requestClose(overlay) {
+    overlay = overlay || this._overlay;
+    if (!overlay) return;
+    if (overlay._wcDirty && overlay._wcDirty()) {
+      const box = overlay.querySelector(".wc-modal-box");
+      if (box && !box.querySelector(".wc-modal-confirm")) {
+        const bar = document.createElement("div");
+        bar.className = "wc-modal-confirm";
+        bar.innerHTML = `<span>${escapeHtml(tr("Änderungen verwerfen?"))}</span>`;
+        const bDiscard = document.createElement("button");
+        bDiscard.type = "button";
+        bDiscard.className = "wc-btn wc-btn-danger";
+        bDiscard.textContent = tr("Verwerfen");
+        bDiscard.addEventListener("click", () => this._closeModal());
+        const bCancel = document.createElement("button");
+        bCancel.type = "button";
+        bCancel.className = "wc-btn";
+        bCancel.textContent = tr("Abbrechen");
+        bCancel.addEventListener("click", () => { bar.remove(); });
+        bar.appendChild(bDiscard);
+        bar.appendChild(bCancel);
+        box.appendChild(bar);
+      }
+      return;
+    }
+    this._closeModal();
   }
 
   _closeModal() {
-    if (this._overlay) { this._overlay.remove(); this._overlay = null; }
+    if (this._overlay) {
+      // v2.8.5: remove all listeners (no leaks), then hand focus back to the card
+      if (this._overlay._wcCleanup) this._overlay._wcCleanup();
+      this._overlay.remove();
+      this._overlay = null;
+      if (typeof this.focus === "function") this.focus();
+    }
   }
 
   // ── Detail view ────────────────────────────────────────────────────────────
@@ -9429,7 +9708,21 @@ const MODAL_CSS = `
     font-family: var(--paper-font-body1_-_font-family, sans-serif);
     border-top: 4px solid #d97706;
   }
-  .wc-modal-title { margin: 0 0 12px; font-size: 1.2em; }
+  .wc-modal-box { position: relative; }
+  .wc-modal-title { margin: 0 0 12px; font-size: 1.2em; padding-right: 34px; }
+  /* v2.8.5: generic X close button top right in every modal */
+  .wc-modal-x {
+    position: absolute; top: 8px; right: 10px; z-index: 2;
+    border: none; background: transparent; color: inherit; opacity: .7;
+    font-size: 1.05em; line-height: 1; padding: 6px 9px; border-radius: 8px; cursor: pointer;
+  }
+  .wc-modal-x:hover, .wc-modal-x:focus-visible { opacity: 1; background: rgba(127,127,127,.15); }
+  /* v2.8.5: dirty-confirm bar at the bottom of form modals */
+  .wc-modal-confirm {
+    display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap;
+    margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--divider-color, #ddd);
+    font-size: .9em; position: sticky; bottom: 0; background: var(--card-background-color, #fff);
+  }
   .wc-section { border: 1px solid var(--divider-color, #ddd); border-radius: 10px; margin-bottom: 12px; padding: 10px 14px; }
   .wc-section legend { font-weight: 600; padding: 0 6px; color: #b45309; }
   .wc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
@@ -9462,8 +9755,9 @@ const MODAL_CSS = `
   }
   .wc-detail-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .wc-detail-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .wc-detail-img { width: 100%; max-height: 320px; object-fit: contain; border-radius: 10px; margin: 10px 0; display: block; background: var(--divider-color, #eee); }
-  .wc-detail-figure { margin: 0; }
+  /* v2.8.5 responsive: image hugs its content (cap 280px, centered), no wide gray box on mobile */
+  .wc-detail-img { width: auto; max-width: min(100%, 280px); height: auto; max-height: 320px; object-fit: contain; border-radius: 10px; margin: 10px auto; display: block; }
+  .wc-detail-figure { margin: 0; text-align: center; }
   .wc-detail-figcaption { font-size: .78em; opacity: .7; text-align: center; margin: -4px 0 8px; }
   .wc-detail-img-placeholder {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
@@ -9490,9 +9784,16 @@ const MODAL_CSS = `
   .wc-slot-remaining-label { display: flex; align-items: center; gap: 6px; opacity: .85; }
   .wc-slot-remaining-input { width: 4.5em; padding: 3px 6px; }
   .wc-slot-remaining-save { padding: 3px 10px; font-size: .85em; }
-  .wc-detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: .88em; }
+  .wc-detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: .88em; overflow-wrap: anywhere; }
   .wc-detail-label { opacity: .7; }
-  .wc-detail-value { text-align: right; }
+  /* v2.8.5 responsive: long values (notes, URLs, shop names) wrap cleanly, max line length ~65ch */
+  .wc-detail-value { text-align: right; overflow-wrap: anywhere; white-space: pre-wrap; max-width: 65ch; }
+  .wc-field, .wc-slot, .wc-stat-bar-row, .wc-recog-row { overflow-wrap: anywhere; }
+  .wc-modal-box { hyphens: auto; }
+  @media (max-width: 480px) {
+    .wc-modal-box { max-height: 92vh; padding: 16px 14px; }
+    .wc-detail-value { max-width: 100%; }
+  }
   .wc-stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin: 14px 0; }
   .wc-stat-tile {
     border: 1px solid var(--divider-color, #ddd); border-radius: 10px; padding: 10px; text-align: center;
@@ -9534,7 +9835,7 @@ if (typeof module !== "undefined" && module.exports) {
     whiskyTastingAggregate, sortTastings, filterTastings, possessionKind,
     dramPrice, valueStats, fmtNum, fmtDate, fmtMoney, convertToBase, _cardSetLocaleContext, _cardLangTag,
     _setCardLang: (l) => { CARD_LANG = l; }, _getCardLang: () => CARD_LANG,
-    safeUrl, escapeHtml,
+    safeUrl, escapeHtml, swipeDismissDecision,
     WISHLIST_VALUES, WISHLIST_LABELS, whiskyKeyOf, effectiveVerdicts,
     wishlistOverview, wishlistOverviewHTML, buildResearchFillPayload,
   };

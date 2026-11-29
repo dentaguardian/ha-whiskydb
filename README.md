@@ -242,6 +242,25 @@ Example response:
 
 `error` is `null` on success; on failure the fields stay `null` (never guessed).
 
+## What changed in v2.8.5 — modal close overhaul + responsive fixes (card 1.9.2)
+
+- **Every popup can now be closed easily**: generic ✕ button top-right in the
+  modal header (one implementation in `_openModal`, all modals get it), ESC key,
+  swipe-up-to-dismiss (box follows the finger, dismisses past ~100 px or a fast
+  flick, snaps back below the threshold), and the existing backdrop click.
+  All listeners are removed in `_closeModal` (no leaks); focus returns to the card.
+- **Dirty-confirm for forms**: whisky/tasting add-edit forms with unsaved changes
+  (change/input tracked) show "Discard changes?" with **Discard** / **Cancel**
+  instead of closing silently; read-only views (whisky/tasting detail, statistics)
+  close immediately. New i18n keys in all 27 card languages.
+- **Responsive fixes for narrow screens** (notes & media in the detail view, found
+  on iPhone): detail image now hugs its content (`max-width: min(100%, 280px)`,
+  centered, no wide gray box), long text values wrap with `overflow-wrap: anywhere`
+  + `white-space: pre-wrap` (max ~65ch line length), `hyphens: auto` follows the
+  card language via the modal's `lang` attribute.
+- Found during the first real-user test with Laura — thank you!
+- manifest 2.8.5, card 1.9.2 (cache buster `?v=2.8.5`)
+
 ## What changed in v2.8.4
 
 - **Stage-2 fix (HTTP 422 extra_forbidden on `temperature`)**: the Conversations

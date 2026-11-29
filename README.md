@@ -242,6 +242,36 @@ Example response:
 
 `error` is `null` on success; on failure the fields stay `null` (never guessed).
 
+## What changed in v2.8.2 — Security hardening (audit findings S1–S7)
+
+- **S1 (critical) — XSS in the card closed**: every interpolation into `innerHTML`
+  is now escaped (`escapeHtml`); the recognition panel escapes KI-controlled
+  `f.key`/`f.value` (text AND the `data-value` attribute with full `& < > " '`
+  escaping) and looks up form fields via `dataset` instead of a CSS selector
+  built from KI data; form inputs/textareas escape their `value`/`current`.
+  Toasts use `textContent`, `alert`/`confirm` are text-only. Regression test:
+  a payload bottle (`<img src=x onerror=…>`) renders without executing.
+- **S2 (critical) — KI WebSocket commands are admin-only + rate-limited**:
+  `analyze_photo`, `search_whisky`, `research_whisky` and the
+  `research_missing` service now require an admin user and are limited to
+  10 calls / 60 s per instance (token bucket), answered with clean error codes
+  (`admin_required`, `rate_limited`) instead of exceptions. `get_data` /
+  `subscribe_updates` stay open for all HA users — **note: the whole collection
+  is visible to every Home Assistant user of the instance.**
+- **S3 — input limits for `analyze_photo`**: max 8 MB base64 (~6 MB image),
+  mime whitelist PNG/JPEG/WebP; violations answered with `image_too_large` /
+  `unsupported_mime`.
+- **S4 — URL schema validation**: `image_url`, `label_image_url`,
+  `external_url`, `current_value_source_url`, `whiskybase_url` are only stored
+  as `https://` (rejected with a validation error on write; legacy data is
+  ignored on load, never crashes; the card additionally renders img/link
+  targets only via `safeUrl()`). The backend NEVER fetches these URLs
+  server-side (no SSRF window).
+- **S5 — plausibility bound**: `current_value` above 1,000,000 is rejected
+  (service) resp. set to null (AI research / card form).
+- **S6/S7 — docs**: see the Security section below.
+- manifest 2.8.2, card 1.9.1 (new cache buster `?v=2.8.2`)
+
 ## What changed in v2.8.1
 
 - **Stage-2 research on the Conversations API** (fix for live log `agent create HTTP 403 … code 3000`): the `POST /v1/agents` agent creation is removed completely. The market-value/label research now calls `POST /v1/conversations` directly with inline `tools: [{"type": "web_search"}]`, `store: false` — still exactly ONE billed web search per research action. The chat-completions fallback without tools (fields null instead of hallucination) is unchanged as the last stage.
@@ -350,6 +380,28 @@ The repository was internationalized to English:
   **Update any templates or automations that read these attributes.**
 - New installations get English default names ("Collection", "Rack 1");
   existing data is untouched.
+
+## Security
+
+WhiskyDB treats AI answers and uploaded photos as **untrusted input**:
+
+- **No eval/exec/pickle/subprocess, no `yaml.load`, no SQL** — storage is a
+  plain JSON file (`whiskydb_data.json`); no `verify=False`, no insecure SSL.
+- **XSS**: the Lovelace card escapes all dynamic values in HTML (`escapeHtml`),
+  uses `textContent` for toasts; KI result fields are escaped in text and
+  attribute contexts. The API key is never logged and lives only in the HA
+  config entry (standard).
+- **Prompt injection**: AI responses are parsed as strict JSON, validated
+  (date format, ISO-4217, URL scheme, plausibility bounds), escaped in the UI
+  and never executed server-side. Prices without a verifiable source stay
+  `null` — never guessed.
+- **Access**: KI WebSocket commands and `research_missing` are admin-only and
+  rate-limited (paid API calls). `get_data` is readable by all HA users of the
+  instance — the collection is visible to every account; restrict access
+  accordingly. **The API key is stored in Home Assistant's config storage
+  (`.storage`, unencrypted) — protect your backups.**
+- **URLs**: only `https://` is stored/rendered for images and external links;
+  the backend never fetches stored URLs server-side.
 
 ## Attribution
 

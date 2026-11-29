@@ -9,7 +9,7 @@
 // can be tested with Node (see tests/), without a browser or HA.
 
 const DOMAIN = "whiskydb";
-const VERSION = "1.9.0";
+const VERSION = "1.9.1";
 
 // ── i18n: multilingual UI (German source strings) ──
 // Language dictionaries: German source string -> translation.
@@ -7398,6 +7398,11 @@ const ERROR_MESSAGES = {
   no_model: tr("Kein Modell mit diesem API-Key erreichbar."),
   truncated: tr("Antwort abgeschnitten — bitte mit einem schärferen Foto erneut versuchen."),
   parse_error: tr("Antwort der KI nicht lesbar — bitte erneut versuchen."),
+  // v2.8.2 (S2/S3): admin-only KI commands, rate limit, image limits
+  admin_required: tr("Nur für Administratoren."),
+  rate_limited: tr("Zu viele Anfragen — bitte kurz warten und erneut versuchen."),
+  image_too_large: tr("Bild zu groß (max. 8 MB)."),
+  unsupported_mime: tr("Nicht unterstütztes Bildformat (nur PNG, JPEG, WebP)."),
 };
 
 // ── Form fields, grouped by section ─────────────────────────────────────────
@@ -7561,7 +7566,8 @@ function buildWhiskyPayload(raw) {
       payload[key] = !!v;
     } else if (NUMBER_FIELDS.has(key)) {
       const n = numberOrUndefined(v);
-      if (n !== undefined) payload[key] = n;
+      // v2.8.2 (S5): plausibility bound — no market value above 1,000,000
+      if (n !== undefined && !(key === "current_value" && n > 1000000)) payload[key] = n;
     } else if (v !== undefined && v !== null && String(v).trim() !== "") {
       payload[key] = String(v).trim();
     }
@@ -7616,6 +7622,13 @@ function escapeHtml(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => (
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
   ));
+}
+
+// v2.8.2 (S4, defense in depth): only https:// URLs become img/link targets.
+// The backend already rejects non-https on write; legacy data is blanked here.
+function safeUrl(u) {
+  const str = String(u == null ? "" : u).trim();
+  return /^https:\/\//i.test(str) ? str : "";
 }
 
 const STATUS_ORDER = ["sealed", "opened", "finished"];
@@ -7902,7 +7915,8 @@ function buildResearchFillPayload(w, result) {
   const payload = {};
   let filled = 0;
   if (w && !String(w.current_value_source || "").trim() &&
-      result && result.current_value && result.current_value_source) {
+      result && result.current_value && result.current_value_source &&
+      Number(result.current_value) <= 1000000) {  // v2.8.2 (S5): plausibility bound
     payload.current_value = result.current_value;
     payload.current_value_source = result.current_value_source;
     payload.current_value_date = result.current_value_date || new Date().toISOString().slice(0, 10);
@@ -7963,7 +7977,7 @@ function tileHTML(w, tastings) {
   const line2 = metaLine([meta.age ? `${meta.age} ${tr("Jahre")}` : null, meta.abv ? `${meta.abv} %` : null]);
   const tileImg = w.label_image_url || w.image_url || "";
   const img = tileImg
-    ? `<img class="wc-tile-img" src="${escapeHtml(tileImg)}" alt="" />`
+    ? `<img class="wc-tile-img" src="${escapeHtml(safeUrl(tileImg))}" alt="" />`
     : `<div class="wc-tile-img wc-tile-img-placeholder">🥃</div>`;
   const badge = whiskyScoreBadge(w, tastings);
   return `
@@ -8006,7 +8020,7 @@ function finishedRowHTML(entry, cellars, tastings) {
   const kind = possessionKind(w, cellars);
   const kindLabel = kind === "sample" ? tr("Sample") : tr("Flasche");
   const img = w.image_url
-    ? `<img class="wc-fin-img" src="${escapeHtml(w.image_url)}" alt="" />`
+    ? `<img class="wc-fin-img" src="${escapeHtml(safeUrl(w.image_url))}" alt="" />`
     : `<div class="wc-fin-img wc-fin-img-placeholder">🥃</div>`;
   const badge = whiskyScoreBadge(w, tastings);
   return `
@@ -8531,7 +8545,7 @@ class WhiskyCard extends HTMLElement {
       </fieldset>` : "";
     // Label image big in the detail view (v2.5.0): label_image_url preferred,
     // image_url as fallback, clean placeholder when neither is set.
-    const detailImg = w.label_image_url || w.image_url || "";
+    const detailImg = safeUrl(w.label_image_url) || safeUrl(w.image_url) || "";
     const img = detailImg
       ? `<figure class="wc-detail-figure"><img class="wc-detail-img" src="${escapeHtml(detailImg)}" alt="${escapeHtml(tr("Etikett"))}" />${w.label_image_url ? `<figcaption class="wc-detail-figcaption">${tr("Etikett")}</figcaption>` : ""}</figure>`
       : `<div class="wc-detail-img wc-detail-img-placeholder" role="img" aria-label="${escapeHtml(tr("Kein Bild hinterlegt"))}">🥃<span>${tr("Kein Bild hinterlegt")}</span></div>`;
@@ -8745,7 +8759,7 @@ class WhiskyCard extends HTMLElement {
       if (f.type === "select") {
         const labels = f.optionLabels || {};
         const opts = f.options.map((o) =>
-          `<option value="${o}" ${String(current) === o ? "selected" : ""}>${labels[o] || o}</option>`
+          `<option value="${escapeHtml(o)}" ${String(current) === o ? "selected" : ""}>${escapeHtml(labels[o] || o)}</option>`
         ).join("");
         return `<label class="wc-field"><span>${f.label}</span>
           <select id="${id}" data-key="${f.key}"><option value="">—</option>${opts}</select></label>`;
@@ -8761,7 +8775,7 @@ class WhiskyCard extends HTMLElement {
       }
       if (f.type === "textarea") {
         return `<label class="wc-field wc-field-wide"><span>${f.label}</span>
-          <textarea id="${id}" data-key="${f.key}" rows="2">${current || ""}</textarea></label>`;
+          <textarea id="${id}" data-key="${f.key}" rows="2">${escapeHtml(String(current == null ? "" : current))}</textarea></label>`;
       }
       if (f.type === "checkbox") {
         return `<label class="wc-field wc-field-checkbox">
@@ -8772,7 +8786,7 @@ class WhiskyCard extends HTMLElement {
       return `<label class="wc-field"><span>${f.label}</span>
         <input type="${f.type}" id="${id}" data-key="${f.key}" ${listAttr}
           step="${f.step || ""}" min="${f.min || ""}" max="${f.max || ""}"
-          placeholder="${f.placeholder || ""}" value="${current === 0 ? 0 : (current || "")}" /></label>`;
+          placeholder="${escapeHtml(f.placeholder || "")}" value="${escapeHtml(current === 0 ? 0 : (current || ""))}" /></label>`;
     };
     const sectionsHTML = [...sections, ...extra].map((s) => `
       <fieldset class="wc-section">
@@ -8868,7 +8882,7 @@ class WhiskyCard extends HTMLElement {
     const sourceOptions = TASTING_SOURCES.map((s) => `<option value="${s}" ${t.source === s ? "selected" : ""}>${escapeHtml(TASTING_SOURCE_LABELS[s])}</option>`).join("");
     const scoreInputs = SCORE_DIMS.map((d) => `
             <label class="wc-field"><span>${d.label}</span>
-              <input type="number" id="wc-t-${d.key}" step="0.25" min="0" max="5" value="${t[d.key] !== null && t[d.key] !== undefined ? t[d.key] : ""}" /></label>`).join("");
+              <input type="number" id="wc-t-${d.key}" step="0.25" min="0" max="5" value="${escapeHtml(t[d.key] !== null && t[d.key] !== undefined ? t[d.key] : "")}" /></label>`).join("");
     const val = (k) => (t[k] !== undefined && t[k] !== null ? String(t[k]) : "");
     const sel = (id, v) => v; // selects are pre-selected via the option markup above
     return `
@@ -8906,11 +8920,11 @@ class WhiskyCard extends HTMLElement {
               <input type="checkbox" id="wc-t-water" ${t.water ? "checked" : ""} />
               <span>${tr("Wasser dazu")}</span></label>
             <label class="wc-field"><span>${tr("Wie lange offen (Min.)")}</span>
-              <input type="number" id="wc-t-opened" min="0" step="1" value="${val("opened_minutes")}" /></label>
+              <input type="number" id="wc-t-opened" min="0" step="1" value="${escapeHtml(String(val("opened_minutes") == null ? "" : val("opened_minutes")))}" /></label>
             <label class="wc-field"><span>${tr("Wiederkauf")}</span>
               <select id="wc-t-wishlist"><option value="">—</option>${WISHLIST_VALUES.map((v) => `<option value="${v}" ${t.wishlist === v ? "selected" : ""}>${escapeHtml(WISHLIST_LABELS[v])}</option>`).join("")}</select></label>
             <label class="wc-field"><span>${tr("Preislimit (€)")}</span>
-              <input type="number" id="wc-t-wishlist-price" step="0.01" min="0" value="${val("wishlist_price")}" /></label>
+              <input type="number" id="wc-t-wishlist-price" step="0.01" min="0" value="${escapeHtml(String(val("wishlist_price") == null ? "" : val("wishlist_price")))}" /></label>
           </div>
         </fieldset>
         <fieldset class="wc-section">
@@ -8934,7 +8948,7 @@ class WhiskyCard extends HTMLElement {
           <legend>${tr("Offizielle/externe Noten (blind — erst per Aufdecken sichtbar)")}</legend>
           <div class="wc-grid">
             <label class="wc-field"><span>${tr("Offizielle Bewertung (/5)")}</span>
-              <input type="number" id="wc-t-official-rating" step="0.25" min="0" max="5" value="${val("official_rating")}" /></label>
+              <input type="number" id="wc-t-official-rating" step="0.25" min="0" max="5" value="${escapeHtml(String(val("official_rating") == null ? "" : val("official_rating")))}" /></label>
             <label class="wc-field wc-field-wide"><span>${tr("Offizielle/externe Noten")}</span>
               <textarea id="wc-t-official-notes" rows="3">${escapeHtml(val("official_notes"))}</textarea></label>
           </div>
@@ -9252,13 +9266,13 @@ class WhiskyCard extends HTMLElement {
     const globalConf = confidenceTier(result.confidence_score);
     const rows = fields.map((f) => {
       const tier = confidenceTier(f.confidence);
-      const currentEl = formEl && formEl.querySelector(`[data-key="${f.key}"]`);
+      const currentEl = formEl && [...formEl.querySelectorAll("[data-key]")].find((el) => el.dataset.key === f.key);
       const alreadyFilled = currentEl && (currentEl.type === "checkbox" ? currentEl.checked : String(currentEl.value || "").trim() !== "");
       return `
         <label class="wc-recog-row">
-          <input type="checkbox" class="wc-recog-check" data-key="${f.key}" data-value="${String(f.value).replace(/"/g, "&quot;")}" ${alreadyFilled ? "" : "checked"} />
-          <span class="wc-recog-field">${f.key}</span>
-          <span class="wc-recog-value">${f.value}</span>
+          <input type="checkbox" class="wc-recog-check" data-key="${f.key}" data-value="${escapeHtml(String(f.value))}" ${alreadyFilled ? "" : "checked"} />
+          <span class="wc-recog-field">${escapeHtml(String(f.key))}</span>
+          <span class="wc-recog-value">${escapeHtml(String(f.value))}</span>
           <span class="wc-conf-badge ${tier.cls}">${tier.label}</span>
         </label>`;
     }).join("");
@@ -9279,7 +9293,7 @@ class WhiskyCard extends HTMLElement {
     const applySelected = (silent) => {
       const selected = [...panel.querySelectorAll(".wc-recog-check:checked")].map((c) => c.dataset.key);
       for (const key of selected) {
-        const el = formEl && formEl.querySelector(`[data-key="${key}"]`);
+        const el = formEl && [...formEl.querySelectorAll("[data-key]")].find((x) => x.dataset.key === key);
         if (!el) continue;
         const value = result[key];
         if (TRI_FIELDS.has(key)) el.value = triStateFromValue(value);
@@ -9520,6 +9534,7 @@ if (typeof module !== "undefined" && module.exports) {
     whiskyTastingAggregate, sortTastings, filterTastings, possessionKind,
     dramPrice, valueStats, fmtNum, fmtDate, fmtMoney, convertToBase, _cardSetLocaleContext, _cardLangTag,
     _setCardLang: (l) => { CARD_LANG = l; }, _getCardLang: () => CARD_LANG,
+    safeUrl, escapeHtml,
     WISHLIST_VALUES, WISHLIST_LABELS, whiskyKeyOf, effectiveVerdicts,
     wishlistOverview, wishlistOverviewHTML, buildResearchFillPayload,
   };

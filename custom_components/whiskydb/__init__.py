@@ -16,6 +16,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import json
+import time
 import logging
 import math
 import os
@@ -181,6 +182,60 @@ COMMON_FIELDS = [
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
+# ── Security helpers (v2.8.2) ──────────────────────────────────────────────
+# S4: only https:// URLs are accepted for stored link/image fields
+# (no http mixed content, no data:/javascript:, no tracking pixels).
+_URL_FIELDS_COMMON = ("image_url", "label_image_url", "external_url", "current_value_source_url")
+_URL_FIELDS_META = ("whiskybase_url",)
+_HTTPS_URL_RE = re.compile(r"^https://[^\s]+$", re.IGNORECASE)
+
+
+def _check_https_field(container: dict, key: str, where: str) -> None:
+    """Raises HomeAssistantError when a stored URL field is not https://."""
+    val = str(container.get(key, "") or "").strip()
+    if val and not _HTTPS_URL_RE.match(val):
+        raise HomeAssistantError(
+            f"{where}: only https:// URLs are allowed for '{key}' — got '{val[:80]}'."
+        )
+
+
+def _validate_record_urls(record: dict) -> None:
+    for k in _URL_FIELDS_COMMON:
+        _check_https_field(record, k, "whisky")
+    meta = record.get("whisky_meta") or {}
+    for k in _URL_FIELDS_META:
+        _check_https_field(meta, k, "whisky_meta")
+
+
+# S2: token bucket per AI action (per instance), 10 calls / 60 s each
+_AI_RATE_BUCKETS: dict = {"photo": [], "research": []}
+
+
+def _rate_allow(bucket: str, limit: int = 10, window: float = 60.0) -> bool:
+    now = time.monotonic()
+    ts = _AI_RATE_BUCKETS.setdefault(bucket, [])
+    while ts and now - ts[0] > window:
+        ts.pop(0)
+    if len(ts) >= limit:
+        return False
+    ts.append(now)
+    return True
+
+
+def _ws_user_is_admin(connection) -> bool:
+    """S2: KI-WS-Commands are admin-only (they trigger paid API calls)."""
+    user = getattr(connection, "user", None)
+    return bool(user and getattr(user, "is_admin", False))
+
+
+# S3: analyze_photo input limits
+_MAX_IMAGE_B64 = 8_000_000  # ~8 MB base64 ≈ 6 MB image
+_ALLOWED_MIME = ("image/png", "image/jpeg", "image/webp")
+
+# S5: plausibility bound for market values
+MAX_CURRENT_VALUE = 1_000_000.0
+
+
 def _validate_value_fields(record: dict) -> None:
     """Enforces the market-value rule on a whisky record: a current_value > 0
     must carry a current_value_date (YYYY-MM-DD); source should name a regular
@@ -198,6 +253,9 @@ def _validate_value_fields(record: dict) -> None:
             "must be traceable to a research date.")
     if not _DATE_RE.match(date):
         raise HomeAssistantError(f"current_value_date must be YYYY-MM-DD, got '{date}'.")
+    # v2.8.2 (S5): plausibility bound — no market value above 1,000,000
+    if cv > MAX_CURRENT_VALUE:
+        raise HomeAssistantError(f"current_value above {MAX_CURRENT_VALUE:,.0f} is not plausible — rejected.")
 META_FIELDS = [
     "distillery", "bottler", "brand", "expression",
     "country", "region", "distillery_location",
@@ -936,15 +994,23 @@ def _map_research_fields(parsed: dict, base_currency: str = DEFAULT_BASE_CURRENC
     source = _clean_str_or_none(parsed.get("market_value_source"))
     # Quelle ist Pflicht: ohne verifizierbare Quellenangabe (Shop-Name) wird
     # der Preis auf null gesetzt — niemals raten.
-    current_value = round(mv, 2) if (mv is not None and mv > 0 and source) else None
+    # v2.8.2 (S5): Werte über der Plausibilitätsgrenze -> null statt Müll.
+    current_value = round(mv, 2) if (mv is not None and 0 < mv <= MAX_CURRENT_VALUE and source) else None
+    src_url = _clean_str_or_none(parsed.get("market_value_source_url")) if current_value else None
+    # v2.8.2 (S4): nur https://-Quell-URLs werden übernommen
+    if src_url and not _HTTPS_URL_RE.match(src_url):
+        src_url = None
+    label_url = _clean_str_or_none(parsed.get("label_image_url"))
+    if label_url and not _HTTPS_URL_RE.match(label_url):
+        label_url = None
     return {
         "current_value": current_value,
         "current_value_source": source if current_value else None,
-        "current_value_source_url": _clean_str_or_none(parsed.get("market_value_source_url")) if current_value else None,
+        "current_value_source_url": src_url,
         "current_value_date": datetime.now().strftime("%Y-%m-%d") if current_value else None,
         # v2.8.0: ISO-4217 currency of the price; missing -> base currency
         "currency": _clean_currency(parsed.get("market_value_currency"), base_currency) if current_value else None,
-        "label_image_url": _clean_str_or_none(parsed.get("label_image_url")),
+        "label_image_url": label_url,
     }
 
 
@@ -1393,6 +1459,20 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     })
     @websocket_api.async_response
     async def ws_analyze_photo(hass: HomeAssistant, connection, msg: dict) -> None:
+        # v2.8.2 (S2): KI commands are admin-only and rate-limited (paid API calls)
+        if not _ws_user_is_admin(connection):
+            connection.send_result(msg["id"], {"result": None, "error": "admin_required"})
+            return
+        if not _rate_allow("photo"):
+            connection.send_result(msg["id"], {"result": None, "error": "rate_limited"})
+            return
+        # v2.8.2 (S3): input limits for the image payload
+        if len(str(msg.get("image_b64") or "")) > _MAX_IMAGE_B64:
+            connection.send_result(msg["id"], {"result": None, "error": "image_too_large"})
+            return
+        if str(msg.get("mime_type") or "").lower() not in _ALLOWED_MIME:
+            connection.send_result(msg["id"], {"result": None, "error": "unsupported_mime"})
+            return
         gkey = hass.data[DOMAIN][entry.entry_id]["ai_key"]
         gbase = hass.data[DOMAIN][entry.entry_id]["ai_base_url"]
         gweb = hass.data[DOMAIN][entry.entry_id].get("ai_web_search", False)
@@ -1411,6 +1491,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     })
     @websocket_api.async_response
     async def ws_search_whisky(hass: HomeAssistant, connection, msg: dict) -> None:
+        # v2.8.2 (S2): admin-only + rate-limited
+        if not _ws_user_is_admin(connection):
+            connection.send_result(msg["id"], {"result": None, "error": "admin_required"})
+            return
+        if not _rate_allow("research"):
+            connection.send_result(msg["id"], {"result": None, "error": "rate_limited"})
+            return
         gkey = hass.data[DOMAIN][entry.entry_id]["ai_key"]
         gbase = hass.data[DOMAIN][entry.entry_id]["ai_base_url"]
         gweb = hass.data[DOMAIN][entry.entry_id].get("ai_web_search", False)
@@ -1440,6 +1527,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     })
     @websocket_api.async_response
     async def ws_research_whisky(hass: HomeAssistant, connection, msg: dict) -> None:
+        # v2.8.2 (S2): admin-only + rate-limited
+        if not _ws_user_is_admin(connection):
+            connection.send_result(msg["id"], {"result": None, "error": "admin_required"})
+            return
+        if not _rate_allow("research"):
+            connection.send_result(msg["id"], {"result": None, "error": "rate_limited"})
+            return
         gkey = hass.data[DOMAIN][entry.entry_id]["ai_key"]
         gbase = hass.data[DOMAIN][entry.entry_id]["ai_base_url"]
         gweb = hass.data[DOMAIN][entry.entry_id].get("ai_web_search", False)
@@ -1615,6 +1709,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         common = {k: call.data[k] for k in COMMON_FIELDS if k in call.data}
         record = _new_whisky_record(name, whisky_meta=meta, slots=slots, **common)
         _validate_value_fields(record)
+        _validate_record_urls(record)  # v2.8.2 (S4)
         d["whiskies"].append(record)
         await _persist(d)
         hass.bus.async_fire(f"{DOMAIN}_bottle_added", {"whisky_id": record["id"], "name": name})
@@ -1635,6 +1730,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             if k in call.data:
                 w["whisky_meta"][k] = call.data[k]
         _validate_value_fields(w)
+        _validate_record_urls(w)  # v2.8.2 (S4): only https:// URLs are stored
         await _persist(d)
 
     async def svc_remove_whisky(call: ServiceCall) -> None:
@@ -1958,6 +2054,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.services.async_register(DOMAIN, "remove_tasting", svc_remove_tasting)
 
     async def svc_research_missing(call: ServiceCall) -> None:
+        # v2.8.2 (S2): admin-only (triggers paid research calls) + rate-limited
+        ctx_user = call.context.user if call.context else None
+        if not (ctx_user and getattr(ctx_user, "is_admin", False)):
+            raise HomeAssistantError("research_missing is admin-only.")
+        if not _rate_allow("research", limit=10, window=600.0):
+            raise HomeAssistantError("Too many research calls — please wait and try again.")
         """v2.7.0 batch research (Phase 2, started manually): for every whisky
         record missing a market-value source or a label image, run a text
         research (with web search when enabled) and fill ONLY empty fields.
@@ -1995,7 +2097,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                     # v2.8.0: currency of the researched price (ISO-4217, default base)
                     w["currency"] = _clean_currency(result.get("currency"), gcur)
                     changed = True
-                if need_label and result.get("label_image_url"):
+                if need_label and result.get("label_image_url") and _HTTPS_URL_RE.match(str(result["label_image_url"])):
+                    # v2.8.2 (S4): only https:// label URLs are stored
                     w["label_image_url"] = result["label_image_url"]
                     changed = True
                 (done if changed else skipped).append(w.get("name"))

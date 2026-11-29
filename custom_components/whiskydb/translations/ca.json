@@ -1,0 +1,744 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "WhiskyDB — Col·lecció",
+        "description": "Benvingut! Configura aquí la teva col·lecció de whisky.",
+        "data": {
+          "collection_name": "Nom de la col·lecció",
+          "ai_api_key": "Clau API (opcional)",
+          "ai_base_url": "Endpoint d'IA (opcional)"
+        },
+        "data_description": {
+          "ai_api_key": "Clau gratuïta a console.mistral.ai (secció «API Keys»). Sense clau: només entrada manual, sense reconeixement d'etiquetes.",
+          "ai_base_url": "Per defecte: https://api.mistral.ai/v1 (Mistral). Alternatives: Ollama (http://localhost:11434/v1), LM Studio o OpenRouter."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "Format no vàlid — la clau API no ha de contenir espais i ha de tenir com a mínim 20 caràcters"
+    },
+    "abort": {
+      "already_configured": "WhiskyDB ja està configurat."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configuració de WhiskyDB",
+        "description": "Actualitza la clau API o l'endpoint d'IA.",
+        "data": {
+          "ai_api_key": "Clau API",
+          "ai_base_url": "Endpoint d'IA",
+          "ai_web_search": "Cerca web amb IA (valor de mercat i etiqueta) — Mistral factura les cerques web a part, actualment uns 30 $ per cada 1.000 cerques.",
+          "base_currency": "Moneda base (ISO-4217)",
+          "fx_rates": "Canvis (moneda → factor respecte la moneda base)"
+        },
+        "data_description": {
+          "ai_api_key": "Crea una clau nova a console.mistral.ai. Deixa-la buida només per a entrada manual.",
+          "ai_base_url": "Per defecte: https://api.mistral.ai/v1 (Mistral). Per a models locals, p. ex. http://localhost:11434/v1 (Ollama).",
+          "ai_web_search": "Cerca preus de venda al detall actuals i fotos d'etiquetes de producte mitjançant cerca web (només Mistral; facturat a part per Mistral). Per defecte ACTIVAT a l'endpoint de Mistral, DESACTIVAT als endpoints locals (Ollama/LM Studio).",
+          "base_currency": "Moneda base de la col·lecció. Els valors de mercat en altres monedes es converteixen amb la taula de canvis per als sensors i estadístiques. Per defecte EUR.",
+          "fx_rates": "Taula de canvis manual, p. ex. {\"SEK\": 0.085, \"NOK\": 0.08}. Sense consulta FX en viu; actualitza els canvis manualment."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "Format no vàlid — la clau API no ha de contenir espais i ha de tenir com a mínim 20 caràcters"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "whiskydb_total": {
+        "name": "WhiskyDB Total d'ampolles"
+      },
+      "whiskydb_opened": {
+        "name": "WhiskyDB Obertes"
+      },
+      "whiskydb_sealed": {
+        "name": "WhiskyDB Segellades"
+      },
+      "whiskydb_finished": {
+        "name": "WhiskyDB Acabades"
+      },
+      "whiskydb_distilleries": {
+        "name": "WhiskyDB Destil·leries"
+      },
+      "whiskydb_collection_value": {
+        "name": "WhiskyDB Valor de la col·lecció"
+      },
+      "whiskydb_average_age": {
+        "name": "WhiskyDB Edat mitjana"
+      }
+    }
+  },
+  "services": {
+    "add_rack": {
+      "name": "Afegeix prestatge",
+      "description": "Afegeix un prestatge d'emmagatzematge dins d'una col·lecció.",
+      "fields": {
+        "cellar_id": {
+          "description": "ID de la col·lecció (opcional, per defecte la primera)"
+        },
+        "name": {
+          "description": "Nom del prestatge"
+        },
+        "columns": {
+          "description": "Nombre de columnes"
+        },
+        "shelves": {
+          "description": "Nombre de prestatges"
+        },
+        "levels": {
+          "description": "Nivells apilats (1 a 4)"
+        }
+      }
+    },
+    "update_rack": {
+      "name": "Edita el prestatge",
+      "description": "Edita un prestatge existent.",
+      "fields": {
+        "rack_id": {
+          "description": "ID del prestatge"
+        },
+        "name": {
+          "description": "Nom nou"
+        },
+        "columns": {
+          "description": "Nombre de columnes"
+        },
+        "shelves": {
+          "description": "Nombre de prestatges"
+        },
+        "levels": {
+          "description": "Nivells apilats (1 a 4)"
+        }
+      }
+    },
+    "remove_rack": {
+      "name": "Suprimeix el prestatge",
+      "description": "Suprimeix un prestatge. Les ampolles que conté perden la seva ubicació, però romanen a la col·lecció.",
+      "fields": {
+        "rack_id": {
+          "description": "ID del prestatge"
+        }
+      }
+    },
+    "add_cellar": {
+      "name": "Afegeix col·lecció",
+      "description": "Crea una col·lecció nova i buida (armari) a la instància.",
+      "fields": {
+        "name": {
+          "description": "Nom de la col·lecció"
+        }
+      }
+    },
+    "rename_cellar": {
+      "name": "Reanomena la col·lecció",
+      "description": "Reanomena una col·lecció (la primera si s'omet cellar_id).",
+      "fields": {
+        "cellar_id": {
+          "description": "ID de la col·lecció (opcional)"
+        },
+        "name": {
+          "description": "Nom nou"
+        }
+      }
+    },
+    "remove_cellar": {
+      "name": "Suprimeix la col·lecció",
+      "description": "Suprimeix una col·lecció buida (es rebutja si conté prestatges o és l'última).",
+      "fields": {
+        "cellar_id": {
+          "description": "ID de la col·lecció"
+        }
+      }
+    },
+    "add_whisky": {
+      "name": "Afegeix whisky",
+      "description": "Afegeix un registre de whisky a la col·lecció, opcionalment amb la seva primera ubicació d'emmagatzematge.",
+      "fields": {
+        "name": {
+          "description": "Nom del registre (p. ex. «Lagavulin 16 Years Old»)"
+        },
+        "rack_id": {
+          "description": "ID del prestatge de destinació (opcional — sense prestatge, es creen `quantity` ampolles sense ubicació)"
+        },
+        "slot": {
+          "description": "Número de ranura al prestatge (només si es dóna rack_id)"
+        },
+        "quantity": {
+          "description": "Nombre d'ampolles a crear quan s'omet rack_id (per defecte 1)"
+        },
+        "initial_status": {
+          "description": "Estat inicial de les ampolles creades: segellada, oberta o acabada (per defecte segellada)"
+        },
+        "distillery": {
+          "description": "Destil·leria"
+        },
+        "bottler": {
+          "description": "Embotellador independent (si és diferent de la destil·leria)"
+        },
+        "brand": {
+          "description": "Marca comercial"
+        },
+        "expression": {
+          "description": "Expressió / embotellament (p. ex. «16 Year Old»)"
+        },
+        "country": {
+          "description": "País"
+        },
+        "region": {
+          "description": "Regió"
+        },
+        "distillery_location": {
+          "description": "Ubicació exacta de la destil·leria"
+        },
+        "whisky_type": {
+          "description": "Tipus: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Altres"
+        },
+        "age": {
+          "description": "Edat (anys)"
+        },
+        "vintage": {
+          "description": "Any de destil·lació"
+        },
+        "bottling_year": {
+          "description": "Any d'embotellament"
+        },
+        "abv": {
+          "description": "Grau alcohòlic (% vol)"
+        },
+        "volume_ml": {
+          "description": "Volum en mil·lilitres"
+        },
+        "chill_filtered": {
+          "description": "No filtrat en fred = false"
+        },
+        "natural_colour": {
+          "description": "Color natural (sense colorant) = true"
+        },
+        "peated": {
+          "description": "De torba"
+        },
+        "peat_level": {
+          "description": "Nivell de torba (p. ex. lleuger, mitjà, intens)"
+        },
+        "ppm": {
+          "description": "Contingut de fenols en ppm (si es coneix)"
+        },
+        "maturation": {
+          "description": "Resum de la maduració"
+        },
+        "cask_type": {
+          "description": "Tipus de bota (p. ex. First Fill Bourbon, Oloroso, PX …)"
+        },
+        "cask_number": {
+          "description": "Número de bota"
+        },
+        "finish": {
+          "description": "Acabat"
+        },
+        "maturation_years": {
+          "description": "Període de maduració en anys"
+        },
+        "batch": {
+          "description": "Número de lot"
+        },
+        "edition": {
+          "description": "Edició"
+        },
+        "bottle_number": {
+          "description": "Número d'ampolla (edició limitada)"
+        },
+        "number_of_bottles": {
+          "description": "Nombre total d'ampolles produïdes"
+        },
+        "limited_edition": {
+          "description": "Edició limitada"
+        },
+        "independent_bottler": {
+          "description": "Embotellament independent (fora de la destil·leria original)"
+        },
+        "tasting_notes": {
+          "description": "Notes generals de tast"
+        },
+        "nose_notes": {
+          "description": "Nas"
+        },
+        "palate_notes": {
+          "description": "Paladar"
+        },
+        "finish_notes": {
+          "description": "Acabat"
+        },
+        "whiskybase_id": {
+          "description": "ID de Whiskybase (opcional, mai es consulta automàticament)"
+        },
+        "whiskybase_url": {
+          "description": "Enllaç de Whiskybase (opcional, mai es consulta automàticament)"
+        },
+        "image_url": {
+          "description": "URL de la foto"
+        },
+        "label_image_url": {
+          "description": "URL de la foto de l'etiqueta"
+        },
+        "label_image_discarded": {
+          "description": "Imatge d'etiqueta descartada per l'usuari (true) — la cerca automàtica/per lots NO l'ha de tornar a omplir; només una edició explícita ho fa"
+        },
+        "price": {
+          "description": "Preu de compra"
+        },
+        "current_value": {
+          "description": "Valor estimat actual"
+        },
+        "current_value_source": {
+          "description": "Font del valor de mercat (p. ex. «whisky.de»)"
+        },
+        "current_value_date": {
+          "description": "Data de la cerca de preus (AAAA-MM-DD) — obligatòria quan current_value està definit"
+        },
+        "currency": {
+          "description": "Moneda (per defecte EUR)"
+        },
+        "purchase_date": {
+          "description": "Data de compra (AAAA-MM-DD)"
+        },
+        "purchase_location": {
+          "description": "Lloc de compra"
+        },
+        "storage_location": {
+          "description": "Ubicació d'emmagatzematge en text lliure (a més de la ranura del prestatge)"
+        },
+        "notes": {
+          "description": "Notes personals"
+        },
+        "favorite": {
+          "description": "Favorit"
+        },
+        "rating": {
+          "description": "Valoració personal /5"
+        },
+        "barcode": {
+          "description": "Codi de barres"
+        },
+        "external_id": {
+          "description": "ID extern (altra base de dades)"
+        },
+        "external_url": {
+          "description": "Enllaç extern"
+        }
+      }
+    },
+    "update_whisky": {
+      "name": "Edita el whisky",
+      "description": "Edita la informació d'un registre de whisky existent (els mateixos camps que add_whisky, sense ranura d'emmagatzematge).",
+      "fields": {
+        "whisky_id": {
+          "description": "ID de whisky"
+        },
+        "name": {
+          "description": "Nom nou"
+        },
+        "distillery": {
+          "description": "Destil·leria"
+        },
+        "bottler": {
+          "description": "Embotellador independent"
+        },
+        "brand": {
+          "description": "Marca comercial"
+        },
+        "expression": {
+          "description": "Expressió / embotellament"
+        },
+        "country": {
+          "description": "País"
+        },
+        "region": {
+          "description": "Regió"
+        },
+        "whisky_type": {
+          "description": "Tipus de whisky"
+        },
+        "age": {
+          "description": "Edat"
+        },
+        "abv": {
+          "description": "Grau alcohòlic en percentatge de volum"
+        },
+        "cask_type": {
+          "description": "Tipus de bota"
+        },
+        "finish": {
+          "description": "Acabat"
+        },
+        "tasting_notes": {
+          "description": "Notes de tast"
+        },
+        "price": {
+          "description": "Preu de compra"
+        },
+        "current_value": {
+          "description": "Valor estimat actual"
+        },
+        "current_value_source": {
+          "description": "Font del valor de mercat (p. ex. «whisky.de»)"
+        },
+        "current_value_date": {
+          "description": "Data de la cerca de preus (AAAA-MM-DD) — obligatòria quan current_value està definit"
+        },
+        "label_image_discarded": {
+          "description": "Imatge d'etiqueta descartada per l'usuari (true) — la cerca automàtica/per lots NO l'ha de tornar a omplir; només una edició explícita ho fa"
+        },
+        "label_image_url": {
+          "description": "URL de la foto de l'etiqueta (una cadena buida la buida)"
+        },
+        "image_url": {
+          "description": "URL de la foto"
+        },
+        "favorite": {
+          "description": "Favorit"
+        },
+        "rating": {
+          "description": "Valoració personal /5"
+        }
+      }
+    },
+    "remove_whisky": {
+      "name": "Elimina el whisky",
+      "description": "Elimina un registre de whisky i TOTES les seves ampolles de la col·lecció.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID de whisky"
+        }
+      }
+    },
+    "add_slot": {
+      "name": "Afegeix ampolla",
+      "description": "Afegeix una altra ampolla física a un whisky existent.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID de whisky"
+        },
+        "rack_id": {
+          "description": "ID del prestatge"
+        },
+        "slot": {
+          "description": "Número de ranura"
+        },
+        "comment": {
+          "description": "Comentari lliure per a aquesta ampolla"
+        },
+        "size": {
+          "description": "Format de l'ampolla"
+        }
+      }
+    },
+    "update_slot": {
+      "name": "Edita l'ampolla",
+      "description": "Canvia el format o el comentari d'una ampolla física.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID de whisky"
+        },
+        "slot_idx": {
+          "description": "Índex de l'ampolla a la llista d'ubicacions d'emmagatzematge"
+        },
+        "size": {
+          "description": "Format de l'ampolla"
+        },
+        "comment": {
+          "description": "Comentari lliure"
+        }
+      }
+    },
+    "move_slot": {
+      "name": "Mou l'ampolla",
+      "description": "Mou una ampolla física a un altre prestatge / ranura.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID de whisky"
+        },
+        "slot_idx": {
+          "description": "Índex de l'ampolla a moure"
+        },
+        "rack_id": {
+          "description": "ID del prestatge de destinació"
+        },
+        "slot": {
+          "description": "Número de ranura de destinació"
+        }
+      }
+    },
+    "remove_slot": {
+      "name": "Elimina l'ampolla",
+      "description": "Elimina UNA ampolla sense canviar-ne l'estat (no és un servei de consum — usa open_bottle/finish_bottle per això). El whisky s'elimina automàticament amb ella si era la seva última ampolla.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID de whisky"
+        },
+        "slot_idx": {
+          "description": "Índex de l'ampolla a eliminar"
+        }
+      }
+    },
+    "open_bottle": {
+      "name": "Obre l'ampolla",
+      "description": "Marca una ampolla com a oberta (segellada → oberta). Dispara l'esdeveniment whiskydb_bottle_opened.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID de whisky"
+        },
+        "slot_idx": {
+          "description": "Índex de l'ampolla (per defecte 0)"
+        },
+        "opened_date": {
+          "description": "Data d'obertura (AAAA-MM-DD, per defecte avui)"
+        }
+      }
+    },
+    "finish_bottle": {
+      "name": "Acaba l'ampolla",
+      "description": "Marca una ampolla com a acabada (oberta → acabada). La ranura d'emmagatzematge NO s'elimina: el registre segueix visible amb l'historial. Dispara l'esdeveniment whiskydb_bottle_finished.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID de whisky"
+        },
+        "slot_idx": {
+          "description": "Índex de l'ampolla (per defecte 0)"
+        },
+        "finished_date": {
+          "description": "Data de fi (AAAA-MM-DD, per defecte avui)"
+        },
+        "rating": {
+          "description": "Valoració personal /5 per a aquest whisky"
+        },
+        "comment": {
+          "description": "Comentari de tast per a aquesta ampolla"
+        }
+      }
+    },
+    "update_remaining": {
+      "name": "Actualitza el nivell d'ompliment",
+      "description": "Actualitza el nivell d'ompliment (%) d'una ampolla OBERTA (seguiment manual, p. ex. pesant o estimació visual). Dispara l'esdeveniment whiskydb_bottle_low NOMÉS quan es creua el llindar per primera vegada (no a cada crida) i es pot usar directament com a disparador d'automatització.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID de whisky"
+        },
+        "slot_idx": {
+          "description": "Índex de l'ampolla (per defecte 0)"
+        },
+        "remaining_percent": {
+          "description": "Nivell d'ompliment, 0 a 100"
+        },
+        "low_threshold": {
+          "description": "Llindar per sota del qual es dispara whiskydb_bottle_low (per defecte 20)"
+        }
+      }
+    },
+    "add_tasting": {
+      "name": "Afegeix tast",
+      "description": "Afegeix una entrada al diari de tastos (tasting_log). Un tast és un esdeveniment, no una possessió: es pot vincular a un whisky de la col·lecció (linked_whisky_id) o quedar lliure (mostra, bar, ampolla d'un amic — vegeu source). Sense efecte als sensors de la col·lecció; es mostra a la pestanya «🥂 tastos» de la targeta. Dispara whiskydb_tasting_added.",
+      "fields": {
+        "name": {
+          "description": "Nom del whisky tastat"
+        },
+        "distillery": {
+          "description": "Destil·leria"
+        },
+        "whisky_type": {
+          "description": "Tipus: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Altres"
+        },
+        "region": {
+          "description": "Regió"
+        },
+        "country": {
+          "description": "País"
+        },
+        "place": {
+          "description": "Lloc del tast (p. ex. «A casa d'en Marc», «Le Malt bar»)"
+        },
+        "tasted_date": {
+          "description": "Data del tast (AAAA-MM-DD, per defecte avui)"
+        },
+        "rating": {
+          "description": "Valoració personal /5"
+        },
+        "comment": {
+          "description": "Comentari del tast"
+        },
+        "wishlist": {
+          "description": "Veredicte de recompra (no forma part de la puntuació de qualitat): de nou, only_at_price, mai"
+        },
+        "wishlist_price": {
+          "description": "Límit de preu en EUR — només rellevant quan la wishlist és only_at_price («només a preu <= X»)"
+        },
+        "source": {
+          "description": "D'on venia el whisky tastat: ampolla_pròpia, mostra, bar, amic, festival, botiga, altres"
+        },
+        "linked_whisky_id": {
+          "description": "ID d'un whisky de la col·lecció al qual està vinculat aquest tast (buit = tast lliure)"
+        },
+        "occasion": {
+          "description": "Occasió (p. ex. aniversari, vetllada de club)"
+        },
+        "company": {
+          "description": "Companyia / grup de tast"
+        },
+        "glass": {
+          "description": "Copa utilitzada (p. ex. Glencairn, tulipa)"
+        },
+        "water": {
+          "description": "Aigua afegida (sí/no)"
+        },
+        "opened_minutes": {
+          "description": "Quant de temps feia que l'ampolla estava oberta abans del tast (minuts)"
+        },
+        "score_nose": {
+          "description": "Puntuació de nas, 0–5 en passos de 0,25"
+        },
+        "score_taste": {
+          "description": "Puntuació de paladar, 0–5 en passos de 0,25"
+        },
+        "score_finish": {
+          "description": "Puntuació d'acabat, 0–5 en passos de 0,25"
+        },
+        "score_complexity": {
+          "description": "Puntuació de complexitat/profunditat, 0–5 en passos de 0,25"
+        },
+        "score_presentation": {
+          "description": "Puntuació de presentació (ampolla, etiqueta, embalatge), 0–5 en passos de 0,25"
+        },
+        "nose_notes": {
+          "description": "Notes pròpies de nas"
+        },
+        "palate_notes": {
+          "description": "Notes pròpies de paladar"
+        },
+        "finish_notes": {
+          "description": "Notes pròpies d'acabat"
+        },
+        "official_notes": {
+          "description": "Notes oficials / externes de tast — ocultes a la targeta fins que es revelin explícitament (primer tast a cegues)"
+        },
+        "official_rating": {
+          "description": "Valoració oficial / externa (/5)"
+        },
+        "notes_revealed": {
+          "description": "Si les notes oficials s'han revelat"
+        }
+      }
+    },
+    "update_tasting": {
+      "name": "Actualitza el tast",
+      "description": "Actualitza els camps d'una entrada existent del diari de tastos (v2.3.0). Només es canvien les claus presents; les subpuntuacions es renormalitzen i el total ponderat (score_total/score_exact: paladar 35 %, acabat 25 %, nas 20 %, complexitat 12 %, presentació 8 %) es recalcula. Dispara whiskydb_tasting_updated.",
+      "fields": {
+        "tasting_id": {
+          "description": "ID de l'entrada del tast"
+        },
+        "name": {
+          "description": "Nom del whisky tastat"
+        },
+        "distillery": {
+          "description": "Destil·leria"
+        },
+        "whisky_type": {
+          "description": "Tipus: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Altres"
+        },
+        "region": {
+          "description": "Regió"
+        },
+        "country": {
+          "description": "País"
+        },
+        "place": {
+          "description": "Lloc del tast (p. ex. «A casa d'en Marc», «Le Malt bar»)"
+        },
+        "tasted_date": {
+          "description": "Data del tast (AAAA-MM-DD, per defecte avui)"
+        },
+        "rating": {
+          "description": "Valoració personal /5"
+        },
+        "comment": {
+          "description": "Comentari del tast"
+        },
+        "wishlist": {
+          "description": "Veredicte de recompra (no forma part de la puntuació de qualitat): de nou, only_at_price, mai"
+        },
+        "wishlist_price": {
+          "description": "Límit de preu en EUR — només rellevant quan la wishlist és only_at_price («només a preu <= X»)"
+        },
+        "source": {
+          "description": "D'on venia el whisky tastat: ampolla_pròpia, mostra, bar, amic, festival, botiga, altres"
+        },
+        "linked_whisky_id": {
+          "description": "ID d'un whisky de la col·lecció al qual està vinculat aquest tast (buit = tast lliure)"
+        },
+        "occasion": {
+          "description": "Occasió (p. ex. aniversari, vetllada de club)"
+        },
+        "company": {
+          "description": "Companyia / grup de tast"
+        },
+        "glass": {
+          "description": "Copa utilitzada (p. ex. Glencairn, tulipa)"
+        },
+        "water": {
+          "description": "Aigua afegida (sí/no)"
+        },
+        "opened_minutes": {
+          "description": "Quant de temps feia que l'ampolla estava oberta abans del tast (minuts)"
+        },
+        "score_nose": {
+          "description": "Puntuació de nas, 0–5 en passos de 0,25"
+        },
+        "score_taste": {
+          "description": "Puntuació de paladar, 0–5 en passos de 0,25"
+        },
+        "score_finish": {
+          "description": "Puntuació d'acabat, 0–5 en passos de 0,25"
+        },
+        "score_complexity": {
+          "description": "Puntuació de complexitat/profunditat, 0–5 en passos de 0,25"
+        },
+        "score_presentation": {
+          "description": "Puntuació de presentació (ampolla, etiqueta, embalatge), 0–5 en passos de 0,25"
+        },
+        "nose_notes": {
+          "description": "Notes pròpies de nas"
+        },
+        "palate_notes": {
+          "description": "Notes pròpies de paladar"
+        },
+        "finish_notes": {
+          "description": "Notes pròpies d'acabat"
+        },
+        "official_notes": {
+          "description": "Notes oficials / externes de tast — ocultes a la targeta fins que es revelin explícitament (primer tast a cegues)"
+        },
+        "official_rating": {
+          "description": "Valoració oficial / externa (/5)"
+        },
+        "notes_revealed": {
+          "description": "Si les notes oficials s'han revelat"
+        }
+      }
+    },
+    "remove_tasting": {
+      "name": "Suprimeix el tast (fora de la col·lecció)",
+      "description": "Elimina una entrada del diari de tastos.",
+      "fields": {
+        "tasting_id": {
+          "description": "ID de l'entrada del tast"
+        }
+      }
+    },
+    "research_missing": {
+      "name": "Cerca el valor de mercat i l'etiqueta (per lots)",
+      "description": "v2.7.0 fase 2, s'inicia manualment: per a cada whisky al qual li falta una font de valor de mercat o una imatge d'etiqueta, executa una cerca de text amb IA (cerca web si està activada a les opcions) i omple NOMÉS els camps buits. Mai toca el preu de compra; mai sobreescriu valors de mercat mantinguts ni etiquetes descartades. En sèrie, retard de 2 s. Dispara whiskydb_research_done {done, skipped, failed}."
+    }
+  }
+}

@@ -28,7 +28,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from . import DOMAIN
+from . import DOMAIN, DEFAULT_BASE_CURRENCY, _entry_currency_cfg
 
 # Maximum number of detail keys per breakdown attribute (country, region,
 # distillery, type, peat) — avoids a disproportionate state/attribute size on
@@ -100,15 +100,37 @@ def _opened_bottles(data: dict) -> list[dict]:
     return out
 
 
-def _collection_value(data: dict) -> float:
+def _collection_value(data: dict, base: str = DEFAULT_BASE_CURRENCY, fx: dict | None = None) -> float:
+    """Value of the remaining stock in the BASE currency: per-bottle values are
+    converted with the reference-rate table (v2.8.0); a missing rate falls back
+    to the raw value (treated as base)."""
+    fx = fx or {}
     total = 0.0
     for w in _whiskies(data):
         unit = float(w.get("current_value") or 0) or float(w.get("price") or 0)
         if unit <= 0:
             continue
+        cur = str(w.get("currency") or base).upper()
+        if cur != base:
+            rate = fx.get(cur)
+            if rate:
+                unit = unit * rate
         n = sum(1 for s in w.get("slots", []) if s.get("bottle_status", "sealed") != "finished")
         total += unit * n
     return round(total, 2)
+
+
+def _value_by_currency(data: dict) -> dict:
+    """Raw value per bottle currency (transparency attribute, v2.8.0)."""
+    out: dict = {}
+    for w in _whiskies(data):
+        unit = float(w.get("current_value") or 0) or float(w.get("price") or 0)
+        if unit <= 0:
+            continue
+        n = sum(1 for s in w.get("slots", []) if s.get("bottle_status", "sealed") != "finished")
+        cur = str(w.get("currency") or DEFAULT_BASE_CURRENCY).upper()
+        out[cur] = round(out.get(cur, 0.0) + unit * n, 2)
+    return out
 
 
 def _average_age(data: dict) -> float:
@@ -288,24 +310,33 @@ class WhiskyCollectionValueSensor(WhiskyBaseSensor):
     """Value of the remaining stock (sealed + opened bottles, finished excluded)."""
 
     _attr_icon = "mdi:currency-eur"
-    _attr_native_unit_of_measurement = "€"
 
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         self._attr_unique_id = f"{DOMAIN}_collection_value"
+        # v2.8.0: unit follows the configured base currency
+        base, _fx = _entry_currency_cfg(self._entry)
+        self._attr_native_unit_of_measurement = base
         self._attr_translation_key = f"{DOMAIN}_collection_value"
         self.entity_id = f"sensor.{self._attr_unique_id}"
 
     @property
     def native_value(self) -> float:
-        return _collection_value(self._data)
+        base, fx = _entry_currency_cfg(self._entry)
+        return _collection_value(self._data, base, fx)
 
     @property
     def extra_state_attributes(self) -> dict:
         d = self._data
+        base, fx = _entry_currency_cfg(self._entry)
         n = len(_whiskies(d))
         avg = round(self.native_value / n, 2) if n else 0.0
-        return {"average_price": avg}
+        # v2.8.0: base currency + per-currency breakdown for transparency
+        return {
+            "average_price": avg,
+            "base_currency": base,
+            "by_currency": _value_by_currency(d),
+        }
 
 
 class WhiskyAverageAgeSensor(WhiskyBaseSensor):

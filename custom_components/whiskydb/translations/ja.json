@@ -30,12 +30,16 @@
         "data": {
           "ai_api_key": "APIキー",
           "ai_base_url": "AIエンドポイント",
-    "ai_web_search": "AIウェブ検索（市場価値とラベル） Mistralはウェブ検索を別途課金します — 現在、約1,000検索あたり30ドル。"
+          "ai_web_search": "AIウェブ検索（市場価値とラベル） Mistralはウェブ検索を別途課金します — 現在、約1,000検索あたり30ドル。",
+          "base_currency": "基準通貨（ISO-4217）",
+          "fx_rates": "為替レート（通貨 → 基準通貨への換算係数）"
         },
         "data_description": {
           "ai_api_key": "console.mistral.aiで新しいキーを作成してください。手動入力のみにする場合は空欄のままにします。",
           "ai_base_url": "デフォルト：https://api.mistral.ai/v1（Mistral）。ローカルモデルは例：http://localhost:11434/v1（Ollama）。",
-    "ai_web_search": "ウェブ検索で現在の小売価格と製品ラベル写真を検索します（Mistralのみ。Mistralが別途課金）。MistralエンドポイントではデフォルトON、ローカルエンドポイント（Ollama/LM Studio）ではOFF。"
+          "ai_web_search": "ウェブ検索で現在の小売価格と製品ラベル写真を検索します（Mistralのみ。Mistralが別途課金）。MistralエンドポイントではデフォルトON、ローカルエンドポイント（Ollama/LM Studio）ではOFF。",
+          "base_currency": "コレクションの基軸通貨。他の通貨の市場価値は、センサーと統計のための為替レート表で換算されます。既定値は EUR です。",
+          "fx_rates": "手動のレート表。例: {\"SEK\": 0.085, \"NOK\": 0.08}。ライブ取得は行わず、レートは手動で更新してください。"
         }
       }
     },
@@ -45,13 +49,27 @@
   },
   "entity": {
     "sensor": {
-      "whiskydb_total": { "name": "WhiskyDB 総ボトル数" },
-      "whiskydb_opened": { "name": "WhiskyDB 開封済み" },
-      "whiskydb_sealed": { "name": "WhiskyDB 未開封" },
-      "whiskydb_finished": { "name": "WhiskyDB 飲み切り" },
-      "whiskydb_distilleries": { "name": "WhiskyDB 蒸留所" },
-      "whiskydb_collection_value": { "name": "WhiskyDB コレクション価値" },
-      "whiskydb_average_age": { "name": "WhiskyDB 平均熟成年数" }
+      "whiskydb_total": {
+        "name": "WhiskyDB 総ボトル数"
+      },
+      "whiskydb_opened": {
+        "name": "WhiskyDB 開封済み"
+      },
+      "whiskydb_sealed": {
+        "name": "WhiskyDB 未開封"
+      },
+      "whiskydb_finished": {
+        "name": "WhiskyDB 飲み切り"
+      },
+      "whiskydb_distilleries": {
+        "name": "WhiskyDB 蒸留所"
+      },
+      "whiskydb_collection_value": {
+        "name": "WhiskyDB コレクション価値"
+      },
+      "whiskydb_average_age": {
+        "name": "WhiskyDB 平均熟成年数"
+      }
     }
   },
   "services": {
@@ -59,300 +77,668 @@
       "name": "ラックを追加",
       "description": "コレクション内に収納ラックを追加します。",
       "fields": {
-        "cellar_id": { "description": "コレクションID（任意、デフォルト：最初のもの）" },
-        "name": { "description": "ラック名" },
-        "columns": { "description": "列数" },
-        "shelves": { "description": "棚数" },
-        "levels": { "description": "積み重ねレベル（1〜4）" }
+        "cellar_id": {
+          "description": "コレクションID（任意、デフォルト：最初のもの）"
+        },
+        "name": {
+          "description": "ラック名"
+        },
+        "columns": {
+          "description": "列数"
+        },
+        "shelves": {
+          "description": "棚数"
+        },
+        "levels": {
+          "description": "積み重ねレベル（1〜4）"
+        }
       }
     },
     "update_rack": {
       "name": "ラックを編集",
       "description": "既存のラックを編集します。",
       "fields": {
-        "rack_id": { "description": "ラックID" },
-        "name": { "description": "新しい名前" },
-        "columns": { "description": "列数" },
-        "shelves": { "description": "棚数" },
-        "levels": { "description": "積み重ねレベル（1〜4）" }
+        "rack_id": {
+          "description": "ラックID"
+        },
+        "name": {
+          "description": "新しい名前"
+        },
+        "columns": {
+          "description": "列数"
+        },
+        "shelves": {
+          "description": "棚数"
+        },
+        "levels": {
+          "description": "積み重ねレベル（1〜4）"
+        }
       }
     },
     "remove_rack": {
       "name": "ラックを削除",
       "description": "ラックを削除します。中のボトルは保管場所を失いますが、コレクションには残ります。",
       "fields": {
-        "rack_id": { "description": "ラックID" }
+        "rack_id": {
+          "description": "ラックID"
+        }
       }
     },
     "add_cellar": {
       "name": "コレクションを追加",
       "description": "インスタンスに新しい空のコレクション（キャビネット）を作成します。",
       "fields": {
-        "name": { "description": "コレクション名" }
+        "name": {
+          "description": "コレクション名"
+        }
       }
     },
     "rename_cellar": {
       "name": "コレクション名を変更",
       "description": "コレクションの名前を変更します（cellar_id省略時は最初のもの）。",
       "fields": {
-        "cellar_id": { "description": "コレクションID（任意）" },
-        "name": { "description": "新しい名前" }
+        "cellar_id": {
+          "description": "コレクションID（任意）"
+        },
+        "name": {
+          "description": "新しい名前"
+        }
       }
     },
     "remove_cellar": {
       "name": "コレクションを削除",
       "description": "空のコレクションを削除します（ラックが含まれる場合や最後の1つの場合は拒否されます）。",
       "fields": {
-        "cellar_id": { "description": "コレクションID" }
+        "cellar_id": {
+          "description": "コレクションID"
+        }
       }
     },
     "add_whisky": {
       "name": "ウイスキーを追加",
       "description": "コレクションにウイスキーの記録を追加します。最初の保管場所は任意で指定できます。",
       "fields": {
-        "name": { "description": "記録名（例：\"Lagavulin 16 Years Old\"）" },
-        "rack_id": { "description": "対象ラックID（任意 — ラックなしの場合、保管場所なしで `quantity` 本のボトルが作成されます）" },
-        "slot": { "description": "ラック内のスロット番号（rack_id指定時のみ有効）" },
-        "quantity": { "description": "rack_id省略時に作成するボトル数（デフォルト1）" },
-        "initial_status": { "description": "作成されるボトルの初期ステータス：sealed（未開封）、opened（開封済み）、finished（飲み切り）（デフォルト sealed）" },
-        "distillery": { "description": "蒸留所" },
-        "bottler": { "description": "独立系ボトラ―（蒸留所と異なる場合）" },
-        "brand": { "description": "商標ブランド" },
-        "expression": { "description": "表現 / ボトリング（例：\"16 Year Old\"）" },
-        "country": { "description": "国" },
-        "region": { "description": "地域" },
-        "distillery_location": { "description": "蒸留所の正確な所在地" },
-        "whisky_type": { "description": "タイプ：シングルモルト、ブレンデッドモルト、ブレンデッドウイスキー、シングルグレーン、バーボン、ライ、テネシーウイスキー、コーンウイスキー、アイリッシュシングルモルト、アイリッシュポットスチル、ジャパニーズウイスキー、ワールドウイスキー、その他" },
-        "age": { "description": "熟成年数（年）" },
-        "vintage": { "description": "蒸留年" },
-        "bottling_year": { "description": "ボトリング年" },
-        "abv": { "description": "アルコール度数（% vol）" },
-        "volume_ml": { "description": "容量（ミリリットル）" },
-        "chill_filtered": { "description": "非チルフィルター = false" },
-        "natural_colour": { "description": "天然色（無着色）= true" },
-        "peated": { "description": "ピーティー" },
-        "peat_level": { "description": "ピートレベル（例：軽い、中程度、強い）" },
-        "ppm": { "description": "フェノール含有量（ppm、判明している場合）" },
-        "maturation": { "description": "熟成の概要" },
-        "cask_type": { "description": "樽のタイプ（例：ファーストフィルバーボン、オロロソ、PX …）" },
-        "cask_number": { "description": "樽番号" },
-        "finish": { "description": "フィニッシュ" },
-        "maturation_years": { "description": "熟成期間（年）" },
-        "batch": { "description": "バッチ番号" },
-        "edition": { "description": "エディション" },
-        "bottle_number": { "description": "ボトル番号（限定版）" },
-        "number_of_bottles": { "description": "生産本数の合計" },
-        "limited_edition": { "description": "限定版" },
-        "independent_bottler": { "description": "独立系ボトリング（元の蒸留所以外）" },
-        "tasting_notes": { "description": "全体のテイスティングノート" },
-        "nose_notes": { "description": "香り" },
-        "palate_notes": { "description": "味わい" },
-        "finish_notes": { "description": "フィニッシュ（余韻）" },
-        "whiskybase_id": { "description": "Whiskybase ID（任意、自動照会は行われません）" },
-        "whiskybase_url": { "description": "Whiskybaseリンク（任意、自動照会は行われません）" },
-        "image_url": { "description": "写真URL" },
-        "label_image_url": { "description": "ラベル写真URL" },
-        "label_image_discarded": { "description": "ユーザーが破棄したラベル画像 (true) — 自動/バッチ検索では再設定されません。明示的な編集のみ" },
-        "price": { "description": "購入価格" },
-        "current_value": { "description": "現在の推定価値" },
-        "current_value_source": { "description": "市場価値の出典（例: \"whisky.de\"）" },
-        "current_value_date": { "description": "価格調査日 (YYYY-MM-DD) — current_value 設定時は必須" },
-        "currency": { "description": "通貨（デフォルト EUR）" },
-        "purchase_date": { "description": "購入日（YYYY-MM-DD）" },
-        "purchase_location": { "description": "購入場所" },
-        "storage_location": { "description": "自由記述の保管場所（ラックスロットに加えて）" },
-        "notes": { "description": "個人メモ" },
-        "favorite": { "description": "お気に入り" },
-        "rating": { "description": "個人的評価 /5" },
-        "barcode": { "description": "バーコード" },
-        "external_id": { "description": "外部ID（他のデータベース）" },
-        "external_url": { "description": "外部リンク" }
+        "name": {
+          "description": "記録名（例：\"Lagavulin 16 Years Old\"）"
+        },
+        "rack_id": {
+          "description": "対象ラックID（任意 — ラックなしの場合、保管場所なしで `quantity` 本のボトルが作成されます）"
+        },
+        "slot": {
+          "description": "ラック内のスロット番号（rack_id指定時のみ有効）"
+        },
+        "quantity": {
+          "description": "rack_id省略時に作成するボトル数（デフォルト1）"
+        },
+        "initial_status": {
+          "description": "作成されるボトルの初期ステータス：sealed（未開封）、opened（開封済み）、finished（飲み切り）（デフォルト sealed）"
+        },
+        "distillery": {
+          "description": "蒸留所"
+        },
+        "bottler": {
+          "description": "独立系ボトラ―（蒸留所と異なる場合）"
+        },
+        "brand": {
+          "description": "商標ブランド"
+        },
+        "expression": {
+          "description": "表現 / ボトリング（例：\"16 Year Old\"）"
+        },
+        "country": {
+          "description": "国"
+        },
+        "region": {
+          "description": "地域"
+        },
+        "distillery_location": {
+          "description": "蒸留所の正確な所在地"
+        },
+        "whisky_type": {
+          "description": "タイプ：シングルモルト、ブレンデッドモルト、ブレンデッドウイスキー、シングルグレーン、バーボン、ライ、テネシーウイスキー、コーンウイスキー、アイリッシュシングルモルト、アイリッシュポットスチル、ジャパニーズウイスキー、ワールドウイスキー、その他"
+        },
+        "age": {
+          "description": "熟成年数（年）"
+        },
+        "vintage": {
+          "description": "蒸留年"
+        },
+        "bottling_year": {
+          "description": "ボトリング年"
+        },
+        "abv": {
+          "description": "アルコール度数（% vol）"
+        },
+        "volume_ml": {
+          "description": "容量（ミリリットル）"
+        },
+        "chill_filtered": {
+          "description": "非チルフィルター = false"
+        },
+        "natural_colour": {
+          "description": "天然色（無着色）= true"
+        },
+        "peated": {
+          "description": "ピーティー"
+        },
+        "peat_level": {
+          "description": "ピートレベル（例：軽い、中程度、強い）"
+        },
+        "ppm": {
+          "description": "フェノール含有量（ppm、判明している場合）"
+        },
+        "maturation": {
+          "description": "熟成の概要"
+        },
+        "cask_type": {
+          "description": "樽のタイプ（例：ファーストフィルバーボン、オロロソ、PX …）"
+        },
+        "cask_number": {
+          "description": "樽番号"
+        },
+        "finish": {
+          "description": "フィニッシュ"
+        },
+        "maturation_years": {
+          "description": "熟成期間（年）"
+        },
+        "batch": {
+          "description": "バッチ番号"
+        },
+        "edition": {
+          "description": "エディション"
+        },
+        "bottle_number": {
+          "description": "ボトル番号（限定版）"
+        },
+        "number_of_bottles": {
+          "description": "生産本数の合計"
+        },
+        "limited_edition": {
+          "description": "限定版"
+        },
+        "independent_bottler": {
+          "description": "独立系ボトリング（元の蒸留所以外）"
+        },
+        "tasting_notes": {
+          "description": "全体のテイスティングノート"
+        },
+        "nose_notes": {
+          "description": "香り"
+        },
+        "palate_notes": {
+          "description": "味わい"
+        },
+        "finish_notes": {
+          "description": "フィニッシュ（余韻）"
+        },
+        "whiskybase_id": {
+          "description": "Whiskybase ID（任意、自動照会は行われません）"
+        },
+        "whiskybase_url": {
+          "description": "Whiskybaseリンク（任意、自動照会は行われません）"
+        },
+        "image_url": {
+          "description": "写真URL"
+        },
+        "label_image_url": {
+          "description": "ラベル写真URL"
+        },
+        "label_image_discarded": {
+          "description": "ユーザーが破棄したラベル画像 (true) — 自動/バッチ検索では再設定されません。明示的な編集のみ"
+        },
+        "price": {
+          "description": "購入価格"
+        },
+        "current_value": {
+          "description": "現在の推定価値"
+        },
+        "current_value_source": {
+          "description": "市場価値の出典（例: \"whisky.de\"）"
+        },
+        "current_value_date": {
+          "description": "価格調査日 (YYYY-MM-DD) — current_value 設定時は必須"
+        },
+        "currency": {
+          "description": "通貨（デフォルト EUR）"
+        },
+        "purchase_date": {
+          "description": "購入日（YYYY-MM-DD）"
+        },
+        "purchase_location": {
+          "description": "購入場所"
+        },
+        "storage_location": {
+          "description": "自由記述の保管場所（ラックスロットに加えて）"
+        },
+        "notes": {
+          "description": "個人メモ"
+        },
+        "favorite": {
+          "description": "お気に入り"
+        },
+        "rating": {
+          "description": "個人的評価 /5"
+        },
+        "barcode": {
+          "description": "バーコード"
+        },
+        "external_id": {
+          "description": "外部ID（他のデータベース）"
+        },
+        "external_url": {
+          "description": "外部リンク"
+        }
       }
     },
     "update_whisky": {
       "name": "ウイスキーを編集",
       "description": "既存のウイスキー記録の情報を編集します（add_whiskyと同じフィールド、保管場所なし）。",
       "fields": {
-        "whisky_id": { "description": "ウイスキーID" },
-        "name": { "description": "新しい名前" },
-        "distillery": { "description": "蒸留所" },
-        "bottler": { "description": "独立系ボトラー" },
-        "brand": { "description": "商標ブランド" },
-        "expression": { "description": "表現 / ボトリング" },
-        "country": { "description": "国" },
-        "region": { "description": "地域" },
-        "whisky_type": { "description": "ウイスキータイプ" },
-        "age": { "description": "熟成年数" },
-        "abv": { "description": "アルコール度数" },
-        "cask_type": { "description": "樽のタイプ" },
-        "finish": { "description": "フィニッシュ" },
-        "tasting_notes": { "description": "テイスティングノート" },
-        "price": { "description": "購入価格" },
-        "current_value": { "description": "現在の推定価値" },
-        "current_value_source": { "description": "市場価値の出典（例: \"whisky.de\"）" },
-        "current_value_date": { "description": "価格調査日 (YYYY-MM-DD) — current_value 設定時は必須" },
-        "label_image_discarded": { "description": "ユーザーが破棄したラベル画像 (true) — 自動/バッチ検索では再設定されません。明示的な編集のみ" },
-        "label_image_url": { "description": "ラベル写真のURL（空文字でクリア）" },
-        "image_url": { "description": "写真のURL" },
-        "favorite": { "description": "お気に入り" },
-        "rating": { "description": "個人的評価 /5" }
+        "whisky_id": {
+          "description": "ウイスキーID"
+        },
+        "name": {
+          "description": "新しい名前"
+        },
+        "distillery": {
+          "description": "蒸留所"
+        },
+        "bottler": {
+          "description": "独立系ボトラー"
+        },
+        "brand": {
+          "description": "商標ブランド"
+        },
+        "expression": {
+          "description": "表現 / ボトリング"
+        },
+        "country": {
+          "description": "国"
+        },
+        "region": {
+          "description": "地域"
+        },
+        "whisky_type": {
+          "description": "ウイスキータイプ"
+        },
+        "age": {
+          "description": "熟成年数"
+        },
+        "abv": {
+          "description": "アルコール度数"
+        },
+        "cask_type": {
+          "description": "樽のタイプ"
+        },
+        "finish": {
+          "description": "フィニッシュ"
+        },
+        "tasting_notes": {
+          "description": "テイスティングノート"
+        },
+        "price": {
+          "description": "購入価格"
+        },
+        "current_value": {
+          "description": "現在の推定価値"
+        },
+        "current_value_source": {
+          "description": "市場価値の出典（例: \"whisky.de\"）"
+        },
+        "current_value_date": {
+          "description": "価格調査日 (YYYY-MM-DD) — current_value 設定時は必須"
+        },
+        "label_image_discarded": {
+          "description": "ユーザーが破棄したラベル画像 (true) — 自動/バッチ検索では再設定されません。明示的な編集のみ"
+        },
+        "label_image_url": {
+          "description": "ラベル写真のURL（空文字でクリア）"
+        },
+        "image_url": {
+          "description": "写真のURL"
+        },
+        "favorite": {
+          "description": "お気に入り"
+        },
+        "rating": {
+          "description": "個人的評価 /5"
+        }
       }
     },
     "remove_whisky": {
       "name": "ウイスキーを削除",
       "description": "コレクションからウイスキーの記録とそのすべてのボトルを削除します。",
       "fields": {
-        "whisky_id": { "description": "ウイスキーID" }
+        "whisky_id": {
+          "description": "ウイスキーID"
+        }
       }
     },
     "add_slot": {
       "name": "ボトルを追加",
       "description": "既存のウイスキーに別の物理的なボトルを追加します。",
       "fields": {
-        "whisky_id": { "description": "ウイスキーID" },
-        "rack_id": { "description": "ラックID" },
-        "slot": { "description": "スロット番号" },
-        "comment": { "description": "このボトルへの自由コメント" },
-        "size": { "description": "ボトル形状" }
+        "whisky_id": {
+          "description": "ウイスキーID"
+        },
+        "rack_id": {
+          "description": "ラックID"
+        },
+        "slot": {
+          "description": "スロット番号"
+        },
+        "comment": {
+          "description": "このボトルへの自由コメント"
+        },
+        "size": {
+          "description": "ボトル形状"
+        }
       }
     },
     "update_slot": {
       "name": "ボトルを編集",
       "description": "物理的なボトルの形状またはコメントを変更します。",
       "fields": {
-        "whisky_id": { "description": "ウイスキーID" },
-        "slot_idx": { "description": "保管スロット一覧におけるボトルのインデックス" },
-        "size": { "description": "ボトル形状" },
-        "comment": { "description": "自由コメント" }
+        "whisky_id": {
+          "description": "ウイスキーID"
+        },
+        "slot_idx": {
+          "description": "保管スロット一覧におけるボトルのインデックス"
+        },
+        "size": {
+          "description": "ボトル形状"
+        },
+        "comment": {
+          "description": "自由コメント"
+        }
       }
     },
     "move_slot": {
       "name": "ボトルを移動",
       "description": "物理的なボトルを別のラック / スロットへ移動します。",
       "fields": {
-        "whisky_id": { "description": "ウイスキーID" },
-        "slot_idx": { "description": "移動するボトルのインデックス" },
-        "rack_id": { "description": "対象ラックID" },
-        "slot": { "description": "移動先スロット番号" }
+        "whisky_id": {
+          "description": "ウイスキーID"
+        },
+        "slot_idx": {
+          "description": "移動するボトルのインデックス"
+        },
+        "rack_id": {
+          "description": "対象ラックID"
+        },
+        "slot": {
+          "description": "移動先スロット番号"
+        }
       }
     },
     "remove_slot": {
       "name": "ボトルを削除",
       "description": "ステータスを変更せずに1本のボトルを削除します（飲用サービスではありません — それには open_bottle/finish_bottle を使用してください）。これが最後のボトルだった場合、ウイスキーも自動的に削除されます。",
       "fields": {
-        "whisky_id": { "description": "ウイスキーID" },
-        "slot_idx": { "description": "削除するボトルのインデックス" }
+        "whisky_id": {
+          "description": "ウイスキーID"
+        },
+        "slot_idx": {
+          "description": "削除するボトルのインデックス"
+        }
       }
     },
     "open_bottle": {
       "name": "ボトルを開封",
       "description": "ボトルを開封済みとしてマークします（sealed → opened）。whiskydb_bottle_opened イベントを発火します。",
       "fields": {
-        "whisky_id": { "description": "ウイスキーID" },
-        "slot_idx": { "description": "ボトルのインデックス（デフォルト0）" },
-        "opened_date": { "description": "開封日（YYYY-MM-DD、デフォルトは今日）" }
+        "whisky_id": {
+          "description": "ウイスキーID"
+        },
+        "slot_idx": {
+          "description": "ボトルのインデックス（デフォルト0）"
+        },
+        "opened_date": {
+          "description": "開封日（YYYY-MM-DD、デフォルトは今日）"
+        }
       }
     },
     "finish_bottle": {
       "name": "ボトルを飲み切る",
       "description": "ボトルを飲み切りとしてマークします（opened → finished）。保管スロットは削除されません：記録は履歴とともに閲覧可能です。whiskydb_bottle_finished イベントを発火します。",
       "fields": {
-        "whisky_id": { "description": "ウイスキーID" },
-        "slot_idx": { "description": "ボトルのインデックス（デフォルト0）" },
-        "finished_date": { "description": "終了日（YYYY-MM-DD、デフォルトは今日）" },
-        "rating": { "description": "このウイスキーへの個人的評価 /5" },
-        "comment": { "description": "このボトルのテイスティングコメント" }
+        "whisky_id": {
+          "description": "ウイスキーID"
+        },
+        "slot_idx": {
+          "description": "ボトルのインデックス（デフォルト0）"
+        },
+        "finished_date": {
+          "description": "終了日（YYYY-MM-DD、デフォルトは今日）"
+        },
+        "rating": {
+          "description": "このウイスキーへの個人的評価 /5"
+        },
+        "comment": {
+          "description": "このボトルのテイスティングコメント"
+        }
       }
     },
     "update_remaining": {
       "name": "残量を更新",
       "description": "開封済みボトルの残量（%）を更新します（手動管理、例：計量や目視）。whiskydb_bottle_low イベントはしきい値を初めて下回った時にのみ発火します（毎回ではありません）。オートメーションのトリガーとして直接利用できます。",
       "fields": {
-        "whisky_id": { "description": "ウイスキーID" },
-        "slot_idx": { "description": "ボトルのインデックス（デフォルト0）" },
-        "remaining_percent": { "description": "残量、0〜100" },
-        "low_threshold": { "description": "この値を下回ると whiskydb_bottle_low が発火（デフォルト20）" }
+        "whisky_id": {
+          "description": "ウイスキーID"
+        },
+        "slot_idx": {
+          "description": "ボトルのインデックス（デフォルト0）"
+        },
+        "remaining_percent": {
+          "description": "残量、0〜100"
+        },
+        "low_threshold": {
+          "description": "この値を下回ると whiskydb_bottle_low が発火（デフォルト20）"
+        }
       }
     },
     "add_tasting": {
       "name": "テイスティングを追加",
       "description": "テイスティング日誌（tasting_log）にエントリを追加します。テイスティングは所有ではなく出来事です。コレクションのボトルに紐づけることも（linked_whisky_id）、紐づけず自由に記録することもできます（sample、bar、友人のボトル — source を参照）。コレクションのセンサーには影響しません。カードの「🥂」タブに表示されます。whiskydb_tasting_added を発行します。",
       "fields": {
-        "name": { "description": "テイスティングしたウイスキーの名前" },
-        "distillery": { "description": "蒸留所" },
-        "whisky_type": { "description": "タイプ：シングルモルト、ブレンデッドモルト、ブレンデッドウイスキー、シングルグレーン、バーボン、ライ、テネシーウイスキー、コーンウイスキー、アイリッシュシングルモルト、アイリッシュポットスチル、ジャパニーズウイスキー、ワールドウイスキー、その他" },
-        "region": { "description": "地域" },
-        "country": { "description": "国" },
-        "place": { "description": "テイスティングの場所（例：\"マルクの家\"、\"バー Le Malt\"）" },
-        "tasted_date": { "description": "テイスティング日（YYYY-MM-DD、デフォルトは今日）" },
-        "rating": { "description": "個人的評価 /5" },
-        "comment": { "description": "テイスティングコメント" },
-        "wishlist": { "description": "再購入の verdict（品質スコアには含めない）: again, only_at_price, never" },
-        "wishlist_price": { "description": "上限価格（EUR）— wishlist が only_at_price の場合のみ有効" },
-        "source": { "description": "試飲したウイスキーの入手元: own_bottle, sample, bar, friend, festival, shop, other" },
-        "linked_whisky_id": { "description": "このテイスティングに紐づくコレクションのボトルID（空 = 紐づけなし）" },
-        "occasion": { "description": "機会（例: 誕生日、クラブの夜）" },
-        "company": { "description": "同席者 / テイスティンググループ" },
-        "glass": { "description": "使用したグラス（例: グレンケアン、チューリップ）" },
-        "water": { "description": "加水の有無（はい/いいえ）" },
-        "opened_minutes": { "description": "テイスティング前にボトルが開いていた時間（分）" },
-        "score_nose": { "description": "ノーズ, 0-5 を 0.25 刻み" },
-        "score_taste": { "description": "味わい, 0-5 を 0.25 刻み" },
-        "score_finish": { "description": "フィニッシュ, 0-5 を 0.25 刻み" },
-        "score_complexity": { "description": "複雑さ/深み, 0-5 を 0.25 刻み" },
-        "score_presentation": { "description": "外観（ボトル・ラベル・パッケージ）, 0-5 を 0.25 刻み" },
-        "nose_notes": { "description": "自分の香りのメモ" },
-        "palate_notes": { "description": "自分の味わいのメモ" },
-        "finish_notes": { "description": "自分のフィニッシュのメモ" },
-        "official_notes": { "description": "公式/外部のテイスティングノート — ブラインド試飲のため、カード上では明示的に開示するまで非表示" },
-        "official_rating": { "description": "公式/外部の評価 (/5)" },
-        "notes_revealed": { "description": "公式ノートを開示済みかどうか" }
+        "name": {
+          "description": "テイスティングしたウイスキーの名前"
+        },
+        "distillery": {
+          "description": "蒸留所"
+        },
+        "whisky_type": {
+          "description": "タイプ：シングルモルト、ブレンデッドモルト、ブレンデッドウイスキー、シングルグレーン、バーボン、ライ、テネシーウイスキー、コーンウイスキー、アイリッシュシングルモルト、アイリッシュポットスチル、ジャパニーズウイスキー、ワールドウイスキー、その他"
+        },
+        "region": {
+          "description": "地域"
+        },
+        "country": {
+          "description": "国"
+        },
+        "place": {
+          "description": "テイスティングの場所（例：\"マルクの家\"、\"バー Le Malt\"）"
+        },
+        "tasted_date": {
+          "description": "テイスティング日（YYYY-MM-DD、デフォルトは今日）"
+        },
+        "rating": {
+          "description": "個人的評価 /5"
+        },
+        "comment": {
+          "description": "テイスティングコメント"
+        },
+        "wishlist": {
+          "description": "再購入の verdict（品質スコアには含めない）: again, only_at_price, never"
+        },
+        "wishlist_price": {
+          "description": "上限価格（EUR）— wishlist が only_at_price の場合のみ有効"
+        },
+        "source": {
+          "description": "試飲したウイスキーの入手元: own_bottle, sample, bar, friend, festival, shop, other"
+        },
+        "linked_whisky_id": {
+          "description": "このテイスティングに紐づくコレクションのボトルID（空 = 紐づけなし）"
+        },
+        "occasion": {
+          "description": "機会（例: 誕生日、クラブの夜）"
+        },
+        "company": {
+          "description": "同席者 / テイスティンググループ"
+        },
+        "glass": {
+          "description": "使用したグラス（例: グレンケアン、チューリップ）"
+        },
+        "water": {
+          "description": "加水の有無（はい/いいえ）"
+        },
+        "opened_minutes": {
+          "description": "テイスティング前にボトルが開いていた時間（分）"
+        },
+        "score_nose": {
+          "description": "ノーズ, 0-5 を 0.25 刻み"
+        },
+        "score_taste": {
+          "description": "味わい, 0-5 を 0.25 刻み"
+        },
+        "score_finish": {
+          "description": "フィニッシュ, 0-5 を 0.25 刻み"
+        },
+        "score_complexity": {
+          "description": "複雑さ/深み, 0-5 を 0.25 刻み"
+        },
+        "score_presentation": {
+          "description": "外観（ボトル・ラベル・パッケージ）, 0-5 を 0.25 刻み"
+        },
+        "nose_notes": {
+          "description": "自分の香りのメモ"
+        },
+        "palate_notes": {
+          "description": "自分の味わいのメモ"
+        },
+        "finish_notes": {
+          "description": "自分のフィニッシュのメモ"
+        },
+        "official_notes": {
+          "description": "公式/外部のテイスティングノート — ブラインド試飲のため、カード上では明示的に開示するまで非表示"
+        },
+        "official_rating": {
+          "description": "公式/外部の評価 (/5)"
+        },
+        "notes_revealed": {
+          "description": "公式ノートを開示済みかどうか"
+        }
       }
     },
     "update_tasting": {
       "name": "テイスティングを更新",
       "description": "既存のテイスティング日誌エントリのフィールドを更新します（v2.3.0）。渡されたキーのみ変更され、サブスコアは再正規化され、重み付き合計（score_total/score_exact）が再計算されます。whiskydb_tasting_updated を発行します。",
       "fields": {
-        "tasting_id": { "description": "テイスティングエントリのID" },
-
-        "name": { "description": "テイスティングしたウイスキーの名前" },
-        "distillery": { "description": "蒸留所" },
-        "whisky_type": { "description": "タイプ：シングルモルト、ブレンデッドモルト、ブレンデッドウイスキー、シングルグレーン、バーボン、ライ、テネシーウイスキー、コーンウイスキー、アイリッシュシングルモルト、アイリッシュポットスチル、ジャパニーズウイスキー、ワールドウイスキー、その他" },
-        "region": { "description": "地域" },
-        "country": { "description": "国" },
-        "place": { "description": "テイスティングの場所（例：\"マルクの家\"、\"バー Le Malt\"）" },
-        "tasted_date": { "description": "テイスティング日（YYYY-MM-DD、デフォルトは今日）" },
-        "rating": { "description": "個人的評価 /5" },
-        "comment": { "description": "テイスティングコメント" },
-        "wishlist": { "description": "再購入の verdict（品質スコアには含めない）: again, only_at_price, never" },
-        "wishlist_price": { "description": "上限価格（EUR）— wishlist が only_at_price の場合のみ有効" },
-        "source": { "description": "試飲したウイスキーの入手元: own_bottle, sample, bar, friend, festival, shop, other" },
-        "linked_whisky_id": { "description": "このテイスティングに紐づくコレクションのボトルID（空 = 紐づけなし）" },
-        "occasion": { "description": "機会（例: 誕生日、クラブの夜）" },
-        "company": { "description": "同席者 / テイスティンググループ" },
-        "glass": { "description": "使用したグラス（例: グレンケアン、チューリップ）" },
-        "water": { "description": "加水の有無（はい/いいえ）" },
-        "opened_minutes": { "description": "テイスティング前にボトルが開いていた時間（分）" },
-        "score_nose": { "description": "ノーズ, 0-5 を 0.25 刻み" },
-        "score_taste": { "description": "味わい, 0-5 を 0.25 刻み" },
-        "score_finish": { "description": "フィニッシュ, 0-5 を 0.25 刻み" },
-        "score_complexity": { "description": "複雑さ/深み, 0-5 を 0.25 刻み" },
-        "score_presentation": { "description": "外観（ボトル・ラベル・パッケージ）, 0-5 を 0.25 刻み" },
-        "nose_notes": { "description": "自分の香りのメモ" },
-        "palate_notes": { "description": "自分の味わいのメモ" },
-        "finish_notes": { "description": "自分のフィニッシュのメモ" },
-        "official_notes": { "description": "公式/外部のテイスティングノート — ブラインド試飲のため、カード上では明示的に開示するまで非表示" },
-        "official_rating": { "description": "公式/外部の評価 (/5)" },
-        "notes_revealed": { "description": "公式ノートを開示済みかどうか" }
+        "tasting_id": {
+          "description": "テイスティングエントリのID"
+        },
+        "name": {
+          "description": "テイスティングしたウイスキーの名前"
+        },
+        "distillery": {
+          "description": "蒸留所"
+        },
+        "whisky_type": {
+          "description": "タイプ：シングルモルト、ブレンデッドモルト、ブレンデッドウイスキー、シングルグレーン、バーボン、ライ、テネシーウイスキー、コーンウイスキー、アイリッシュシングルモルト、アイリッシュポットスチル、ジャパニーズウイスキー、ワールドウイスキー、その他"
+        },
+        "region": {
+          "description": "地域"
+        },
+        "country": {
+          "description": "国"
+        },
+        "place": {
+          "description": "テイスティングの場所（例：\"マルクの家\"、\"バー Le Malt\"）"
+        },
+        "tasted_date": {
+          "description": "テイスティング日（YYYY-MM-DD、デフォルトは今日）"
+        },
+        "rating": {
+          "description": "個人的評価 /5"
+        },
+        "comment": {
+          "description": "テイスティングコメント"
+        },
+        "wishlist": {
+          "description": "再購入の verdict（品質スコアには含めない）: again, only_at_price, never"
+        },
+        "wishlist_price": {
+          "description": "上限価格（EUR）— wishlist が only_at_price の場合のみ有効"
+        },
+        "source": {
+          "description": "試飲したウイスキーの入手元: own_bottle, sample, bar, friend, festival, shop, other"
+        },
+        "linked_whisky_id": {
+          "description": "このテイスティングに紐づくコレクションのボトルID（空 = 紐づけなし）"
+        },
+        "occasion": {
+          "description": "機会（例: 誕生日、クラブの夜）"
+        },
+        "company": {
+          "description": "同席者 / テイスティンググループ"
+        },
+        "glass": {
+          "description": "使用したグラス（例: グレンケアン、チューリップ）"
+        },
+        "water": {
+          "description": "加水の有無（はい/いいえ）"
+        },
+        "opened_minutes": {
+          "description": "テイスティング前にボトルが開いていた時間（分）"
+        },
+        "score_nose": {
+          "description": "ノーズ, 0-5 を 0.25 刻み"
+        },
+        "score_taste": {
+          "description": "味わい, 0-5 を 0.25 刻み"
+        },
+        "score_finish": {
+          "description": "フィニッシュ, 0-5 を 0.25 刻み"
+        },
+        "score_complexity": {
+          "description": "複雑さ/深み, 0-5 を 0.25 刻み"
+        },
+        "score_presentation": {
+          "description": "外観（ボトル・ラベル・パッケージ）, 0-5 を 0.25 刻み"
+        },
+        "nose_notes": {
+          "description": "自分の香りのメモ"
+        },
+        "palate_notes": {
+          "description": "自分の味わいのメモ"
+        },
+        "finish_notes": {
+          "description": "自分のフィニッシュのメモ"
+        },
+        "official_notes": {
+          "description": "公式/外部のテイスティングノート — ブラインド試飲のため、カード上では明示的に開示するまで非表示"
+        },
+        "official_rating": {
+          "description": "公式/外部の評価 (/5)"
+        },
+        "notes_revealed": {
+          "description": "公式ノートを開示済みかどうか"
+        }
       }
     },
     "remove_tasting": {
       "name": "テイスティングを削除（コレクション外）",
       "description": "テイスティング日記からエントリーを削除します。",
       "fields": {
-        "tasting_id": { "description": "テイスティングエントリーID" }
+        "tasting_id": {
+          "description": "テイスティングエントリーID"
+        }
       }
     },
-   "research_missing": { "name": "市場価値とラベルを検索（バッチ）", "description": "v2.7.0 フェーズ2、手動開始：市場価値の出典またはラベル画像がない各ウイスキーに対してAIテキスト検索（オプションでウェブ検索有効時）を実行し、空のフィールドのみ 채웁니다.購入価格・維持済みの市場価値・破棄済みラベルは絶対に上書きしません。1秒間隔の直列実行。whiskydb_research_done {done, skipped, failed} を発行。" }
+    "research_missing": {
+      "name": "市場価値とラベルを検索（バッチ）",
+      "description": "v2.7.0 フェーズ2、手動開始：市場価値の出典またはラベル画像がない各ウイスキーに対してAIテキスト検索（オプションでウェブ検索有効時）を実行し、空のフィールドのみ 채웁니다.購入価格・維持済みの市場価値・破棄済みラベルは絶対に上書きしません。1秒間隔の直列実行。whiskydb_research_done {done, skipped, failed} を発行。"
+    }
   }
 }

@@ -778,11 +778,105 @@ Falls das Bild erkennbar KEINE Whiskyflasche zeigt, gib \
 lasse alle anderen Felder null.\
 """
 
+# ── Currency (v2.8.0): base currency + manual reference rates ──────────────
+DEFAULT_BASE_CURRENCY = "EUR"
+# Reference rates "currency -> factor to base currency" (stand 2026-11;
+# editable in the integration options, no live FX fetch in stage 1).
+DEFAULT_FX_RATES = {
+    "SEK": 0.085, "NOK": 0.080, "DKK": 0.134, "TRY": 0.021, "CZK": 0.041,
+    "ILS": 0.24, "THB": 0.025, "IDR": 0.000058, "VND": 0.000037, "INR": 0.0097,
+    "HUF": 0.0025, "PLN": 0.23, "GBP": 1.17,
+}
+# HA language -> preferred research market (renowned shops, see prompt)
+_LANG_MARKET_HINT = {
+    "sv": "Schweden — Systembolaget (systembolaget.se, Preise in SEK)",
+    "nb": "Norwegen — Vinmonopolet (vinmonopolet.no, Preise in NOK)",
+    "nn": "Norwegen — Vinmonopolet (vinmonopolet.no, Preise in NOK)",
+    "fi": "Finnland — Alko (alko.fi, Preise in EUR)",
+    "da": "Dänemark — renommierte dänische Fachhändler (Preise in DKK)",
+    "de": "Deutschland — whisky.de, whiskyzone.de, whic.de (Preise in EUR)",
+    "en": "UK/International — thewhiskyexchange.com, masterofmalt.com, whiskyshop.com (GBP)",
+    "fr": "Frankreich — La Maison du Whisky (maisonduwhisky.com, EUR)",
+    "es": "Spanien — renommierte spanische Fachhändler (EUR)",
+    "it": "Italien — renommierte italienische Fachhändler (EUR)",
+    "nl": "Niederlande — renommierte niederländische Fachhändler (EUR)",
+    "pl": "Polen — renommierte polnische Fachhändler (PLN)",
+    "pt": "Portugal — renommierte portugiesische Fachhändler (EUR)",
+    "cs": "Tschechien — renommierte tschechische Fachhändler (CZK)",
+    "hu": "Ungarn — renommierte ungarische Fachhändler (HUF)",
+    "el": "Griechenland — renommierte griechische Fachhändler (EUR)",
+    "tr": "Türkei — renommierte türkische Fachhändler (TRY)",
+    "ru": "internationale Shops (USD/EUR)",
+    "uk": "internationale Shops (USD/EUR)",
+    "id": "internationale Shops (USD/EUR)",
+    "vi": "internationale Shops (USD/EUR)",
+    "th": "internationale Shops (USD/EUR)",
+    "hi": "internationale Shops (USD/EUR)",
+    "ca": "Spanien/Katalonien — renommierte Fachhändler (EUR)",
+    "ja": "internationale Shops (USD/EUR)",
+    "ko": "internationale Shops (USD/EUR)",
+    "zh": "internationale Shops (USD/EUR)",
+}
+_ANCHOR_SHOPS = ("thewhiskyexchange.com, masterofmalt.com, whiskyshop.com, "
+                 "systembolaget.se, vinmonopolet.no, alko.fi, maisonduwhisky.com, "
+                 "whisky.de, whiskyzone.de, whic.de")
+
+
+def _clean_currency(raw, default: str = DEFAULT_BASE_CURRENCY) -> str:
+    """ISO-4217 check: 3 letters, uppercase; anything else -> default."""
+    cur = str(raw or "").strip().upper()
+    return cur if re.fullmatch(r"[A-Z]{3}", cur) else default
+
+
+def _parse_fx_rates(raw) -> dict:
+    """Parses the editable rate table: dict or text like 'SEK=0.085, NOK: 0.08'."""
+    out: dict = {}
+    if isinstance(raw, dict):
+        items = raw.items()
+        for k, v in items:
+            cur = str(k).strip().upper()
+            try:
+                f = float(v)
+            except (TypeError, ValueError):
+                continue
+            if re.fullmatch(r"[A-Z]{3}", cur) and f > 0:
+                out[cur] = f
+        return out
+    for part in re.split(r"[,;\n]+", str(raw or "")):
+        m = re.match(r"\s*([A-Za-z]{3})\s*[=: ]\s*([0-9]+(?:[.,][0-9]+)?)\s*$", part)
+        if m:
+            f = float(m.group(2).replace(",", "."))
+            if f > 0:
+                out[m.group(1).upper()] = f
+    return out
+
+
+def _entry_currency_cfg(entry) -> tuple:
+    """(base_currency, fx_rates) from options, falling back to data/defaults."""
+    base = _clean_currency(
+        entry.options.get("base_currency") or entry.data.get("base_currency") or DEFAULT_BASE_CURRENCY
+    )
+    rates = _parse_fx_rates(entry.options.get("fx_rates", entry.data.get("fx_rates")))
+    if not rates:
+        rates = dict(DEFAULT_FX_RATES)
+    return base, rates
+
+
+def _lang_market_hint(language: str) -> str:
+    base = (language or "de").split("-")[0].lower()
+    return _LANG_MARKET_HINT.get(base, "International — " + _ANCHOR_SHOPS)
+
+
 # ── Language switch: the AI answers in the user's HA language (i18n v2.1.0) ──
 _AI_LANGUAGE_NAMES = {
     "de": "Deutsch", "en": "Englisch", "fr": "Französisch", "es": "Spanisch",
     "it": "Italienisch", "nl": "Niederländisch", "pt": "Portugiesisch",
     "zh": "Chinesisch", "ja": "Japanisch", "ko": "Koreanisch", "pl": "Polnisch",
+    # v2.8.0: 16 additional languages
+    "sv": "Schwedisch", "da": "Dänisch", "nb": "Norwegisch", "nn": "Norwegisch (Nynorsk)",
+    "fi": "Finnisch", "tr": "Türkisch", "cs": "Tschechisch", "ru": "Russisch",
+    "uk": "Ukrainisch", "hu": "Ungarisch", "ca": "Katalanisch", "el": "Griechisch",
+    "id": "Indonesisch", "vi": "Vietnamesisch", "th": "Thailändisch", "hi": "Hindi",
 }
 
 
@@ -832,7 +926,7 @@ def _clean_str_or_none(value) -> str | None:
     return s or None
 
 
-def _map_research_fields(parsed: dict) -> dict:
+def _map_research_fields(parsed: dict, base_currency: str = DEFAULT_BASE_CURRENCY) -> dict:
     """v2.7.1: maps the research fields (market_value / market_value_source /
     market_value_source_url / label_image_url) onto the record's value/label
     fields. current_value_date = today (research date), only set when a
@@ -848,6 +942,8 @@ def _map_research_fields(parsed: dict) -> dict:
         "current_value_source": source if current_value else None,
         "current_value_source_url": _clean_str_or_none(parsed.get("market_value_source_url")) if current_value else None,
         "current_value_date": datetime.now().strftime("%Y-%m-%d") if current_value else None,
+        # v2.8.0: ISO-4217 currency of the price; missing -> base currency
+        "currency": _clean_currency(parsed.get("market_value_currency"), base_currency) if current_value else None,
         "label_image_url": _clean_str_or_none(parsed.get("label_image_url")),
     }
 
@@ -936,7 +1032,7 @@ def _parse_ai_whisky_response(raw: str, source: str, finish: str = "") -> tuple[
 
 async def _ai_analyze_whisky_photo(
     hass: HomeAssistant, image_b64: str, mime_type: str, api_key: str, api_base: str,
-    language: str = "de", web_search: bool = False,
+    language: str = "de", web_search: bool = False, base_currency: str = DEFAULT_BASE_CURRENCY,
 ) -> tuple[dict | None, str | None]:
     """Analyses a whisky label photo using a vision-capable model.
 
@@ -991,7 +1087,7 @@ async def _ai_analyze_whisky_photo(
         meta_parts = [result.get("name"), result.get("distillery"), result.get("expression")]
         query = " ".join(str(p) for p in meta_parts if p)
         if query:
-            research = await _ai_agents_research(hass, api_key, api_base, query, language)
+            research = await _ai_agents_research(hass, api_key, api_base, query, language, base_currency)
             if research:
                 result.update(research)
     _LOGGER.info("WhiskyDB photo: %s", "result found" if result else "nothing usable")
@@ -1000,7 +1096,7 @@ async def _ai_analyze_whisky_photo(
 
 async def _ai_search_whisky_text(
     hass: HomeAssistant, query: str, api_key: str, api_base: str,
-    language: str = "de", web_search: bool = False,
+    language: str = "de", web_search: bool = False, base_currency: str = DEFAULT_BASE_CURRENCY,
 ) -> tuple[dict | None, str | None]:
     """AI search by name (without an API key this function is never
     called, see the WebSocket handler). v2.7.1: plain chat/completions call
@@ -1028,7 +1124,7 @@ async def _ai_search_whisky_text(
     # v2.7.1 stage 2: web research (market value + label) via Agents API —
     # merged into the result; fields stay null when it fails (no hallucination)
     if result is not None and web_search:
-        research = await _ai_agents_research(hass, api_key, api_base, query, language)
+        research = await _ai_agents_research(hass, api_key, api_base, query, language, base_currency)
         if research:
             result.update(research)
     return result, err
@@ -1047,14 +1143,18 @@ _AI_AGENT_INSTRUCTIONS = """\
 Du bist ein Recherche-Assistent für eine Whisky-Sammlung. Du hast das \
 Websuche-Tool. Antworte AUSSCHLIESSLICH mit einem gültigen JSON-Objekt {} \
 (ohne Markdown, ohne Backticks) mit genau diesen Feldern:
-  market_value, market_value_source, market_value_source_url, label_image_url
+  market_value, market_value_currency, market_value_source, market_value_source_url, label_image_url
 
 ABSOLUTE REGEL — NIE ETWAS ERFINDEN:
-- market_value: üblicher AKTUELLER Fachhandelspreis in EUR (Zahl), NUR aus \
-  verifizierbaren Websuche-Treffern echter Shops (whisky.de, whisky.com, \
-  whiskyfass.de, amazon.de, sonstiger Fachhandel). KEINE Foren-, Auktions- \
-  oder Archivpreise. Ohne verifizierbaren Fund: null. NIEMALS aus dem \
-  Modellgedächtnis raten.
+- market_value: üblicher AKTUELLER Fachhandelspreis (Zahl) in DER WÄHRUNG \
+  DES SHOPS/LANDES, NUR aus verifizierbaren Websuche-Treffern echter, \
+  renommierter Shops (Anker: '" + _ANCHOR_SHOPS + "'; sonstiger \
+  Fachhandel). KEINE Promo-, Aktions-, Auktions- oder Portale-Schnäppchenpreise, \
+  KEINE Foren- oder Archivpreise. Ohne verifizierbaren Fund: null. NIEMALS aus \
+  dem Modellgedächtnis raten.
+- market_value_currency: ISO-4217-Code der Preiswährung (z. B. "SEK", "EUR", \
+  "GBP") — Pflicht wenn market_value gesetzt, sonst null. Fehlt er, wird die \
+  Basiswährung der Sammlung angenommen.
 - market_value_source: Shop-Name des Preis-Funds; market_value_source_url: \
   URL der Shop-Seite (Pflicht wenn market_value gesetzt, sonst null)
 - label_image_url: echte, öffentliche PRODUKTFOTO-URL dieser exakten Flasche \
@@ -1063,7 +1163,7 @@ ABSOLUTE REGEL — NIE ETWAS ERFINDEN:
 """
 
 
-def _parse_ai_research_response(raw: str) -> dict | None:
+def _parse_ai_research_response(raw: str, base_currency: str = DEFAULT_BASE_CURRENCY) -> dict | None:
     """Parses the stage-2 research answer (strict JSON with market_value /
     market_value_source / market_value_source_url / label_image_url) and maps
     it onto the record fields. Returns None when nothing usable — fields then
@@ -1080,14 +1180,15 @@ def _parse_ai_research_response(raw: str) -> dict | None:
         parsed = parsed[0] if parsed else {}
     if not isinstance(parsed, dict):
         return None
-    mapped = _map_research_fields(parsed)
+    mapped = _map_research_fields(parsed, base_currency)
     if not any(mapped.get(k) for k in ("current_value", "label_image_url")):
         return None
     return mapped
 
 
 async def _ai_agents_research(
-    hass: HomeAssistant, api_key: str, api_base: str, query: str, language: str = "de"
+    hass: HomeAssistant, api_key: str, api_base: str, query: str, language: str = "de",
+    base_currency: str = DEFAULT_BASE_CURRENCY,
 ) -> dict | None:
     """v2.7.1 stage 2: ONE web-search call via Agents/Conversations API.
     Mistral endpoint only. Returns mapped research fields or None on ANY
@@ -1127,10 +1228,14 @@ async def _ai_agents_research(
 
     # 2) exactly ONE stateless conversation (store:false) = one billed search
     lang_name = _AI_LANGUAGE_NAMES.get((language or "de").split("-")[0].lower(), "Deutsch")
+    market_hint = _lang_market_hint(language)
     user_msg = (
         f'Recherchiere per Websuche für diesen Whisky: "{query}". '
-        f'Antworte AUSSCHLIESSLICH auf {lang_name} mit dem JSON-Objekt '
-        "(market_value, market_value_source, market_value_source_url, label_image_url)."
+        f'Bevorzugter Markt (aus der Anfragesprache): {market_hint}. '
+        f'Preis in der Währung des Shops/Landes angeben und den ISO-4217-Code als '
+        f'market_value_currency mitliefern; Quelle (Shop-Name + Domain) ist Pflicht, '
+        f'sonst null. Antworte AUSSCHLIESSLICH auf {lang_name} mit dem JSON-Objekt '
+        "(market_value, market_value_currency, market_value_source, market_value_source_url, label_image_url)."
     )
     try:
         async with session.post(
@@ -1160,7 +1265,7 @@ async def _ai_agents_research(
                 text = "".join(p.get("text", "") for p in content if isinstance(p, dict) and p.get("type") == "text")
             if text:
                 break
-    result = _parse_ai_research_response(text)
+    result = _parse_ai_research_response(text, base_currency)
     if result:
         _LOGGER.info("WhiskyDB research: value=%s source=%s label=%s",
                      result.get("current_value"), result.get("current_value_source"),
@@ -1262,11 +1367,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     ai_web = entry.options.get(
         "ai_web_search", entry.data.get("ai_web_search", _web_search_default(ai_base))
     )
+    base_currency, fx_rates = _entry_currency_cfg(entry)
     hass.data[DOMAIN][entry.entry_id] = {
         "data":           data,
         "ai_key":         ai_key,
         "ai_base_url":    ai_base,
         "ai_web_search":  bool(ai_web),
+        "base_currency":  base_currency,
+        "fx_rates":       fx_rates,
     }
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -1317,7 +1425,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         if len(query) < 3:
             connection.send_result(msg["id"], {"result": None, "error": None})
             return
-        result, err = await _ai_search_whisky_text(hass, query, gkey, gbase, msg.get("language", "de"), web_search=gweb)
+        gcur = hass.data[DOMAIN][entry.entry_id].get("base_currency", DEFAULT_BASE_CURRENCY)
+        result, err = await _ai_search_whisky_text(hass, query, gkey, gbase, msg.get("language", "de"), web_search=gweb, base_currency=gcur)
         connection.send_result(msg["id"], {"result": result, "error": err})
 
     websocket_api.async_register_command(hass, ws_search_whisky)
@@ -1338,6 +1447,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         gkey = hass.data[DOMAIN][entry.entry_id]["ai_key"]
         gbase = hass.data[DOMAIN][entry.entry_id]["ai_base_url"]
         gweb = hass.data[DOMAIN][entry.entry_id].get("ai_web_search", False)
+        gcur = hass.data[DOMAIN][entry.entry_id].get("base_currency", DEFAULT_BASE_CURRENCY)
         if not gkey:
             connection.send_result(msg["id"], {"result": None, "error": ERR_NO_KEY})
             return
@@ -1348,7 +1458,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             return
         meta = w.get("whisky_meta") or {}
         query = " ".join(str(p) for p in [w.get("name"), meta.get("distillery"), meta.get("expression")] if p)
-        result, err = await _ai_search_whisky_text(hass, query, gkey, gbase, msg.get("language", "de"), web_search=gweb)
+        result, err = await _ai_search_whisky_text(hass, query, gkey, gbase, msg.get("language", "de"), web_search=gweb, base_currency=gcur)
         connection.send_result(msg["id"], {"result": result, "error": err})
 
     websocket_api.async_register_command(hass, ws_research_whisky)
@@ -1359,6 +1469,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     @websocket_api.async_response
     async def ws_get_data(hass: HomeAssistant, connection, msg: dict) -> None:
         result = await hass.async_add_executor_job(_load, hass)
+        # v2.8.0: locale context for the card (Intl formatting, currency conversion)
+        rt = hass.data[DOMAIN][entry.entry_id]
+        result["base_currency"] = rt.get("base_currency", DEFAULT_BASE_CURRENCY)
+        result["fx_rates"] = rt.get("fx_rates", dict(DEFAULT_FX_RATES))
         connection.send_result(msg["id"], result)
 
     websocket_api.async_register_command(hass, ws_get_data)
@@ -1859,6 +1973,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         gkey = hass.data[DOMAIN][entry.entry_id]["ai_key"]
         gbase = hass.data[DOMAIN][entry.entry_id]["ai_base_url"]
         gweb = hass.data[DOMAIN][entry.entry_id].get("ai_web_search", False)
+        gcur = hass.data[DOMAIN][entry.entry_id].get("base_currency", DEFAULT_BASE_CURRENCY)
         if not gkey:
             raise HomeAssistantError("No AI API key configured.")
         d = _get()
@@ -1872,7 +1987,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 skipped.append(w.get("name"))
                 continue
             query = " ".join(str(p) for p in [w.get("name"), meta.get("distillery"), meta.get("expression")] if p)
-            result, err = await _ai_search_whisky_text(hass, query, gkey, gbase, "de", web_search=gweb)
+            result, err = await _ai_search_whisky_text(hass, query, gkey, gbase, "de", web_search=gweb, base_currency=gcur)
             if not result:
                 failed.append({"name": w.get("name"), "error": err})
             else:
@@ -1881,6 +1996,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                     w["current_value"] = result["current_value"]
                     w["current_value_source"] = result["current_value_source"]
                     w["current_value_date"] = result.get("current_value_date") or datetime.now().strftime("%Y-%m-%d")
+                    # v2.8.0: currency of the researched price (ISO-4217, default base)
+                    w["currency"] = _clean_currency(result.get("currency"), gcur)
                     changed = True
                 if need_label and result.get("label_image_url"):
                     w["label_image_url"] = result["label_image_url"]
@@ -1908,6 +2025,9 @@ async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> Non
         hass.data[DOMAIN][entry.entry_id]["ai_web_search"] = bool(entry.options["ai_web_search"])
     else:
         hass.data[DOMAIN][entry.entry_id]["ai_web_search"] = _web_search_default(new_base)
+    base_currency, fx_rates = _entry_currency_cfg(entry)
+    hass.data[DOMAIN][entry.entry_id]["base_currency"] = base_currency
+    hass.data[DOMAIN][entry.entry_id]["fx_rates"] = fx_rates
     # Key or endpoint changed → re-discover available models
     _AI_MODELS["text"] = _AI_MODELS["vision"] = None
     _AI_MODELS["discovered"] = False

@@ -1,0 +1,744 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "WhiskyDB — Koleksi",
+        "description": "Selamat datang! Atur koleksi wiski Anda di sini.",
+        "data": {
+          "collection_name": "Nama koleksi",
+          "ai_api_key": "Kunci API (opsional)",
+          "ai_base_url": "Endpoint AI (opsional)"
+        },
+        "data_description": {
+          "ai_api_key": "Kunci gratis di console.mistral.ai (bagian “API Keys”). Tanpa kunci: hanya entri manual, tanpa pengenalan label.",
+          "ai_base_url": "Default: https://api.mistral.ai/v1 (Mistral). Alternatif: Ollama (http://localhost:11434/v1), LM Studio, atau OpenRouter."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "Format tidak valid — kunci API tidak boleh berisi spasi dan harus minimal 20 karakter"
+    },
+    "abort": {
+      "already_configured": "WhiskyDB sudah diatur."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Pengaturan WhiskyDB",
+        "description": "Perbarui kunci API atau endpoint AI.",
+        "data": {
+          "ai_api_key": "Kunci API",
+          "ai_base_url": "Endpoint AI",
+          "ai_web_search": "Pencarian web AI (nilai pasar & label) — Mistral menagih pencarian web secara terpisah, saat ini sekitar $30 per 1.000 pencarian.",
+          "base_currency": "Mata uang dasar (ISO-4217)",
+          "fx_rates": "Kurs (mata uang → faktor terhadap mata uang dasar)"
+        },
+        "data_description": {
+          "ai_api_key": "Buat kunci baru di console.mistral.ai. Biarkan kosong hanya untuk entri manual.",
+          "ai_base_url": "Default: https://api.mistral.ai/v1 (Mistral). Untuk model lokal, mis. http://localhost:11434/v1 (Ollama).",
+          "ai_web_search": "Mencari harga ritel terkini dan foto label produk melalui pencarian web (hanya Mistral; ditagih terpisah oleh Mistral). Default AKTIF di endpoint Mistral, NONAKTIF di endpoint lokal (Ollama/LM Studio).",
+          "base_currency": "Mata uang dasar koleksi. Nilai pasar dalam mata uang lain dikonversi dengan tabel kurs untuk sensor dan statistik. Default EUR.",
+          "fx_rates": "Tabel kurs manual, mis. {\"SEK\": 0.085, \"NOK\": 0.08}. Tanpa pengambilan FX langsung; perbarui kurs secara manual."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "Format tidak valid — kunci API tidak boleh berisi spasi dan harus minimal 20 karakter"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "whiskydb_total": {
+        "name": "WhiskyDB Total botol"
+      },
+      "whiskydb_opened": {
+        "name": "WhiskyDB Terbuka"
+      },
+      "whiskydb_sealed": {
+        "name": "WhiskyDB Tersegel"
+      },
+      "whiskydb_finished": {
+        "name": "WhiskyDB Habis"
+      },
+      "whiskydb_distilleries": {
+        "name": "WhiskyDB Penyulingan"
+      },
+      "whiskydb_collection_value": {
+        "name": "WhiskyDB Nilai koleksi"
+      },
+      "whiskydb_average_age": {
+        "name": "WhiskyDB Usia rata-rata"
+      }
+    }
+  },
+  "services": {
+    "add_rack": {
+      "name": "Tambah rak",
+      "description": "Menambahkan rak penyimpanan ke dalam koleksi.",
+      "fields": {
+        "cellar_id": {
+          "description": "ID koleksi (opsional, default koleksi pertama)"
+        },
+        "name": {
+          "description": "Nama rak"
+        },
+        "columns": {
+          "description": "Jumlah kolom"
+        },
+        "shelves": {
+          "description": "Jumlah rak"
+        },
+        "levels": {
+          "description": "Tumpukan level (1 sampai 4)"
+        }
+      }
+    },
+    "update_rack": {
+      "name": "Edit rak",
+      "description": "Mengedit rak yang sudah ada.",
+      "fields": {
+        "rack_id": {
+          "description": "ID rak"
+        },
+        "name": {
+          "description": "Nama baru"
+        },
+        "columns": {
+          "description": "Jumlah kolom"
+        },
+        "shelves": {
+          "description": "Jumlah rak"
+        },
+        "levels": {
+          "description": "Tumpukan level (1 sampai 4)"
+        }
+      }
+    },
+    "remove_rack": {
+      "name": "Hapus rak",
+      "description": "Menghapus rak. Botol di dalamnya kehilangan lokasi penyimpanan tetapi tetap ada di koleksi.",
+      "fields": {
+        "rack_id": {
+          "description": "ID rak"
+        }
+      }
+    },
+    "add_cellar": {
+      "name": "Tambah koleksi",
+      "description": "Membuat koleksi (lemari) baru yang kosong di instans.",
+      "fields": {
+        "name": {
+          "description": "Nama koleksi"
+        }
+      }
+    },
+    "rename_cellar": {
+      "name": "Ubah nama koleksi",
+      "description": "Mengubah nama koleksi (yang pertama jika cellar_id dikosongkan).",
+      "fields": {
+        "cellar_id": {
+          "description": "ID koleksi (opsional)"
+        },
+        "name": {
+          "description": "Nama baru"
+        }
+      }
+    },
+    "remove_cellar": {
+      "name": "Hapus koleksi",
+      "description": "Menghapus koleksi kosong (ditolak jika berisi rak atau yang terakhir).",
+      "fields": {
+        "cellar_id": {
+          "description": "ID koleksi"
+        }
+      }
+    },
+    "add_whisky": {
+      "name": "Tambah wiski",
+      "description": "Menambahkan catatan wiski ke koleksi, opsional dengan slot penyimpanan pertamanya.",
+      "fields": {
+        "name": {
+          "description": "Nama catatan (mis. \"Lagavulin 16 Years Old\")"
+        },
+        "rack_id": {
+          "description": "ID rak target (opsional — tanpa rak, `quantity` botol dibuat tanpa lokasi penyimpanan)"
+        },
+        "slot": {
+          "description": "Nomor slot di rak (hanya jika rack_id diberikan)"
+        },
+        "quantity": {
+          "description": "Jumlah botol yang dibuat saat rack_id dikosongkan (default 1)"
+        },
+        "initial_status": {
+          "description": "Status awal botol yang dibuat: tersegel, terbuka, atau habis (default tersegel)"
+        },
+        "distillery": {
+          "description": "Penyulingan"
+        },
+        "bottler": {
+          "description": "Pembotol independen (jika berbeda dari penyulingan)"
+        },
+        "brand": {
+          "description": "Merek komersial"
+        },
+        "expression": {
+          "description": "Ekspresi / pembotolan (mis. \"16 Year Old\")"
+        },
+        "country": {
+          "description": "Negara"
+        },
+        "region": {
+          "description": "Wilayah"
+        },
+        "distillery_location": {
+          "description": "Lokasi tepat penyulingan"
+        },
+        "whisky_type": {
+          "description": "Jenis: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Lainnya"
+        },
+        "age": {
+          "description": "Usia (tahun)"
+        },
+        "vintage": {
+          "description": "Tahun penyulingan"
+        },
+        "bottling_year": {
+          "description": "Tahun pembotolan"
+        },
+        "abv": {
+          "description": "Kadar alkohol (% vol)"
+        },
+        "volume_ml": {
+          "description": "Volume dalam mililiter"
+        },
+        "chill_filtered": {
+          "description": "Tidak disaring dingin = false"
+        },
+        "natural_colour": {
+          "description": "Warna alami (tidak diwarnai) = true"
+        },
+        "peated": {
+          "description": "Ber-perokok"
+        },
+        "peat_level": {
+          "description": "Tingkat perokok (mis. ringan, sedang, kuat)"
+        },
+        "ppm": {
+          "description": "Kadar fenol dalam ppm (jika diketahui)"
+        },
+        "maturation": {
+          "description": "Ringkasan pematangan"
+        },
+        "cask_type": {
+          "description": "Jenis cask (mis. First Fill Bourbon, Oloroso, PX …)"
+        },
+        "cask_number": {
+          "description": "Nomor cask"
+        },
+        "finish": {
+          "description": "Finish"
+        },
+        "maturation_years": {
+          "description": "Lama pematangan dalam tahun"
+        },
+        "batch": {
+          "description": "Nomor batch"
+        },
+        "edition": {
+          "description": "Edisi"
+        },
+        "bottle_number": {
+          "description": "Nomor botol (edisi terbatas)"
+        },
+        "number_of_bottles": {
+          "description": "Jumlah total botol yang diproduksi"
+        },
+        "limited_edition": {
+          "description": "Edisi terbatas"
+        },
+        "independent_bottler": {
+          "description": "Pembotolan independen (di luar penyulingan asli)"
+        },
+        "tasting_notes": {
+          "description": "Catatanpencicipan umum"
+        },
+        "nose_notes": {
+          "description": "Hidung (aroma)"
+        },
+        "palate_notes": {
+          "description": "Langit-langit (rasa)"
+        },
+        "finish_notes": {
+          "description": "Finish"
+        },
+        "whiskybase_id": {
+          "description": "ID Whiskybase (opsional, tidak pernah ditanyakan otomatis)"
+        },
+        "whiskybase_url": {
+          "description": "Tautan Whiskybase (opsional, tidak pernah ditanyakan otomatis)"
+        },
+        "image_url": {
+          "description": "URL foto"
+        },
+        "label_image_url": {
+          "description": "URL foto label"
+        },
+        "label_image_discarded": {
+          "description": "Gambar label dibuang oleh pengguna (true) — riset otomatis/batch TIDAK boleh mengisinya lagi; hanya edit eksplisit yang bisa"
+        },
+        "price": {
+          "description": "Harga beli"
+        },
+        "current_value": {
+          "description": "Perkiraan nilai saat ini"
+        },
+        "current_value_source": {
+          "description": "Sumber nilai pasar (mis. \"whisky.de\")"
+        },
+        "current_value_date": {
+          "description": "Tanggal riset harga (TTTT-BB-HH) — wajib saat current_value diisi"
+        },
+        "currency": {
+          "description": "Mata uang (default EUR)"
+        },
+        "purchase_date": {
+          "description": "Tanggal beli (TTTT-BB-HH)"
+        },
+        "purchase_location": {
+          "description": "Tempat beli"
+        },
+        "storage_location": {
+          "description": "Lokasi penyimpanan teks bebas (selain slot rak)"
+        },
+        "notes": {
+          "description": "Catatan pribadi"
+        },
+        "favorite": {
+          "description": "Favorit"
+        },
+        "rating": {
+          "description": "Peringkat pribadi /5"
+        },
+        "barcode": {
+          "description": "Barcode"
+        },
+        "external_id": {
+          "description": "ID eksternal (basis data lain)"
+        },
+        "external_url": {
+          "description": "Tautan eksternal"
+        }
+      }
+    },
+    "update_whisky": {
+      "name": "Edit wiski",
+      "description": "Mengedit informasi catatan wiski yang sudah ada (kolom sama dengan add_whisky, tanpa slot penyimpanan).",
+      "fields": {
+        "whisky_id": {
+          "description": "ID wiski"
+        },
+        "name": {
+          "description": "Nama baru"
+        },
+        "distillery": {
+          "description": "Penyulingan"
+        },
+        "bottler": {
+          "description": "Pembotol independen"
+        },
+        "brand": {
+          "description": "Merek komersial"
+        },
+        "expression": {
+          "description": "Ekspresi / pembotolan"
+        },
+        "country": {
+          "description": "Negara"
+        },
+        "region": {
+          "description": "Wilayah"
+        },
+        "whisky_type": {
+          "description": "Jenis wiski"
+        },
+        "age": {
+          "description": "Usia"
+        },
+        "abv": {
+          "description": "Alkohol berdasarkan volume"
+        },
+        "cask_type": {
+          "description": "Jenis cask"
+        },
+        "finish": {
+          "description": "Finish"
+        },
+        "tasting_notes": {
+          "description": "Catatanpencicipan"
+        },
+        "price": {
+          "description": "Harga beli"
+        },
+        "current_value": {
+          "description": "Perkiraan nilai saat ini"
+        },
+        "current_value_source": {
+          "description": "Sumber nilai pasar (mis. \"whisky.de\")"
+        },
+        "current_value_date": {
+          "description": "Tanggal riset harga (TTTT-BB-HH) — wajib saat current_value diisi"
+        },
+        "label_image_discarded": {
+          "description": "Gambar label dibuang oleh pengguna (true) — riset otomatis/batch TIDAK boleh mengisinya lagi; hanya edit eksplisit yang bisa"
+        },
+        "label_image_url": {
+          "description": "URL foto label (string kosong akan menghapusnya)"
+        },
+        "image_url": {
+          "description": "URL foto"
+        },
+        "favorite": {
+          "description": "Favorit"
+        },
+        "rating": {
+          "description": "Peringkat pribadi /5"
+        }
+      }
+    },
+    "remove_whisky": {
+      "name": "Hapus wiski",
+      "description": "Menghapus catatan wiski dan SEMUA botolnya dari koleksi.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID wiski"
+        }
+      }
+    },
+    "add_slot": {
+      "name": "Tambah botol",
+      "description": "Menambahkan botol fisik lain ke wiski yang sudah ada.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID wiski"
+        },
+        "rack_id": {
+          "description": "ID rak"
+        },
+        "slot": {
+          "description": "Nomor slot"
+        },
+        "comment": {
+          "description": "Komentar bebas untuk botol ini"
+        },
+        "size": {
+          "description": "Format botol"
+        }
+      }
+    },
+    "update_slot": {
+      "name": "Edit botol",
+      "description": "Mengubah format atau komentar botol fisik.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID wiski"
+        },
+        "slot_idx": {
+          "description": "Indeks botol dalam daftar slot penyimpanan"
+        },
+        "size": {
+          "description": "Format botol"
+        },
+        "comment": {
+          "description": "Komentar bebas"
+        }
+      }
+    },
+    "move_slot": {
+      "name": "Pindahkan botol",
+      "description": "Memindahkan botol fisik ke rak/slot lain.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID wiski"
+        },
+        "slot_idx": {
+          "description": "Indeks botol yang akan dipindahkan"
+        },
+        "rack_id": {
+          "description": "ID rak target"
+        },
+        "slot": {
+          "description": "Nomor slot target"
+        }
+      }
+    },
+    "remove_slot": {
+      "name": "Hapus botol",
+      "description": "Menghapus SATU botol tanpa mengubah statusnya (bukan layanan konsumsi — gunakan open_bottle/finish_bottle untuk itu). Wiski ikut terhapus otomatis jika ini botol terakhirnya.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID wiski"
+        },
+        "slot_idx": {
+          "description": "Indeks botol yang akan dihapus"
+        }
+      }
+    },
+    "open_bottle": {
+      "name": "Buka botol",
+      "description": "Menandai botol sebagai terbuka (tersegel → terbuka). Memicu event whiskydb_bottle_opened.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID wiski"
+        },
+        "slot_idx": {
+          "description": "Indeks botol (default 0)"
+        },
+        "opened_date": {
+          "description": "Tanggal dibuka (TTTT-BB-HH, default hari ini)"
+        }
+      }
+    },
+    "finish_bottle": {
+      "name": "Selesaikan botol",
+      "description": "Menandai botol sebagai habis (terbuka → habis). Slot penyimpanan TIDAK dihapus: catatan tetap terlihat dengan riwayatnya. Memicu event whiskydb_bottle_finished.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID wiski"
+        },
+        "slot_idx": {
+          "description": "Indeks botol (default 0)"
+        },
+        "finished_date": {
+          "description": "Tanggal selesai (TTTT-BB-HH, default hari ini)"
+        },
+        "rating": {
+          "description": "Peringkat pribadi /5 untuk wiski ini"
+        },
+        "comment": {
+          "description": "Komentarpencicipan untuk botol ini"
+        }
+      }
+    },
+    "update_remaining": {
+      "name": "Perbarui level isi",
+      "description": "Memperbarui level isi (%) botol yang TERBUKA (pelacakan manual, mis. menimbang atau estimasi visual). Memicu event whiskydb_bottle_low HANYA saat ambang batas dilintasi pertama kali (bukan setiap panggilan) dan dapat digunakan langsung sebagai pemicu otomasi.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID wiski"
+        },
+        "slot_idx": {
+          "description": "Indeks botol (default 0)"
+        },
+        "remaining_percent": {
+          "description": "Level isi, 0 sampai 100"
+        },
+        "low_threshold": {
+          "description": "Ambang batas di bawah mana whiskydb_bottle_low terpicu (default 20)"
+        }
+      }
+    },
+    "add_tasting": {
+      "name": "Tambahpencicipan",
+      "description": "Menambahkan entri ke buku harianpencicipan (tasting_log). Sebuahpencicipan adalah peristiwa, bukan kepemilikan: dapat ditautkan ke wiski koleksi (linked_whisky_id) atau berdiri sendiri (sampel, bar, botol teman — lihat source). Tanpa efek pada sensor koleksi; ditampilkan di tab \"🥂 tastings\" kartu. Memicu whiskydb_tasting_added.",
+      "fields": {
+        "name": {
+          "description": "Nama wiski yang dicicipi"
+        },
+        "distillery": {
+          "description": "Penyulingan"
+        },
+        "whisky_type": {
+          "description": "Jenis: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Lainnya"
+        },
+        "region": {
+          "description": "Wilayah"
+        },
+        "country": {
+          "description": "Negara"
+        },
+        "place": {
+          "description": "Tempatpencicipan (mis. \"Di tempat Marc\", \"Le Malt bar\")"
+        },
+        "tasted_date": {
+          "description": "Tanggalpencicipan (TTTT-BB-HH, default hari ini)"
+        },
+        "rating": {
+          "description": "Peringkat pribadi /5"
+        },
+        "comment": {
+          "description": "Komentarpencicipan"
+        },
+        "wishlist": {
+          "description": "Putusan beli ulang (bukan bagian dari skor kualitas): lagi, only_at_price, tidak pernah"
+        },
+        "wishlist_price": {
+          "description": "Batas harga dalam EUR — hanya relevan saat wishlist only_at_price (\"hanya pada harga <= X\")"
+        },
+        "source": {
+          "description": "Dari mana wiski yang dicicipi berasal: botol_sendiri, sampel, bar, teman, festival, toko, lainnya"
+        },
+        "linked_whisky_id": {
+          "description": "ID wiski koleksi yang ditautkanpencicipan ini (kosong =pencicipan berdiri sendiri)"
+        },
+        "occasion": {
+          "description": "Acara (mis. ulang tahun, malam klub)"
+        },
+        "company": {
+          "description": "Perusahaan / gruppencicipan"
+        },
+        "glass": {
+          "description": "Gelas yang digunakan (mis. Glencairn, tulip)"
+        },
+        "water": {
+          "description": "Air ditambahkan (ya/tidak)"
+        },
+        "opened_minutes": {
+          "description": "Berapa lama botol terbuka sebelumpencicipan (menit)"
+        },
+        "score_nose": {
+          "description": "Skor hidung, 0–5 dengan langkah 0,25"
+        },
+        "score_taste": {
+          "description": "Skor rasa, 0–5 dengan langkah 0,25"
+        },
+        "score_finish": {
+          "description": "Skor finish, 0–5 dengan langkah 0,25"
+        },
+        "score_complexity": {
+          "description": "Skor kompleksitas/kedalaman, 0–5 dengan langkah 0,25"
+        },
+        "score_presentation": {
+          "description": "Skor presentasi (botol, label, kemasan), 0–5 dengan langkah 0,25"
+        },
+        "nose_notes": {
+          "description": "Catatan hidung sendiri"
+        },
+        "palate_notes": {
+          "description": "Catatan langit-langit sendiri"
+        },
+        "finish_notes": {
+          "description": "Catatan finish sendiri"
+        },
+        "official_notes": {
+          "description": "Catatanpencicipan resmi/eksternal — tersembunyi di kartu sampai diungkapkan secara eksplisit (blind tasting dulu)"
+        },
+        "official_rating": {
+          "description": "Peringkat resmi/eksternal (/5)"
+        },
+        "notes_revealed": {
+          "description": "Apakah catatan resmi telah diungkapkan"
+        }
+      }
+    },
+    "update_tasting": {
+      "name": "Perbaruipencicipan",
+      "description": "Memperbarui kolom entri buku harianpencicipan yang sudah ada (v2.3.0). Hanya kunci yang ada yang diubah; sub-skor dinormalisasi ulang dan total tertimbang (score_total/score_exact: rasa 35%, finish 25%, hidung 20%, kompleksitas 12%, presentasi 8%) dihitung ulang. Memicu whiskydb_tasting_updated.",
+      "fields": {
+        "tasting_id": {
+          "description": "ID entripencicipan"
+        },
+        "name": {
+          "description": "Nama wiski yang dicicipi"
+        },
+        "distillery": {
+          "description": "Penyulingan"
+        },
+        "whisky_type": {
+          "description": "Jenis: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Lainnya"
+        },
+        "region": {
+          "description": "Wilayah"
+        },
+        "country": {
+          "description": "Negara"
+        },
+        "place": {
+          "description": "Tempatpencicipan (mis. \"Di tempat Marc\", \"Le Malt bar\")"
+        },
+        "tasted_date": {
+          "description": "Tanggalpencicipan (TTTT-BB-HH, default hari ini)"
+        },
+        "rating": {
+          "description": "Peringkat pribadi /5"
+        },
+        "comment": {
+          "description": "Komentarpencicipan"
+        },
+        "wishlist": {
+          "description": "Putusan beli ulang (bukan bagian dari skor kualitas): lagi, only_at_price, tidak pernah"
+        },
+        "wishlist_price": {
+          "description": "Batas harga dalam EUR — hanya relevan saat wishlist only_at_price (\"hanya pada harga <= X\")"
+        },
+        "source": {
+          "description": "Dari mana wiski yang dicicipi berasal: botol_sendiri, sampel, bar, teman, festival, toko, lainnya"
+        },
+        "linked_whisky_id": {
+          "description": "ID wiski koleksi yang ditautkanpencicipan ini (kosong =pencicipan berdiri sendiri)"
+        },
+        "occasion": {
+          "description": "Acara (mis. ulang tahun, malam klub)"
+        },
+        "company": {
+          "description": "Perusahaan / gruppencicipan"
+        },
+        "glass": {
+          "description": "Gelas yang digunakan (mis. Glencairn, tulip)"
+        },
+        "water": {
+          "description": "Air ditambahkan (ya/tidak)"
+        },
+        "opened_minutes": {
+          "description": "Berapa lama botol terbuka sebelumpencicipan (menit)"
+        },
+        "score_nose": {
+          "description": "Skor hidung, 0–5 dengan langkah 0,25"
+        },
+        "score_taste": {
+          "description": "Skor rasa, 0–5 dengan langkah 0,25"
+        },
+        "score_finish": {
+          "description": "Skor finish, 0–5 dengan langkah 0,25"
+        },
+        "score_complexity": {
+          "description": "Skor kompleksitas/kedalaman, 0–5 dengan langkah 0,25"
+        },
+        "score_presentation": {
+          "description": "Skor presentasi (botol, label, kemasan), 0–5 dengan langkah 0,25"
+        },
+        "nose_notes": {
+          "description": "Catatan hidung sendiri"
+        },
+        "palate_notes": {
+          "description": "Catatan langit-langit sendiri"
+        },
+        "finish_notes": {
+          "description": "Catatan finish sendiri"
+        },
+        "official_notes": {
+          "description": "Catatanpencicipan resmi/eksternal — tersembunyi di kartu sampai diungkapkan secara eksplisit (blind tasting dulu)"
+        },
+        "official_rating": {
+          "description": "Peringkat resmi/eksternal (/5)"
+        },
+        "notes_revealed": {
+          "description": "Apakah catatan resmi telah diungkapkan"
+        }
+      }
+    },
+    "remove_tasting": {
+      "name": "Hapuspencicipan (di luar koleksi)",
+      "description": "Menghapus entri dari buku harianpencicipan.",
+      "fields": {
+        "tasting_id": {
+          "description": "ID entripencicipan"
+        }
+      }
+    },
+    "research_missing": {
+      "name": "Riset nilai pasar & label (batch)",
+      "description": "v2.7.0 Fase 2, dimulai manual: untuk setiap wiski yang tidak memiliki sumber nilai pasar atau gambar label, menjalankan riset teks AI (pencarian web jika diaktifkan di opsi) dan mengisi HANYA kolom kosong. Tidak pernah menyentuh harga beli; tidak pernah menimpa nilai pasar yang dipelihara atau label yang dibuang. Serial, jeda 2 dtk. Memicu whiskydb_research_done {done, skipped, failed}."
+    }
+  }
+}

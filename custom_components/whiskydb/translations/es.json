@@ -30,12 +30,16 @@
         "data": {
           "ai_api_key": "Clave API",
           "ai_base_url": "Endpoint de IA",
-    "ai_web_search": "Búsqueda web con IA (valor de mercado y etiqueta) Mistral factura las búsquedas web por separado — actualmente unos 30 $ por cada 1.000 búsquedas."
+          "ai_web_search": "Búsqueda web con IA (valor de mercado y etiqueta) Mistral factura las búsquedas web por separado — actualmente unos 30 $ por cada 1.000 búsquedas.",
+          "base_currency": "Divisa base (ISO-4217)",
+          "fx_rates": "Tipos de cambio (divisa → factor sobre la divisa base)"
         },
         "data_description": {
           "ai_api_key": "Crea una clave nueva en console.mistral.ai. Déjalo vacío para entrada solo manual.",
           "ai_base_url": "Por defecto: https://api.mistral.ai/v1 (Mistral). Para modelos locales, p. ej. http://localhost:11434/v1 (Ollama).",
-    "ai_web_search": "Busca precios actuales de tienda y fotos de etiqueta del producto mediante búsqueda web (solo Mistral; Mistral lo factura por separado). Activado por defecto en el endpoint de Mistral, desactivado en endpoints locales (Ollama/LM Studio)."
+          "ai_web_search": "Busca precios actuales de tienda y fotos de etiqueta del producto mediante búsqueda web (solo Mistral; Mistral lo factura por separado). Activado por defecto en el endpoint de Mistral, desactivado en endpoints locales (Ollama/LM Studio).",
+          "base_currency": "Divisa local de la colección. Los valores de mercado en otras divisas se convierten con la tabla de tipos de cambio para sensores y estadísticas. Predeterminado EUR.",
+          "fx_rates": "Tabla de tipos manual, p. ej. {\"SEK\": 0.085, \"NOK\": 0.08}. Sin consulta live de FX; actualiza los tipos manualmente."
         }
       }
     },
@@ -45,13 +49,27 @@
   },
   "entity": {
     "sensor": {
-      "whiskydb_total": { "name": "WhiskyDB Botellas totales" },
-      "whiskydb_opened": { "name": "WhiskyDB Abiertas" },
-      "whiskydb_sealed": { "name": "WhiskyDB Selladas" },
-      "whiskydb_finished": { "name": "WhiskyDB Terminadas" },
-      "whiskydb_distilleries": { "name": "WhiskyDB Destilerías" },
-      "whiskydb_collection_value": { "name": "WhiskyDB Valor de la colección" },
-      "whiskydb_average_age": { "name": "WhiskyDB Edad media" }
+      "whiskydb_total": {
+        "name": "WhiskyDB Botellas totales"
+      },
+      "whiskydb_opened": {
+        "name": "WhiskyDB Abiertas"
+      },
+      "whiskydb_sealed": {
+        "name": "WhiskyDB Selladas"
+      },
+      "whiskydb_finished": {
+        "name": "WhiskyDB Terminadas"
+      },
+      "whiskydb_distilleries": {
+        "name": "WhiskyDB Destilerías"
+      },
+      "whiskydb_collection_value": {
+        "name": "WhiskyDB Valor de la colección"
+      },
+      "whiskydb_average_age": {
+        "name": "WhiskyDB Edad media"
+      }
     }
   },
   "services": {
@@ -59,300 +77,668 @@
       "name": "Añadir estante",
       "description": "Añade un estante de almacenamiento dentro de una colección.",
       "fields": {
-        "cellar_id": { "description": "ID de la colección (opcional, por defecto: la primera)" },
-        "name": { "description": "Nombre del estante" },
-        "columns": { "description": "Número de columnas" },
-        "shelves": { "description": "Número de baldas" },
-        "levels": { "description": "Niveles apilados (1 a 4)" }
+        "cellar_id": {
+          "description": "ID de la colección (opcional, por defecto: la primera)"
+        },
+        "name": {
+          "description": "Nombre del estante"
+        },
+        "columns": {
+          "description": "Número de columnas"
+        },
+        "shelves": {
+          "description": "Número de baldas"
+        },
+        "levels": {
+          "description": "Niveles apilados (1 a 4)"
+        }
       }
     },
     "update_rack": {
       "name": "Editar estante",
       "description": "Edita un estante existente.",
       "fields": {
-        "rack_id": { "description": "ID del estante" },
-        "name": { "description": "Nombre nuevo" },
-        "columns": { "description": "Número de columnas" },
-        "shelves": { "description": "Número de baldas" },
-        "levels": { "description": "Niveles apilados (1 a 4)" }
+        "rack_id": {
+          "description": "ID del estante"
+        },
+        "name": {
+          "description": "Nombre nuevo"
+        },
+        "columns": {
+          "description": "Número de columnas"
+        },
+        "shelves": {
+          "description": "Número de baldas"
+        },
+        "levels": {
+          "description": "Niveles apilados (1 a 4)"
+        }
       }
     },
     "remove_rack": {
       "name": "Eliminar estante",
       "description": "Elimina un estante. Las botellas que contiene pierden su ubicación, pero permanecen en la colección.",
       "fields": {
-        "rack_id": { "description": "ID del estante" }
+        "rack_id": {
+          "description": "ID del estante"
+        }
       }
     },
     "add_cellar": {
       "name": "Añadir colección",
       "description": "Crea una colección (armario) nueva y vacía en la instancia.",
       "fields": {
-        "name": { "description": "Nombre de la colección" }
+        "name": {
+          "description": "Nombre de la colección"
+        }
       }
     },
     "rename_cellar": {
       "name": "Renombrar colección",
       "description": "Renombra una colección (la primera si se omite cellar_id).",
       "fields": {
-        "cellar_id": { "description": "ID de la colección (opcional)" },
-        "name": { "description": "Nombre nuevo" }
+        "cellar_id": {
+          "description": "ID de la colección (opcional)"
+        },
+        "name": {
+          "description": "Nombre nuevo"
+        }
       }
     },
     "remove_cellar": {
       "name": "Eliminar colección",
       "description": "Elimina una colección vacía (se rechaza si contiene estantes o si es la última).",
       "fields": {
-        "cellar_id": { "description": "ID de la colección" }
+        "cellar_id": {
+          "description": "ID de la colección"
+        }
       }
     },
     "add_whisky": {
       "name": "Añadir whisky",
       "description": "Añade una ficha de whisky a la colección, opcionalmente con su primera ubicación de almacenamiento.",
       "fields": {
-        "name": { "description": "Nombre de la ficha (p. ej. \"Lagavulin 16 Years Old\")" },
-        "rack_id": { "description": "ID del estante de destino (opcional — sin estante se crean `quantity` ejemplares sin ubicación)" },
-        "slot": { "description": "Número de ubicación en el estante (solo si se indica rack_id)" },
-        "quantity": { "description": "Número de ejemplares a crear si se omite rack_id (por defecto 1)" },
-        "initial_status": { "description": "Estado inicial de los ejemplares creados: sealed, opened o finished (por defecto sealed)" },
-        "distillery": { "description": "Destilería" },
-        "bottler": { "description": "Embotellador independiente (si difiere de la destilería)" },
-        "brand": { "description": "Marca comercial" },
-        "expression": { "description": "Expression / embotellado (p. ej. \"16 Year Old\")" },
-        "country": { "description": "País" },
-        "region": { "description": "Región" },
-        "distillery_location": { "description": "Ubicación exacta de la destilería" },
-        "whisky_type": { "description": "Tipo: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Otro" },
-        "age": { "description": "Edad (años)" },
-        "vintage": { "description": "Año de destilación" },
-        "bottling_year": { "description": "Año de embotellado" },
-        "abv": { "description": "Graduación alcohólica (% vol)" },
-        "volume_ml": { "description": "Volumen en mililitros" },
-        "chill_filtered": { "description": "Sin filtrado en frío = false" },
-        "natural_colour": { "description": "Color natural (sin colorear) = true" },
-        "peated": { "description": "Turba" },
-        "peat_level": { "description": "Nivel de turba (p. ej. ligero, medio, fuerte)" },
-        "ppm": { "description": "Contenido de fenoles en ppm (si se conoce)" },
-        "maturation": { "description": "Resumen de la maduración" },
-        "cask_type": { "description": "Tipo de barrica (p. ej. First Fill Bourbon, Oloroso, PX …)" },
-        "cask_number": { "description": "Número de barrica" },
-        "finish": { "description": "Finish" },
-        "maturation_years": { "description": "Tiempo de maduración en años" },
-        "batch": { "description": "Número de lote" },
-        "edition": { "description": "Edición" },
-        "bottle_number": { "description": "Número de botella (edición limitada)" },
-        "number_of_bottles": { "description": "Número total de botellas producidas" },
-        "limited_edition": { "description": "Edición limitada" },
-        "independent_bottler": { "description": "Embotellado independiente (fuera de la destilería de origen)" },
-        "tasting_notes": { "description": "Notas de cata generales" },
-        "nose_notes": { "description": "Nariz" },
-        "palate_notes": { "description": "Paladar" },
-        "finish_notes": { "description": "Final" },
-        "whiskybase_id": { "description": "ID de Whiskybase (opcional, nunca se consulta automáticamente)" },
-        "whiskybase_url": { "description": "Enlace de Whiskybase (opcional, nunca se consulta automáticamente)" },
-        "image_url": { "description": "URL de la foto" },
-        "label_image_url": { "description": "URL de la foto de la etiqueta" },
-        "label_image_discarded": { "description": "Imagen de etiqueta descartada por el usuario (true) — la investigación automática por lotes NO debe rellenarla; solo una edición explícita" },
-        "price": { "description": "Precio de compra" },
-        "current_value": { "description": "Valor estimado actual" },
-        "current_value_source": { "description": "Fuente del valor de mercado (p. ej. \"whisky.de\")" },
-        "current_value_date": { "description": "Fecha de la investigación de precio (AAAA-MM-DD) — obligatoria si se indica current_value" },
-        "currency": { "description": "Moneda (por defecto EUR)" },
-        "purchase_date": { "description": "Fecha de compra (AAAA-MM-DD)" },
-        "purchase_location": { "description": "Lugar de compra" },
-        "storage_location": { "description": "Lugar de almacenamiento en texto libre (además de la ubicación del estante)" },
-        "notes": { "description": "Notas personales" },
-        "favorite": { "description": "Favorito" },
-        "rating": { "description": "Valoración personal /5" },
-        "barcode": { "description": "Código de barras" },
-        "external_id": { "description": "ID externo (otra base de datos)" },
-        "external_url": { "description": "Enlace externo" }
+        "name": {
+          "description": "Nombre de la ficha (p. ej. \"Lagavulin 16 Years Old\")"
+        },
+        "rack_id": {
+          "description": "ID del estante de destino (opcional — sin estante se crean `quantity` ejemplares sin ubicación)"
+        },
+        "slot": {
+          "description": "Número de ubicación en el estante (solo si se indica rack_id)"
+        },
+        "quantity": {
+          "description": "Número de ejemplares a crear si se omite rack_id (por defecto 1)"
+        },
+        "initial_status": {
+          "description": "Estado inicial de los ejemplares creados: sealed, opened o finished (por defecto sealed)"
+        },
+        "distillery": {
+          "description": "Destilería"
+        },
+        "bottler": {
+          "description": "Embotellador independiente (si difiere de la destilería)"
+        },
+        "brand": {
+          "description": "Marca comercial"
+        },
+        "expression": {
+          "description": "Expression / embotellado (p. ej. \"16 Year Old\")"
+        },
+        "country": {
+          "description": "País"
+        },
+        "region": {
+          "description": "Región"
+        },
+        "distillery_location": {
+          "description": "Ubicación exacta de la destilería"
+        },
+        "whisky_type": {
+          "description": "Tipo: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Otro"
+        },
+        "age": {
+          "description": "Edad (años)"
+        },
+        "vintage": {
+          "description": "Año de destilación"
+        },
+        "bottling_year": {
+          "description": "Año de embotellado"
+        },
+        "abv": {
+          "description": "Graduación alcohólica (% vol)"
+        },
+        "volume_ml": {
+          "description": "Volumen en mililitros"
+        },
+        "chill_filtered": {
+          "description": "Sin filtrado en frío = false"
+        },
+        "natural_colour": {
+          "description": "Color natural (sin colorear) = true"
+        },
+        "peated": {
+          "description": "Turba"
+        },
+        "peat_level": {
+          "description": "Nivel de turba (p. ej. ligero, medio, fuerte)"
+        },
+        "ppm": {
+          "description": "Contenido de fenoles en ppm (si se conoce)"
+        },
+        "maturation": {
+          "description": "Resumen de la maduración"
+        },
+        "cask_type": {
+          "description": "Tipo de barrica (p. ej. First Fill Bourbon, Oloroso, PX …)"
+        },
+        "cask_number": {
+          "description": "Número de barrica"
+        },
+        "finish": {
+          "description": "Finish"
+        },
+        "maturation_years": {
+          "description": "Tiempo de maduración en años"
+        },
+        "batch": {
+          "description": "Número de lote"
+        },
+        "edition": {
+          "description": "Edición"
+        },
+        "bottle_number": {
+          "description": "Número de botella (edición limitada)"
+        },
+        "number_of_bottles": {
+          "description": "Número total de botellas producidas"
+        },
+        "limited_edition": {
+          "description": "Edición limitada"
+        },
+        "independent_bottler": {
+          "description": "Embotellado independiente (fuera de la destilería de origen)"
+        },
+        "tasting_notes": {
+          "description": "Notas de cata generales"
+        },
+        "nose_notes": {
+          "description": "Nariz"
+        },
+        "palate_notes": {
+          "description": "Paladar"
+        },
+        "finish_notes": {
+          "description": "Final"
+        },
+        "whiskybase_id": {
+          "description": "ID de Whiskybase (opcional, nunca se consulta automáticamente)"
+        },
+        "whiskybase_url": {
+          "description": "Enlace de Whiskybase (opcional, nunca se consulta automáticamente)"
+        },
+        "image_url": {
+          "description": "URL de la foto"
+        },
+        "label_image_url": {
+          "description": "URL de la foto de la etiqueta"
+        },
+        "label_image_discarded": {
+          "description": "Imagen de etiqueta descartada por el usuario (true) — la investigación automática por lotes NO debe rellenarla; solo una edición explícita"
+        },
+        "price": {
+          "description": "Precio de compra"
+        },
+        "current_value": {
+          "description": "Valor estimado actual"
+        },
+        "current_value_source": {
+          "description": "Fuente del valor de mercado (p. ej. \"whisky.de\")"
+        },
+        "current_value_date": {
+          "description": "Fecha de la investigación de precio (AAAA-MM-DD) — obligatoria si se indica current_value"
+        },
+        "currency": {
+          "description": "Moneda (por defecto EUR)"
+        },
+        "purchase_date": {
+          "description": "Fecha de compra (AAAA-MM-DD)"
+        },
+        "purchase_location": {
+          "description": "Lugar de compra"
+        },
+        "storage_location": {
+          "description": "Lugar de almacenamiento en texto libre (además de la ubicación del estante)"
+        },
+        "notes": {
+          "description": "Notas personales"
+        },
+        "favorite": {
+          "description": "Favorito"
+        },
+        "rating": {
+          "description": "Valoración personal /5"
+        },
+        "barcode": {
+          "description": "Código de barras"
+        },
+        "external_id": {
+          "description": "ID externo (otra base de datos)"
+        },
+        "external_url": {
+          "description": "Enlace externo"
+        }
       }
     },
     "update_whisky": {
       "name": "Editar whisky",
       "description": "Edita la información de una ficha de whisky existente (mismos campos que add_whisky, sin ubicación).",
       "fields": {
-        "whisky_id": { "description": "ID del whisky" },
-        "name": { "description": "Nombre nuevo" },
-        "distillery": { "description": "Destilería" },
-        "bottler": { "description": "Embotellador independiente" },
-        "brand": { "description": "Marca comercial" },
-        "expression": { "description": "Expression / embotellado" },
-        "country": { "description": "País" },
-        "region": { "description": "Región" },
-        "whisky_type": { "description": "Tipo de whisky" },
-        "age": { "description": "Edad" },
-        "abv": { "description": "Graduación alcohólica" },
-        "cask_type": { "description": "Tipo de barrica" },
-        "finish": { "description": "Finish" },
-        "tasting_notes": { "description": "Notas de cata" },
-        "price": { "description": "Precio de compra" },
-        "current_value": { "description": "Valor estimado actual" },
-        "current_value_source": { "description": "Fuente del valor de mercado (p. ej. \"whisky.de\")" },
-        "current_value_date": { "description": "Fecha de la investigación de precio (AAAA-MM-DD) — obligatoria si se indica current_value" },
-        "label_image_discarded": { "description": "Imagen de etiqueta descartada por el usuario (true) — la investigación automática por lotes NO debe rellenarla; solo una edición explícita" },
-        "label_image_url": { "description": "URL de la foto de la etiqueta (cadena vacía la borra)" },
-        "image_url": { "description": "URL de la foto" },
-        "favorite": { "description": "Favorito" },
-        "rating": { "description": "Valoración personal /5" }
+        "whisky_id": {
+          "description": "ID del whisky"
+        },
+        "name": {
+          "description": "Nombre nuevo"
+        },
+        "distillery": {
+          "description": "Destilería"
+        },
+        "bottler": {
+          "description": "Embotellador independiente"
+        },
+        "brand": {
+          "description": "Marca comercial"
+        },
+        "expression": {
+          "description": "Expression / embotellado"
+        },
+        "country": {
+          "description": "País"
+        },
+        "region": {
+          "description": "Región"
+        },
+        "whisky_type": {
+          "description": "Tipo de whisky"
+        },
+        "age": {
+          "description": "Edad"
+        },
+        "abv": {
+          "description": "Graduación alcohólica"
+        },
+        "cask_type": {
+          "description": "Tipo de barrica"
+        },
+        "finish": {
+          "description": "Finish"
+        },
+        "tasting_notes": {
+          "description": "Notas de cata"
+        },
+        "price": {
+          "description": "Precio de compra"
+        },
+        "current_value": {
+          "description": "Valor estimado actual"
+        },
+        "current_value_source": {
+          "description": "Fuente del valor de mercado (p. ej. \"whisky.de\")"
+        },
+        "current_value_date": {
+          "description": "Fecha de la investigación de precio (AAAA-MM-DD) — obligatoria si se indica current_value"
+        },
+        "label_image_discarded": {
+          "description": "Imagen de etiqueta descartada por el usuario (true) — la investigación automática por lotes NO debe rellenarla; solo una edición explícita"
+        },
+        "label_image_url": {
+          "description": "URL de la foto de la etiqueta (cadena vacía la borra)"
+        },
+        "image_url": {
+          "description": "URL de la foto"
+        },
+        "favorite": {
+          "description": "Favorito"
+        },
+        "rating": {
+          "description": "Valoración personal /5"
+        }
       }
     },
     "remove_whisky": {
       "name": "Eliminar whisky",
       "description": "Elimina una ficha de whisky con TODOS sus ejemplares de la colección.",
       "fields": {
-        "whisky_id": { "description": "ID del whisky" }
+        "whisky_id": {
+          "description": "ID del whisky"
+        }
       }
     },
     "add_slot": {
       "name": "Añadir ejemplar",
       "description": "Añade otra botella física a un whisky existente.",
       "fields": {
-        "whisky_id": { "description": "ID del whisky" },
-        "rack_id": { "description": "ID del estante" },
-        "slot": { "description": "Número de ubicación" },
-        "comment": { "description": "Comentario libre para este ejemplar" },
-        "size": { "description": "Formato de botella" }
+        "whisky_id": {
+          "description": "ID del whisky"
+        },
+        "rack_id": {
+          "description": "ID del estante"
+        },
+        "slot": {
+          "description": "Número de ubicación"
+        },
+        "comment": {
+          "description": "Comentario libre para este ejemplar"
+        },
+        "size": {
+          "description": "Formato de botella"
+        }
       }
     },
     "update_slot": {
       "name": "Editar ejemplar",
       "description": "Cambia el formato o el comentario de una botella física.",
       "fields": {
-        "whisky_id": { "description": "ID del whisky" },
-        "slot_idx": { "description": "Índice del ejemplar en la lista de ubicaciones" },
-        "size": { "description": "Formato de botella" },
-        "comment": { "description": "Comentario libre" }
+        "whisky_id": {
+          "description": "ID del whisky"
+        },
+        "slot_idx": {
+          "description": "Índice del ejemplar en la lista de ubicaciones"
+        },
+        "size": {
+          "description": "Formato de botella"
+        },
+        "comment": {
+          "description": "Comentario libre"
+        }
       }
     },
     "move_slot": {
       "name": "Mover ejemplar",
       "description": "Mueve una botella física a otro estante / ubicación.",
       "fields": {
-        "whisky_id": { "description": "ID del whisky" },
-        "slot_idx": { "description": "Índice del ejemplar a mover" },
-        "rack_id": { "description": "ID del estante de destino" },
-        "slot": { "description": "Número de ubicación de destino" }
+        "whisky_id": {
+          "description": "ID del whisky"
+        },
+        "slot_idx": {
+          "description": "Índice del ejemplar a mover"
+        },
+        "rack_id": {
+          "description": "ID del estante de destino"
+        },
+        "slot": {
+          "description": "Número de ubicación de destino"
+        }
       }
     },
     "remove_slot": {
       "name": "Eliminar ejemplar",
       "description": "Elimina UN ejemplar sin cambiar su estado (no es un servicio de consumo — para eso usa open_bottle/finish_bottle). El whisky se elimina automáticamente con él si era su último ejemplar.",
       "fields": {
-        "whisky_id": { "description": "ID del whisky" },
-        "slot_idx": { "description": "Índice del ejemplar a eliminar" }
+        "whisky_id": {
+          "description": "ID del whisky"
+        },
+        "slot_idx": {
+          "description": "Índice del ejemplar a eliminar"
+        }
       }
     },
     "open_bottle": {
       "name": "Abrir botella",
       "description": "Marca un ejemplar como abierto (sealed → opened). Emite el evento whiskydb_bottle_opened.",
       "fields": {
-        "whisky_id": { "description": "ID del whisky" },
-        "slot_idx": { "description": "Índice del ejemplar (por defecto 0)" },
-        "opened_date": { "description": "Fecha de apertura (AAAA-MM-DD, por defecto hoy)" }
+        "whisky_id": {
+          "description": "ID del whisky"
+        },
+        "slot_idx": {
+          "description": "Índice del ejemplar (por defecto 0)"
+        },
+        "opened_date": {
+          "description": "Fecha de apertura (AAAA-MM-DD, por defecto hoy)"
+        }
       }
     },
     "finish_bottle": {
       "name": "Terminar botella",
       "description": "Marca un ejemplar como terminado (opened → finished). La ubicación NO se elimina: la ficha permanece visible con su historial. Emite el evento whiskydb_bottle_finished.",
       "fields": {
-        "whisky_id": { "description": "ID del whisky" },
-        "slot_idx": { "description": "Índice del ejemplar (por defecto 0)" },
-        "finished_date": { "description": "Fecha de fin (AAAA-MM-DD, por defecto hoy)" },
-        "rating": { "description": "Valoración personal /5 para este whisky" },
-        "comment": { "description": "Comentario de cata para este ejemplar" }
+        "whisky_id": {
+          "description": "ID del whisky"
+        },
+        "slot_idx": {
+          "description": "Índice del ejemplar (por defecto 0)"
+        },
+        "finished_date": {
+          "description": "Fecha de fin (AAAA-MM-DD, por defecto hoy)"
+        },
+        "rating": {
+          "description": "Valoración personal /5 para este whisky"
+        },
+        "comment": {
+          "description": "Comentario de cata para este ejemplar"
+        }
       }
     },
     "update_remaining": {
       "name": "Actualizar nivel",
       "description": "Actualiza el nivel (%) de un ejemplar ABIERTO (seguimiento manual, p. ej. pesando o estimando a la vista). Emite el evento whiskydb_bottle_low SOLO al cruzar el umbral por primera vez (no en cada llamada) y se puede usar directamente como disparador de automatización.",
       "fields": {
-        "whisky_id": { "description": "ID del whisky" },
-        "slot_idx": { "description": "Índice del ejemplar (por defecto 0)" },
-        "remaining_percent": { "description": "Nivel, de 0 a 100" },
-        "low_threshold": { "description": "Umbral por debajo del cual se emite whiskydb_bottle_low (por defecto 20)" }
+        "whisky_id": {
+          "description": "ID del whisky"
+        },
+        "slot_idx": {
+          "description": "Índice del ejemplar (por defecto 0)"
+        },
+        "remaining_percent": {
+          "description": "Nivel, de 0 a 100"
+        },
+        "low_threshold": {
+          "description": "Umbral por debajo del cual se emite whiskydb_bottle_low (por defecto 20)"
+        }
       }
     },
     "add_tasting": {
       "name": "Añadir cata",
       "description": "Añade una entrada al diario de catas (tasting_log). Una cata es un evento, no una posesión: puede vincularse a una botella de la colección (linked_whisky_id) o ser suelta (sample, bar, botella ajena — ver source). Sin efecto en los sensores de la colección; se muestra en la pestaña \"🥂\" de la tarjeta. Emite whiskydb_tasting_added.",
       "fields": {
-        "name": { "description": "Nombre del whisky catado" },
-        "distillery": { "description": "Destilería" },
-        "whisky_type": { "description": "Tipo: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Otro" },
-        "region": { "description": "Región" },
-        "country": { "description": "País" },
-        "place": { "description": "Lugar de la cata (p. ej. \"En casa de Marc\", \"Bar Le Malt\")" },
-        "tasted_date": { "description": "Fecha de la cata (AAAA-MM-DD, por defecto hoy)" },
-        "rating": { "description": "Valoración personal /5" },
-        "comment": { "description": "Comentario de cata" },
-        "wishlist": { "description": "Juicio de recompra (no forma parte de la puntuación): again, only_at_price, never" },
-        "wishlist_price": { "description": "Límite de precio en EUR — solo relevante si wishlist es only_at_price" },
-        "source": { "description": "Origen del whisky probado: own_bottle, sample, bar, friend, festival, shop, other" },
-        "linked_whisky_id": { "description": "ID de una botella de la colección a la que se vincula esta cata (vacío = cata suelta)" },
-        "occasion": { "description": "ocasión (p. ej. cumpleaños, noche de club)" },
-        "company": { "description": "Compañía / grupo de cata" },
-        "glass": { "description": "Copa utilizada (p. ej. Glencairn, tulipa)" },
-        "water": { "description": "Agua añadida (sí/no)" },
-        "opened_minutes": { "description": "Cuánto tiempo llevaba la botella abierta antes de la cata (minutos)" },
-        "score_nose": { "description": "Nariz, 0-5 en pasos de 0,25" },
-        "score_taste": { "description": "Sabor, 0-5 en pasos de 0,25" },
-        "score_finish": { "description": "Final, 0-5 en pasos de 0,25" },
-        "score_complexity": { "description": "Complejidad/profundidad, 0-5 en pasos de 0,25" },
-        "score_presentation": { "description": "Presentación (botella, etiqueta, embalaje), 0-5 en pasos de 0,25" },
-        "nose_notes": { "description": "Notas propias de nariz" },
-        "palate_notes": { "description": "Notas propias de paladar" },
-        "finish_notes": { "description": "Notas propias de final" },
-        "official_notes": { "description": "Notas oficiales/externas — ocultas en la tarjeta hasta mostrarlas explícitamente (primero cata a ciegas)" },
-        "official_rating": { "description": "Valoración oficial/externa (/5)" },
-        "notes_revealed": { "description": "Si las notas oficiales ya se han mostrado" }
+        "name": {
+          "description": "Nombre del whisky catado"
+        },
+        "distillery": {
+          "description": "Destilería"
+        },
+        "whisky_type": {
+          "description": "Tipo: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Otro"
+        },
+        "region": {
+          "description": "Región"
+        },
+        "country": {
+          "description": "País"
+        },
+        "place": {
+          "description": "Lugar de la cata (p. ej. \"En casa de Marc\", \"Bar Le Malt\")"
+        },
+        "tasted_date": {
+          "description": "Fecha de la cata (AAAA-MM-DD, por defecto hoy)"
+        },
+        "rating": {
+          "description": "Valoración personal /5"
+        },
+        "comment": {
+          "description": "Comentario de cata"
+        },
+        "wishlist": {
+          "description": "Juicio de recompra (no forma parte de la puntuación): again, only_at_price, never"
+        },
+        "wishlist_price": {
+          "description": "Límite de precio en EUR — solo relevante si wishlist es only_at_price"
+        },
+        "source": {
+          "description": "Origen del whisky probado: own_bottle, sample, bar, friend, festival, shop, other"
+        },
+        "linked_whisky_id": {
+          "description": "ID de una botella de la colección a la que se vincula esta cata (vacío = cata suelta)"
+        },
+        "occasion": {
+          "description": "ocasión (p. ej. cumpleaños, noche de club)"
+        },
+        "company": {
+          "description": "Compañía / grupo de cata"
+        },
+        "glass": {
+          "description": "Copa utilizada (p. ej. Glencairn, tulipa)"
+        },
+        "water": {
+          "description": "Agua añadida (sí/no)"
+        },
+        "opened_minutes": {
+          "description": "Cuánto tiempo llevaba la botella abierta antes de la cata (minutos)"
+        },
+        "score_nose": {
+          "description": "Nariz, 0-5 en pasos de 0,25"
+        },
+        "score_taste": {
+          "description": "Sabor, 0-5 en pasos de 0,25"
+        },
+        "score_finish": {
+          "description": "Final, 0-5 en pasos de 0,25"
+        },
+        "score_complexity": {
+          "description": "Complejidad/profundidad, 0-5 en pasos de 0,25"
+        },
+        "score_presentation": {
+          "description": "Presentación (botella, etiqueta, embalaje), 0-5 en pasos de 0,25"
+        },
+        "nose_notes": {
+          "description": "Notas propias de nariz"
+        },
+        "palate_notes": {
+          "description": "Notas propias de paladar"
+        },
+        "finish_notes": {
+          "description": "Notas propias de final"
+        },
+        "official_notes": {
+          "description": "Notas oficiales/externas — ocultas en la tarjeta hasta mostrarlas explícitamente (primero cata a ciegas)"
+        },
+        "official_rating": {
+          "description": "Valoración oficial/externa (/5)"
+        },
+        "notes_revealed": {
+          "description": "Si las notas oficiales ya se han mostrado"
+        }
       }
     },
     "update_tasting": {
       "name": "Actualizar cata",
       "description": "Actualiza campos de una entrada existente del diario de catas (v2.3.0). Solo se cambian las claves presentes; las sub-puntuaciones se renormalizan y se recalcula la puntuación total ponderada (score_total/score_exact). Emite whiskydb_tasting_updated.",
       "fields": {
-        "tasting_id": { "description": "ID de la entrada de cata" },
-
-        "name": { "description": "Nombre del whisky catado" },
-        "distillery": { "description": "Destilería" },
-        "whisky_type": { "description": "Tipo: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Otro" },
-        "region": { "description": "Región" },
-        "country": { "description": "País" },
-        "place": { "description": "Lugar de la cata (p. ej. \"En casa de Marc\", \"Bar Le Malt\")" },
-        "tasted_date": { "description": "Fecha de la cata (AAAA-MM-DD, por defecto hoy)" },
-        "rating": { "description": "Valoración personal /5" },
-        "comment": { "description": "Comentario de cata" },
-        "wishlist": { "description": "Juicio de recompra (no forma parte de la puntuación): again, only_at_price, never" },
-        "wishlist_price": { "description": "Límite de precio en EUR — solo relevante si wishlist es only_at_price" },
-        "source": { "description": "Origen del whisky probado: own_bottle, sample, bar, friend, festival, shop, other" },
-        "linked_whisky_id": { "description": "ID de una botella de la colección a la que se vincula esta cata (vacío = cata suelta)" },
-        "occasion": { "description": "ocasión (p. ej. cumpleaños, noche de club)" },
-        "company": { "description": "Compañía / grupo de cata" },
-        "glass": { "description": "Copa utilizada (p. ej. Glencairn, tulipa)" },
-        "water": { "description": "Agua añadida (sí/no)" },
-        "opened_minutes": { "description": "Cuánto tiempo llevaba la botella abierta antes de la cata (minutos)" },
-        "score_nose": { "description": "Nariz, 0-5 en pasos de 0,25" },
-        "score_taste": { "description": "Sabor, 0-5 en pasos de 0,25" },
-        "score_finish": { "description": "Final, 0-5 en pasos de 0,25" },
-        "score_complexity": { "description": "Complejidad/profundidad, 0-5 en pasos de 0,25" },
-        "score_presentation": { "description": "Presentación (botella, etiqueta, embalaje), 0-5 en pasos de 0,25" },
-        "nose_notes": { "description": "Notas propias de nariz" },
-        "palate_notes": { "description": "Notas propias de paladar" },
-        "finish_notes": { "description": "Notas propias de final" },
-        "official_notes": { "description": "Notas oficiales/externas — ocultas en la tarjeta hasta mostrarlas explícitamente (primero cata a ciegas)" },
-        "official_rating": { "description": "Valoración oficial/externa (/5)" },
-        "notes_revealed": { "description": "Si las notas oficiales ya se han mostrado" }
+        "tasting_id": {
+          "description": "ID de la entrada de cata"
+        },
+        "name": {
+          "description": "Nombre del whisky catado"
+        },
+        "distillery": {
+          "description": "Destilería"
+        },
+        "whisky_type": {
+          "description": "Tipo: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Otro"
+        },
+        "region": {
+          "description": "Región"
+        },
+        "country": {
+          "description": "País"
+        },
+        "place": {
+          "description": "Lugar de la cata (p. ej. \"En casa de Marc\", \"Bar Le Malt\")"
+        },
+        "tasted_date": {
+          "description": "Fecha de la cata (AAAA-MM-DD, por defecto hoy)"
+        },
+        "rating": {
+          "description": "Valoración personal /5"
+        },
+        "comment": {
+          "description": "Comentario de cata"
+        },
+        "wishlist": {
+          "description": "Juicio de recompra (no forma parte de la puntuación): again, only_at_price, never"
+        },
+        "wishlist_price": {
+          "description": "Límite de precio en EUR — solo relevante si wishlist es only_at_price"
+        },
+        "source": {
+          "description": "Origen del whisky probado: own_bottle, sample, bar, friend, festival, shop, other"
+        },
+        "linked_whisky_id": {
+          "description": "ID de una botella de la colección a la que se vincula esta cata (vacío = cata suelta)"
+        },
+        "occasion": {
+          "description": "ocasión (p. ej. cumpleaños, noche de club)"
+        },
+        "company": {
+          "description": "Compañía / grupo de cata"
+        },
+        "glass": {
+          "description": "Copa utilizada (p. ej. Glencairn, tulipa)"
+        },
+        "water": {
+          "description": "Agua añadida (sí/no)"
+        },
+        "opened_minutes": {
+          "description": "Cuánto tiempo llevaba la botella abierta antes de la cata (minutos)"
+        },
+        "score_nose": {
+          "description": "Nariz, 0-5 en pasos de 0,25"
+        },
+        "score_taste": {
+          "description": "Sabor, 0-5 en pasos de 0,25"
+        },
+        "score_finish": {
+          "description": "Final, 0-5 en pasos de 0,25"
+        },
+        "score_complexity": {
+          "description": "Complejidad/profundidad, 0-5 en pasos de 0,25"
+        },
+        "score_presentation": {
+          "description": "Presentación (botella, etiqueta, embalaje), 0-5 en pasos de 0,25"
+        },
+        "nose_notes": {
+          "description": "Notas propias de nariz"
+        },
+        "palate_notes": {
+          "description": "Notas propias de paladar"
+        },
+        "finish_notes": {
+          "description": "Notas propias de final"
+        },
+        "official_notes": {
+          "description": "Notas oficiales/externas — ocultas en la tarjeta hasta mostrarlas explícitamente (primero cata a ciegas)"
+        },
+        "official_rating": {
+          "description": "Valoración oficial/externa (/5)"
+        },
+        "notes_revealed": {
+          "description": "Si las notas oficiales ya se han mostrado"
+        }
       }
     },
     "remove_tasting": {
       "name": "Eliminar cata (fuera de la colección)",
       "description": "Elimina una entrada del diario de catas.",
       "fields": {
-        "tasting_id": { "description": "ID de la entrada de cata" }
+        "tasting_id": {
+          "description": "ID de la entrada de cata"
+        }
       }
     },
-   "research_missing": { "name": "Investigar valor de mercado y etiqueta (lote)", "description": "v2.7.0 Fase 2, inicio manual: por cada whisky sin fuente de valor de mercado o sin imagen de etiqueta, ejecuta una investigación de texto con IA (búsqueda web si está activada) y rellena SOLO campos vacíos. Nunca toca el precio de compra ni sobrescribe valores mantenidos o etiquetas descartadas. Serie con 1 s de pausa. Emite whiskydb_research_done {done, skipped, failed}." }
+    "research_missing": {
+      "name": "Investigar valor de mercado y etiqueta (lote)",
+      "description": "v2.7.0 Fase 2, inicio manual: por cada whisky sin fuente de valor de mercado o sin imagen de etiqueta, ejecuta una investigación de texto con IA (búsqueda web si está activada) y rellena SOLO campos vacíos. Nunca toca el precio de compra ni sobrescribe valores mantenidos o etiquetas descartadas. Serie con 1 s de pausa. Emite whiskydb_research_done {done, skipped, failed}."
+    }
   }
 }

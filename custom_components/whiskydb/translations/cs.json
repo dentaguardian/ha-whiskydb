@@ -1,0 +1,744 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "WhiskyDB — Sbírka",
+        "description": "Vítejte! Svou sbírku whisky nastavíte zde.",
+        "data": {
+          "collection_name": "Název sbírky",
+          "ai_api_key": "API klíč (volitelné)",
+          "ai_base_url": "AI koncový bod (volitelný)"
+        },
+        "data_description": {
+          "ai_api_key": "Bezplatný klíč na console.mistral.ai (sekce „API Keys“). Bez klíče: pouze ruční zadání, žádné rozpoznávání štítků.",
+          "ai_base_url": "Výchozí: https://api.mistral.ai/v1 (Mistral). Alternativy: Ollama (http://localhost:11434/v1), LM Studio nebo OpenRouter."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "Neplatný formát — API klíč nesmí obsahovat mezery a musí mít alespoň 20 znaků"
+    },
+    "abort": {
+      "already_configured": "WhiskyDB je již nastaveno."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Nastavení WhiskyDB",
+        "description": "Aktualizujte API klíč nebo AI koncový bod.",
+        "data": {
+          "ai_api_key": "API klíč",
+          "ai_base_url": "AI koncový bod",
+          "ai_web_search": "AI webové vyhledávání (tržní hodnota & štítek) — Mistral účtuje webová vyhledávání zvlášť, aktuálně cca 30 USD za 1 000 vyhledání.",
+          "base_currency": "Domácí měna (ISO-4217)",
+          "fx_rates": "Kurzy (měna → faktor k základní měně)"
+        },
+        "data_description": {
+          "ai_api_key": "Vytvořte nový klíč na console.mistral.ai. Ponechte prázdné pouze pro ruční zadání.",
+          "ai_base_url": "Výchozí: https://api.mistral.ai/v1 (Mistral). Pro lokální modely např. http://localhost:11434/v1 (Ollama).",
+          "ai_web_search": "Vyhledává aktuální maloobchodní ceny a fotografie štítků produktů přes webové vyhledávání (pouze Mistral; účtováno zvlášť). Ve výchozím stavu ZAPNUTO u koncového bodu Mistral, VYPNUTO u lokálních (Ollama/LM Studio).",
+          "base_currency": "Základní měna sbírky. Tržní hodnoty v jiných měnách se pro senzory a statistiky přepočítají podle tabulky kurzů. Výchozí EUR.",
+          "fx_rates": "Ruční tabulka kurzů, např. {\"SEK\": 0.085, \"NOK\": 0.08}. Žádné živé FX stahování; kurzy aktualizujte ručně."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "Neplatný formát — API klíč nesmí obsahovat mezery a musí mít alespoň 20 znaků"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "whiskydb_total": {
+        "name": "WhiskyDB Celkem lahví"
+      },
+      "whiskydb_opened": {
+        "name": "WhiskyDB Otevřené"
+      },
+      "whiskydb_sealed": {
+        "name": "WhiskyDB Zapečetěné"
+      },
+      "whiskydb_finished": {
+        "name": "WhiskyDB Dopité"
+      },
+      "whiskydb_distilleries": {
+        "name": "WhiskyDB Palírny"
+      },
+      "whiskydb_collection_value": {
+        "name": "WhiskyDB Hodnota sbírky"
+      },
+      "whiskydb_average_age": {
+        "name": "WhiskyDB Průměrné stáří"
+      }
+    }
+  },
+  "services": {
+    "add_rack": {
+      "name": "Přidat regál",
+      "description": "Přidá úložný regál do sbírky.",
+      "fields": {
+        "cellar_id": {
+          "description": "ID sbírky (volitelné, výchozí první)"
+        },
+        "name": {
+          "description": "Název regálu"
+        },
+        "columns": {
+          "description": "Počet sloupců"
+        },
+        "shelves": {
+          "description": "Počet polic"
+        },
+        "levels": {
+          "description": "Vrstvené úrovně (1 až 4)"
+        }
+      }
+    },
+    "update_rack": {
+      "name": "Upravit regál",
+      "description": "Upraví existující regál.",
+      "fields": {
+        "rack_id": {
+          "description": "ID regálu"
+        },
+        "name": {
+          "description": "Nový název"
+        },
+        "columns": {
+          "description": "Počet sloupců"
+        },
+        "shelves": {
+          "description": "Počet polic"
+        },
+        "levels": {
+          "description": "Vrstvené úrovně (1 až 4)"
+        }
+      }
+    },
+    "remove_rack": {
+      "name": "Smazat regál",
+      "description": "Smaže regál. Lahve v něm ztratí místo uložení, ale zůstanou ve sbírce.",
+      "fields": {
+        "rack_id": {
+          "description": "ID regálu"
+        }
+      }
+    },
+    "add_cellar": {
+      "name": "Přidat sbírku",
+      "description": "Vytvoří novou, prázdnou sbírku (skříň) v instanci.",
+      "fields": {
+        "name": {
+          "description": "Název sbírky"
+        }
+      }
+    },
+    "rename_cellar": {
+      "name": "Přejmenovat sbírku",
+      "description": "Přejmenuje sbírku (první, pokud je cellar_id vynecháno).",
+      "fields": {
+        "cellar_id": {
+          "description": "ID sbírky (volitelné)"
+        },
+        "name": {
+          "description": "Nový název"
+        }
+      }
+    },
+    "remove_cellar": {
+      "name": "Smazat sbírku",
+      "description": "Smaže prázdnou sbírku (zamítnuto, pokud obsahuje regály nebo je poslední).",
+      "fields": {
+        "cellar_id": {
+          "description": "ID sbírky"
+        }
+      }
+    },
+    "add_whisky": {
+      "name": "Přidat whisky",
+      "description": "Přidá záznam whisky do sbírky, volitelně s jeho první úložnou pozicí.",
+      "fields": {
+        "name": {
+          "description": "Název záznamu (např. „Lagavulin 16 Years Old“)"
+        },
+        "rack_id": {
+          "description": "ID cílového regálu (volitelné — bez regálu se vytvoří `quantity` lahví bez místa uložení)"
+        },
+        "slot": {
+          "description": "Číslo pozice v regálu (pouze pokud je zadáno rack_id)"
+        },
+        "quantity": {
+          "description": "Počet lahví při vynechání rack_id (výchozí 1)"
+        },
+        "initial_status": {
+          "description": "Počáteční stav vytvořených lahví: zapečetěno, otevřeno nebo dopito (výchozí zapečetěno)"
+        },
+        "distillery": {
+          "description": "Palírna"
+        },
+        "bottler": {
+          "description": "Nezávislý lahvovač (pokud se liší od palírny)"
+        },
+        "brand": {
+          "description": "Komerční značka"
+        },
+        "expression": {
+          "description": "Edice / lahvování (např. „16 Year Old“)"
+        },
+        "country": {
+          "description": "Země"
+        },
+        "region": {
+          "description": "Region"
+        },
+        "distillery_location": {
+          "description": "Přesná poloha palírny"
+        },
+        "whisky_type": {
+          "description": "Typ: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Jiné"
+        },
+        "age": {
+          "description": "Stáří (roky)"
+        },
+        "vintage": {
+          "description": "Rok destilace"
+        },
+        "bottling_year": {
+          "description": "Rok lahvování"
+        },
+        "abv": {
+          "description": "Obsah alkoholu (% obj.)"
+        },
+        "volume_ml": {
+          "description": "Objem v mililitrech"
+        },
+        "chill_filtered": {
+          "description": "Nechlazeně filtrované = false"
+        },
+        "natural_colour": {
+          "description": "Přírodní barva (nebarvené) = true"
+        },
+        "peated": {
+          "description": "Rašelinový"
+        },
+        "peat_level": {
+          "description": "Úroveň rašeliny (např. lehká, střední, silná)"
+        },
+        "ppm": {
+          "description": "Obsah fenolů v ppm (pokud je znám)"
+        },
+        "maturation": {
+          "description": "Shrnutí zrání"
+        },
+        "cask_type": {
+          "description": "Typ sudu (např. First Fill Bourbon, Oloroso, PX …)"
+        },
+        "cask_number": {
+          "description": "Číslo sudu"
+        },
+        "finish": {
+          "description": "Finish"
+        },
+        "maturation_years": {
+          "description": "Doba zrání v letech"
+        },
+        "batch": {
+          "description": "Číslo šarže"
+        },
+        "edition": {
+          "description": "Edice"
+        },
+        "bottle_number": {
+          "description": "Číslo lahve (limitovaná edice)"
+        },
+        "number_of_bottles": {
+          "description": "Celkový počet vyrobených lahví"
+        },
+        "limited_edition": {
+          "description": "Limitovaná edice"
+        },
+        "independent_bottler": {
+          "description": "Nezávislé lahvování (mimo původní palírnu)"
+        },
+        "tasting_notes": {
+          "description": "Obecné poznámky k chuti"
+        },
+        "nose_notes": {
+          "description": "Vůně"
+        },
+        "palate_notes": {
+          "description": "Chuť"
+        },
+        "finish_notes": {
+          "description": "Finish"
+        },
+        "whiskybase_id": {
+          "description": "Whiskybase ID (volitelné, nikdy se nedotazuje automaticky)"
+        },
+        "whiskybase_url": {
+          "description": "Whiskybase odkaz (volitelný, nikdy se nedotazuje automaticky)"
+        },
+        "image_url": {
+          "description": "URL fotografie"
+        },
+        "label_image_url": {
+          "description": "URL fotografie štítku"
+        },
+        "label_image_discarded": {
+          "description": "Etiketa odmítnutá uživatelem (true) — automatické/dávkové vyhledávání ji NESMÍ znovu vyplnit; pouze výslovná úprava ano"
+        },
+        "price": {
+          "description": "Kupní cena"
+        },
+        "current_value": {
+          "description": "Aktuální odhadovaná hodnota"
+        },
+        "current_value_source": {
+          "description": "Zdroj tržní hodnoty (např. „whisky.de“)"
+        },
+        "current_value_date": {
+          "description": "Datum zjištění ceny (RRRR-MM-DD) — povinné, když je nastaveno current_value"
+        },
+        "currency": {
+          "description": "Měna (výchozí EUR)"
+        },
+        "purchase_date": {
+          "description": "Datum nákupu (RRRR-MM-DD)"
+        },
+        "purchase_location": {
+          "description": "Místo nákupu"
+        },
+        "storage_location": {
+          "description": "Volný text místa uložení (kromě pozice v regálu)"
+        },
+        "notes": {
+          "description": "Osobní poznámky"
+        },
+        "favorite": {
+          "description": "Oblíbené"
+        },
+        "rating": {
+          "description": "Osobní hodnocení /5"
+        },
+        "barcode": {
+          "description": "Čárový kód"
+        },
+        "external_id": {
+          "description": "Externí ID (jiná databáze)"
+        },
+        "external_url": {
+          "description": "Externí odkaz"
+        }
+      }
+    },
+    "update_whisky": {
+      "name": "Upravit whisky",
+      "description": "Upraví informace existujícího záznamu whisky (stejná pole jako add_whisky, bez úložné pozice).",
+      "fields": {
+        "whisky_id": {
+          "description": "ID whisky"
+        },
+        "name": {
+          "description": "Nový název"
+        },
+        "distillery": {
+          "description": "Palírna"
+        },
+        "bottler": {
+          "description": "Nezávislý lahvovač"
+        },
+        "brand": {
+          "description": "Komerční značka"
+        },
+        "expression": {
+          "description": "Edice / lahvování"
+        },
+        "country": {
+          "description": "Země"
+        },
+        "region": {
+          "description": "Region"
+        },
+        "whisky_type": {
+          "description": "Typ whisky"
+        },
+        "age": {
+          "description": "Stáří"
+        },
+        "abv": {
+          "description": "Obsah alkoholu v objemových procentech"
+        },
+        "cask_type": {
+          "description": "Typ sudu"
+        },
+        "finish": {
+          "description": "Finish"
+        },
+        "tasting_notes": {
+          "description": "Poznámky k chuti"
+        },
+        "price": {
+          "description": "Kupní cena"
+        },
+        "current_value": {
+          "description": "Aktuální odhadovaná hodnota"
+        },
+        "current_value_source": {
+          "description": "Zdroj tržní hodnoty (např. „whisky.de“)"
+        },
+        "current_value_date": {
+          "description": "Datum zjištění ceny (RRRR-MM-DD) — povinné, když je nastaveno current_value"
+        },
+        "label_image_discarded": {
+          "description": "Etiketa odmítnutá uživatelem (true) — automatické/dávkové vyhledávání ji NESMÍ znovu vyplnit; pouze výslovná úprava ano"
+        },
+        "label_image_url": {
+          "description": "URL fotografie štítku (prázdný řetězec ji vymaže)"
+        },
+        "image_url": {
+          "description": "URL fotografie"
+        },
+        "favorite": {
+          "description": "Oblíbené"
+        },
+        "rating": {
+          "description": "Osobní hodnocení /5"
+        }
+      }
+    },
+    "remove_whisky": {
+      "name": "Odebrat whisky",
+      "description": "Odebere záznam whisky a VŠECHNY jeho lahve ze sbírky.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID whisky"
+        }
+      }
+    },
+    "add_slot": {
+      "name": "Přidat lahev",
+      "description": "Přidá další fyzickou lahev k existující whisky.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID whisky"
+        },
+        "rack_id": {
+          "description": "ID regálu"
+        },
+        "slot": {
+          "description": "Číslo pozice"
+        },
+        "comment": {
+          "description": "Volný komentář k této lahvi"
+        },
+        "size": {
+          "description": "Formát lahve"
+        }
+      }
+    },
+    "update_slot": {
+      "name": "Upravit lahev",
+      "description": "Změní formát nebo komentář fyzické lahve.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID whisky"
+        },
+        "slot_idx": {
+          "description": "Index lahve v seznamu úložných pozic"
+        },
+        "size": {
+          "description": "Formát lahve"
+        },
+        "comment": {
+          "description": "Volný komentář"
+        }
+      }
+    },
+    "move_slot": {
+      "name": "Přesunout lahev",
+      "description": "Přesune fyzickou lahev na jiný regál/pozici.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID whisky"
+        },
+        "slot_idx": {
+          "description": "Index přesouvané lahve"
+        },
+        "rack_id": {
+          "description": "ID cílového regálu"
+        },
+        "slot": {
+          "description": "Číslo cílové pozice"
+        }
+      }
+    },
+    "remove_slot": {
+      "name": "Odebrat lahev",
+      "description": "Odebere JEDNU lahev beze změny jejího stavu (nejde o konzumní službu — použijte open_bottle/finish_bottle). Whisky se s ní automaticky smaže, pokud to byla její poslední lahev.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID whisky"
+        },
+        "slot_idx": {
+          "description": "Index odebírané lahve"
+        }
+      }
+    },
+    "open_bottle": {
+      "name": "Otevřít lahev",
+      "description": "Označí lahev jako otevřenou (zapečetěno → otevřeno). Vyvolá událost whiskydb_bottle_opened.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID whisky"
+        },
+        "slot_idx": {
+          "description": "Index lahve (výchozí 0)"
+        },
+        "opened_date": {
+          "description": "Datum otevření (RRRR-MM-DD, výchozí dnes)"
+        }
+      }
+    },
+    "finish_bottle": {
+      "name": "Dopít lahev",
+      "description": "Označí lahev jako dopitou (otevřeno → dopito). Úložná pozice se NEMAŽE: záznam zůstává viditelný s historií. Vyvolá událost whiskydb_bottle_finished.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID whisky"
+        },
+        "slot_idx": {
+          "description": "Index lahve (výchozí 0)"
+        },
+        "finished_date": {
+          "description": "Datum ukončení (RRRR-MM-DD, výchozí dnes)"
+        },
+        "rating": {
+          "description": "Osobní hodnocení /5 pro tuto whisky"
+        },
+        "comment": {
+          "description": "Komentář k chuti pro tuto lahev"
+        }
+      }
+    },
+    "update_remaining": {
+      "name": "Aktualizovat úroveň naplnění",
+      "description": "Aktualizuje úroveň naplnění (%) OTEVŘENÉ lahve (ruční sledování, např. vážení nebo vizuální odhad). Vyvolá událost whiskydb_bottle_low POUZE při prvním překročení prahu (ne při každém volání) a lze ji použít přímo jako spouštěč automatizace.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID whisky"
+        },
+        "slot_idx": {
+          "description": "Index lahve (výchozí 0)"
+        },
+        "remaining_percent": {
+          "description": "Úroveň naplnění, 0 až 100"
+        },
+        "low_threshold": {
+          "description": "Práh, pod kterým se spustí whiskydb_bottle_low (výchozí 20)"
+        }
+      }
+    },
+    "add_tasting": {
+      "name": "Přidat degustaci",
+      "description": "Přidá záznam do deníku degustací (tasting_log). Degustace je událost, ne majetek: lze ji propojit s whisky ze sbírky (linked_whisky_id) nebo může být volná (vzorek, bar, kamarádova lahev — viz source). Nemá vliv na senzory sbírky; zobrazuje se na kartě záložky „🥂 degustace“. Vyvolá whiskydb_tasting_added.",
+      "fields": {
+        "name": {
+          "description": "Název degustované whisky"
+        },
+        "distillery": {
+          "description": "Palírna"
+        },
+        "whisky_type": {
+          "description": "Typ: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Jiné"
+        },
+        "region": {
+          "description": "Region"
+        },
+        "country": {
+          "description": "Země"
+        },
+        "place": {
+          "description": "Místo degustace (např. „U Marka“, „Le Malt bar“)"
+        },
+        "tasted_date": {
+          "description": "Datum degustace (RRRR-MM-DD, výchozí dnes)"
+        },
+        "rating": {
+          "description": "Osobní hodnocení /5"
+        },
+        "comment": {
+          "description": "Komentář k degustaci"
+        },
+        "wishlist": {
+          "description": "Verdikt o opětovném nákupu (není součástí skóre kvality): znovu, only_at_price, nikdy"
+        },
+        "wishlist_price": {
+          "description": "Cenový limit v EUR — relevantní jen když je wishlist only_at_price („jen při ceně <= X“)"
+        },
+        "source": {
+          "description": "Odkud degustovaná whisky pochází: vlastní_lahev, vzorek, bar, kamarád, festival, obchod, jiné"
+        },
+        "linked_whisky_id": {
+          "description": "ID whisky ze sbírky, na kterou je tato degustace propojena (prázdné = volná degustace)"
+        },
+        "occasion": {
+          "description": "Příležitost (např. narozeniny, klubový večer)"
+        },
+        "company": {
+          "description": "Společnost / degustační skupina"
+        },
+        "glass": {
+          "description": "Použitá sklenice (např. Glencairn, tulipánová)"
+        },
+        "water": {
+          "description": "Přidaná voda (ano/ne)"
+        },
+        "opened_minutes": {
+          "description": "Jak dlouho byla lahev před degustací otevřená (minuty)"
+        },
+        "score_nose": {
+          "description": "Skóre vůně, 0–5 v krocích po 0,25"
+        },
+        "score_taste": {
+          "description": "Skóre chuti, 0–5 v krocích po 0,25"
+        },
+        "score_finish": {
+          "description": "Skóre finish, 0–5 v krocích po 0,25"
+        },
+        "score_complexity": {
+          "description": "Skóre komplexity/hloubky, 0–5 v krocích po 0,25"
+        },
+        "score_presentation": {
+          "description": "Skóre prezentace (lahev, štítek, obal), 0–5 v krocích po 0,25"
+        },
+        "nose_notes": {
+          "description": "Vlastní poznámky k vůni"
+        },
+        "palate_notes": {
+          "description": "Vlastní poznámky k chuti"
+        },
+        "finish_notes": {
+          "description": "Vlastní poznámky k finish"
+        },
+        "official_notes": {
+          "description": "Oficiální / externí poznámky k degustaci — na kartě skryté, dokud nejsou výslovně odhaleny (nejprve slepá degustace)"
+        },
+        "official_rating": {
+          "description": "Oficiální / externí hodnocení (/5)"
+        },
+        "notes_revealed": {
+          "description": "Zda byly oficiální poznámky odhaleny"
+        }
+      }
+    },
+    "update_tasting": {
+      "name": "Aktualizovat degustaci",
+      "description": "Aktualizuje pole existujícího záznamu v deníku degustací (v2.3.0). Mění se pouze existující klíče; dílčí skóre se znovu normalizují a vážený součet (score_total/score_exact: chuť 35 %, finish 25 %, vůně 20 %, komplexita 12 %, prezentace 8 %) se přepočítá. Vyvolá whiskydb_tasting_updated.",
+      "fields": {
+        "tasting_id": {
+          "description": "ID záznamu degustace"
+        },
+        "name": {
+          "description": "Název degustované whisky"
+        },
+        "distillery": {
+          "description": "Palírna"
+        },
+        "whisky_type": {
+          "description": "Typ: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Jiné"
+        },
+        "region": {
+          "description": "Region"
+        },
+        "country": {
+          "description": "Země"
+        },
+        "place": {
+          "description": "Místo degustace (např. „U Marka“, „Le Malt bar“)"
+        },
+        "tasted_date": {
+          "description": "Datum degustace (RRRR-MM-DD, výchozí dnes)"
+        },
+        "rating": {
+          "description": "Osobní hodnocení /5"
+        },
+        "comment": {
+          "description": "Komentář k degustaci"
+        },
+        "wishlist": {
+          "description": "Verdikt o opětovném nákupu (není součástí skóre kvality): znovu, only_at_price, nikdy"
+        },
+        "wishlist_price": {
+          "description": "Cenový limit v EUR — relevantní jen když je wishlist only_at_price („jen při ceně <= X“)"
+        },
+        "source": {
+          "description": "Odkud degustovaná whisky pochází: vlastní_lahev, vzorek, bar, kamarád, festival, obchod, jiné"
+        },
+        "linked_whisky_id": {
+          "description": "ID whisky ze sbírky, na kterou je tato degustace propojena (prázdné = volná degustace)"
+        },
+        "occasion": {
+          "description": "Příležitost (např. narozeniny, klubový večer)"
+        },
+        "company": {
+          "description": "Společnost / degustační skupina"
+        },
+        "glass": {
+          "description": "Použitá sklenice (např. Glencairn, tulipánová)"
+        },
+        "water": {
+          "description": "Přidaná voda (ano/ne)"
+        },
+        "opened_minutes": {
+          "description": "Jak dlouho byla lahev před degustací otevřená (minuty)"
+        },
+        "score_nose": {
+          "description": "Skóre vůně, 0–5 v krocích po 0,25"
+        },
+        "score_taste": {
+          "description": "Skóre chuti, 0–5 v krocích po 0,25"
+        },
+        "score_finish": {
+          "description": "Skóre finish, 0–5 v krocích po 0,25"
+        },
+        "score_complexity": {
+          "description": "Skóre komplexity/hloubky, 0–5 v krocích po 0,25"
+        },
+        "score_presentation": {
+          "description": "Skóre prezentace (lahev, štítek, obal), 0–5 v krocích po 0,25"
+        },
+        "nose_notes": {
+          "description": "Vlastní poznámky k vůni"
+        },
+        "palate_notes": {
+          "description": "Vlastní poznámky k chuti"
+        },
+        "finish_notes": {
+          "description": "Vlastní poznámky k finish"
+        },
+        "official_notes": {
+          "description": "Oficiální / externí poznámky k degustaci — na kartě skryté, dokud nejsou výslovně odhaleny (nejprve slepá degustace)"
+        },
+        "official_rating": {
+          "description": "Oficiální / externí hodnocení (/5)"
+        },
+        "notes_revealed": {
+          "description": "Zda byly oficiální poznámky odhaleny"
+        }
+      }
+    },
+    "remove_tasting": {
+      "name": "Smazat degustaci (mimo sbírku)",
+      "description": "Smaže záznam z deníku degustací.",
+      "fields": {
+        "tasting_id": {
+          "description": "ID záznamu degustace"
+        }
+      }
+    },
+    "research_missing": {
+      "name": "Vyhledat tržní hodnotu & štítek (dávkově)",
+      "description": "v2.7.0 Fáze 2, spouští se ručně: pro každou whisky bez zdroje tržní hodnoty nebo obrázku štítku spustí textové vyhledávání AI (webové vyhledávání, pokud je povoleno v možnostech) a vyplní POUZE prázdná pole. Nikdy se nedotýká kupní ceny; nikdy nepřepíše udržované tržní hodnoty ani odmítnuté štítky. Sériově, zpoždění 2 s. Vyvolá whiskydb_research_done {done, skipped, failed}."
+    }
+  }
+}

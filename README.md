@@ -1,11 +1,29 @@
-# WhiskyDB — Your whisky collection in Home Assistant 🥃
+# WhiskyDB: Track your whisky collection in Home Assistant 🥃
 
-**WhiskyDB** is a multilingual Home Assistant integration with its own Lovelace
-card for managing your whisky collection: collections and racks, bottles with a
-status (sealed / opened / finished), fill-level tracking, a tasting journal,
-statistics sensors — and optional AI support for label recognition and whisky
-search via any OpenAI-compatible endpoint (default: **Mistral**; alternatives:
-Ollama, LM Studio, OpenRouter …).
+WhiskyDB is a multilingual Home Assistant integration with its own Lovelace
+card for managing a whisky collection: cabinets, racks and slots, bottles
+with status (sealed, opened, finished), fill-level tracking, a tasting
+journal, statistics sensors, market value tracking in your local currency
+sourced from renowned national and international whisky shops, and optional
+AI support: photograph a label and the bottle identifies itself, research
+current retail prices and label images via web search (default endpoint:
+Mistral, works with any OpenAI-compatible API such as Ollama, LM Studio or
+OpenRouter).
+
+Looking for a whisky inventory tracker, a whisky database or a whisky
+collection dashboard that runs locally in Home Assistant? You found it.
+
+## Highlights
+- 28 languages, follows your Home Assistant language automatically
+- Custom Lovelace card with visual rack placement and label images
+- AI label recognition (photo to full bottle profile) and market research
+  with mandatory source citation, no hallucinated prices
+- Market values in your national currency from renowned local shops
+  (Systembolaget, Vinmonopolet, Alko, The Whisky Exchange, La Maison du
+  Whisky and many more)
+- Value sensors: collection value, average value per bottle, per distillery
+- Runs fully local: your cellar data stays on your Home Assistant instance
+- Install via the built-in Home Assistant Marketplace (HACS successor)
 
 International fork of [ha-whisky](https://github.com/silventjeremie-lgtm/ha-whisky)
 (Jérémie Silvent), which itself derives from
@@ -16,11 +34,11 @@ See [LICENSE](LICENSE) — all original authors remain credited.
 
 | | ha-whisky (original) | WhiskyDB (this fork) |
 |---|---|---|
-| UI (integration + card) | French | **12 languages** — follows the Home Assistant language automatically |
+| UI (integration + card) | French | **28 languages** — follows the Home Assistant language automatically |
 | AI backend | Google Gemini (Gemini key only) | **OpenAI-compatible** — default Mistral, configurable endpoint (Ollama, LM Studio, OpenRouter …) |
 | Domain / entities | `whisky` | `whiskydb` (`sensor.whiskydb_total`, …) |
 | Data file | `whisky_data.json` | `whiskydb_data.json` |
-| Services | 18 (French descriptions) | the same 18, translated (English source + 11 translations) |
+| Services | 18 (French descriptions) | the same 18, translated (English source + 27 translations) |
 | Sensor names | "Whisky Ouvertes" etc. | "WhiskyDB Opened" etc. |
 
 ## Features
@@ -42,13 +60,21 @@ See [LICENSE](LICENSE) — all original authors remain credited.
 3. Restart Home Assistant (Settings → System → Restart).
 4. Settings → Devices & Services → **Add Integration** → search for "WhiskyDB" and set it up.
 
-### Option B — HACS (custom repository)
+### Option B — Home Assistant Marketplace (HA 2026.11 and newer)
 
-1. HACS → three dots at the top right → **Custom repositories**.
-2. Add `dentaguardian/ha-whiskydb` with type **Integration**.
-3. Install WhiskyDB in HACS, restart Home Assistant, then add the integration as above.
+Since HA 2026.11, HACS is integrated into Home Assistant as the **Marketplace**
+(the classic HACS integration is blocked there):
 
-> **Note:** If the HACS download fails with an `aiohttp` error (GitHub headers
+1. **Settings → Marketplace** → three dots (⋮) at the top right → **Custom repositories**.
+2. Add the URL `https://github.com/dentaguardian/ha-whiskydb`, category **Integration** → **Add**.
+3. Install **WhiskyDB** in the Marketplace, restart Home Assistant
+   (Settings → System → Restart), then add the integration as in option A.
+
+On HA versions **before 2026.11** use the classic HACS instead:
+HACS → ⋮ top right → **Custom repositories** → `dentaguardian/ha-whiskydb`,
+type **Integration** → install → restart → add the integration as in option A.
+
+> **Note:** If the download fails with an `aiohttp` error (GitHub headers
 > too large during download), fall back to option A — it always works.
 
 ### Replacing an old ha-whisky installation
@@ -71,23 +97,45 @@ During setup you choose the collection name and, optionally:
 
 Both can be changed at any time later via *Configure* in the integration settings.
 
+The options also include (v2.8.0):
+
+- **Base currency** (ISO-4217, default `EUR`) – home currency of the collection.
+  The `sensor.whiskydb_collection_value` state and its attributes
+  (`base_currency`, `by_currency`) are given in this currency.
+- **Exchange rates** – editable table `currency → factor to the base currency`,
+  prefilled with reference rates for SEK, NOK, DKK, TRY, CZK, ILS, THB, IDR,
+  VND, INR, HUF, PLN, GBP (as of 2026-11). No live FX fetch — update the rates
+  manually when needed. AI price research prefers renowned national shops of
+  your HA language (e.g. Systembolaget for `sv`, Vinmonopolet for `nb`, Alko
+  for `fi`) and reports the price in the shop's currency together with its
+  ISO-4217 code; the card shows the bottle's currency plus the converted value
+  in the base currency.
+
 **AI answer language:** label recognition and AI search respond automatically
 in the language set in Home Assistant under *Settings → General → Language*.
 
 ## Languages
 
-WhiskyDB speaks 12 languages — the config dialog, the sensor names, all 18
-services and (since v2.1.1) the complete Lovelace card follow your Home
-Assistant language automatically:
+WhiskyDB speaks 28 languages — the config dialog, the sensor names, all 18
+services and the complete Lovelace card follow your Home Assistant language
+automatically:
 
 | Language | File | Language | File |
 |---|---|---|---|
-| German | `de.json` | Chinese (Traditional) | `zh-Hant.json` |
-| English | `en.json` | Japanese | `ja.json` |
-| French | `fr.json` | Korean | `ko.json` |
-| Spanish | `es.json` | Polish | `pl.json` |
-| Italian | `it.json` | Dutch | `nl.json` |
-| Chinese (Simplified) | `zh-Hans.json` | Portuguese (Brazil) | `pt-BR.json` |
+| German | `de.json` | Greek | `el.json` |
+| English | `en.json` | Hungarian | `hu.json` |
+| French | `fr.json` | Indonesian | `id.json` |
+| Spanish | `es.json` | Vietnamese | `vi.json` |
+| Italian | `it.json` | Thai | `th.json` |
+| Japanese | `ja.json` | Hindi | `hi.json` |
+| Korean | `ko.json` | Swedish | `sv.json` |
+| Chinese (Simplified) | `zh-Hans.json` | Danish | `da.json` |
+| Chinese (Traditional) | `zh-Hant.json` | Norwegian Bokmål | `nb.json` |
+| Portuguese (Brazil) | `pt-BR.json` | Norwegian Nynorsk | `nn.json` |
+| Polish | `pl.json` | Finnish | `fi.json` |
+| Dutch | `nl.json` | Turkish | `tr.json` |
+| Catalan | `ca.json` | Czech | `cs.json` |
+| Russian | `ru.json` | Ukrainian | `uk.json` |
 
 A language missing? The files live under `custom_components/whiskydb/translations/` —
 copy one, translate it and contribute a PR. 🙌
@@ -106,12 +154,32 @@ Or in the UI editor: Add card → **Custom: Whisky Card**.
 
 ```yaml
 type: custom:whisky-card
-language: auto   # default: follows the HA language — or set directly: de, en, fr, es,
-                 # it, nl, pl, pt-BR, ja, ko, zh-Hans, zh-Hant
+language: auto   # default: follows the HA language — or set directly, e.g. de, en, sv,
+                  # tr, hi, zh-Hant … (28 languages, see above)
 ```
 
 The card follows the Home Assistant language by default (`auto`); unknown
 languages fall back to English, missing texts fall back to English or German.
+
+<details>
+<summary><b>Troubleshooting: the card is not displayed</b></summary>
+
+The automatically generated default **Overview** dashboard (without *Take control*)
+does **not** load custom cards — that is the most common case for first-time users.
+
+1. Recommended: **Settings → Dashboards → Add dashboard** (name e.g. "Whisky",
+   type Standard/Sections) → show in the sidebar → add a card:
+   **Custom: Whisky Card**, or in YAML: `type: custom:whisky-card`.
+2. Alternative: take over the Overview via *Edit dashboard* → *Take control*,
+   then add the card there.
+3. Afterwards do a hard refresh (Ctrl+F5); in the companion app: close and
+   reopen it.
+4. Log check: `WhiskyDB: resource updated → /whiskydb/whisky-card.js?v=2.8.0` —
+   the version parameter is the cache buster.
+5. YAML-mode dashboards do not load storage-mode resources automatically:
+   register the resource manually or switch the dashboard to storage mode.
+
+</details>
 
 ## Services
 
@@ -128,6 +196,54 @@ Overview of all services: `whiskydb.add_rack`, `whiskydb.add_whisky`,
 `whiskydb.open_bottle`, `whiskydb.finish_bottle`, `whiskydb.update_remaining`,
 `whiskydb.add_tasting` and more (see `services.yaml` or Developer Tools →
 Actions in Home Assistant).
+
+### AI functions — WebSocket commands (not services)
+
+The three AI functions are **WebSocket commands**, not HA services — calling them
+as an action (`whiskydb.search_whisky`) fails with "Action not found" and they
+cannot be used directly in automations:
+
+| WS command | Payload |
+|---|---|
+| `whiskydb/search_whisky` | `{ "query": "Lagavulin 16 Jahre" }` |
+| `whiskydb/research_whisky` | `{ "whisky_id": "wx-0001", "language": "de" }` |
+| `whiskydb/analyze_photo` | `{ "image_b64": "…", "mime_type": "image/jpeg", "language": "de" }` |
+
+Call them via *Developer Tools → WebSocket* (or a `websocket_api` client), e.g.:
+
+```json
+{ "id": 42, "type": "whiskydb/search_whisky", "query": "Lagavulin 16 Jahre" }
+```
+
+Example response:
+
+```json
+{
+  "id": 42,
+  "type": "result",
+  "success": true,
+  "result": {
+    "result": {
+      "name": "Lagavulin 16 Years Old", "distillery": "Lagavulin",
+      "current_value": 89.90, "current_value_source": "whisky.de",
+      "current_value_date": "2026-11-28", "currency": "EUR",
+      "label_image_url": "https://…/lagavulin-16.jpg", "…": "…"
+    },
+    "error": null
+  }
+}
+```
+
+`error` is `null` on success; on failure the fields stay `null` (never guessed).
+
+## What changed in v2.8.0
+
+- **16 new languages → 28 total** (card + integration): sv, da, nb, nn, fi, tr, cs, ru, uk, hu, ca, el, id, vi, th, hi — incl. `"no" → "nb"` alias and language→market hints for the AI research
+- **Local currency (v2.8.0)**: new options *base currency* (ISO-4217, default EUR) and editable *exchange-rate table* (reference rates as of 2026-11, no live FX). AI research prefers renowned national shops of your HA language (Systembolaget, Vinmonopolet, Alko, La Maison du Whisky, The Whisky Exchange …) and reports price + ISO-4217 currency; missing currency → base currency. `sensor.whiskydb_collection_value` sums in the base currency, new attributes `base_currency` and `by_currency`. The card shows the bottle's currency plus the converted base-currency value; purchase price untouched, maintained values never overwritten
+- **Intl formatting (card 1.9.0)**: `fmtNum` / `fmtDate` / `fmtMoney` via `Intl` with the card language — German now shows `2.053,14 €` instead of `2053.14 €`; all `toFixed(2)` + hard `€` replaced; localized "x / 5" scores
+- **Fixes**: EN "Analyzes the label with AI", EN "Alcohol by volume (ABV)", per-language "Ø" labels (en "Avg.", fr "moy.", …)
+- **Docs**: install via the built-in **Marketplace** (HA ≥ 2026.11), troubleshooting box "card is not displayed", AI functions documented as WebSocket commands (not services)
+- manifest 2.8.0, card 1.9.0
 
 ## What changed in v2.7.2
 

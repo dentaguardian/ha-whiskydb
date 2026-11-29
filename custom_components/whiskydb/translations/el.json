@@ -1,0 +1,744 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "WhiskyDB — Συλλογή",
+        "description": "Καλώς ήρθες! Ρύθμισε εδώ τη συλλογή ουίσκι σου.",
+        "data": {
+          "collection_name": "Όνομα συλλογής",
+          "ai_api_key": "Κλειδί API (προαιρετικό)",
+          "ai_base_url": "Τελικό σημείο AI (προαιρετικό)"
+        },
+        "data_description": {
+          "ai_api_key": "Δωρεάν κλειδί στο console.mistral.ai (ενότητα «API Keys»). Χωρίς κλειδί: μόνο χειροκίνητη καταχώρηση, χωρίς αναγνώριση ετικέτας.",
+          "ai_base_url": "Προεπιλογή: https://api.mistral.ai/v1 (Mistral). Εναλλακτικά: Ollama (http://localhost:11434/v1), LM Studio ή OpenRouter."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "Μη έγκυρη μορφή — το κλειδί API δεν πρέπει να περιέχει κενά και πρέπει να έχει τουλάχιστον 20 χαρακτήρες"
+    },
+    "abort": {
+      "already_configured": "Το WhiskyDB έχει ήδη ρυθμιστεί."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ρυθμίσεις WhiskyDB",
+        "description": "Ενημέρωσε το κλειδί API ή το τελικό σημείο AI.",
+        "data": {
+          "ai_api_key": "Κλειδί API",
+          "ai_base_url": "Τελικό σημείο AI",
+          "ai_web_search": "Αναζήτηση στο διαδίκτυο με AI (αξία αγοράς & ετικέτα) — η Mistral χρεώνει τις αναζητήσεις ιστού ξεχωριστά, προς το παρόν περίπου 30 $ ανά 1.000 αναζητήσεις.",
+          "base_currency": "Βασικό νόμισμα (ISO-4217)",
+          "fx_rates": "Συναλλαγματικές ισοτιμίες (νόμισμα → συντελεστής προς το βασικό νόμισμα)"
+        },
+        "data_description": {
+          "ai_api_key": "Δημιούργησε νέο κλειδί στο console.mistral.ai. Άφησέ το κενό μόνο για χειροκίνητη καταχώρηση.",
+          "ai_base_url": "Προεπιλογή: https://api.mistral.ai/v1 (Mistral). Για τοπικά μοντέλα π.χ. http://localhost:11434/v1 (Ollama).",
+          "ai_web_search": "Αναζητά τρέχουσες τιμές λιανικής και φωτογραφίες ετικετών προϊόντων μέσω αναζήτησης ιστού (μόνο Mistral· χρεώνονται ξεχωριστά). Προεπιλογή ΕΝΕΡΓΟ στο τελικό σημείο Mistral, ΑΠΕΝΕΡΓΟΠΟΙΗΜΕΝΟ σε τοπικά (Ollama/LM Studio).",
+          "base_currency": "Βασικό νόμισμα της συλλογής. Οι αξίες αγοράς σε άλλα νομίσματα μετατρέπονται με τον πίνακα συναλλάγματος για αισθητήρες και στατιστικά. Προεπιλογή EUR.",
+          "fx_rates": "Χειροκίνητος πίνακας ισοτιμιών, π.χ. {\"SEK\": 0.085, \"NOK\": 0.08}. Χωρίς ζωντανή λήψη FX· ενημέρωσε τις ισοτιμίες χειροκίνητα."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "Μη έγκυρη μορφή — το κλειδί API δεν πρέπει να περιέχει κενά και πρέπει να έχει τουλάχιστον 20 χαρακτήρες"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "whiskydb_total": {
+        "name": "WhiskyDB Συνολικά μπουκάλια"
+      },
+      "whiskydb_opened": {
+        "name": "WhiskyDB Ανοιχτά"
+      },
+      "whiskydb_sealed": {
+        "name": "WhiskyDB Σφραγισμένα"
+      },
+      "whiskydb_finished": {
+        "name": "WhiskyDB Τελειωμένα"
+      },
+      "whiskydb_distilleries": {
+        "name": "WhiskyDB Αποστακτήρια"
+      },
+      "whiskydb_collection_value": {
+        "name": "WhiskyDB Αξία συλλογής"
+      },
+      "whiskydb_average_age": {
+        "name": "WhiskyDB Μέση ηλικία"
+      }
+    }
+  },
+  "services": {
+    "add_rack": {
+      "name": "Προσθήκη ραφιού",
+      "description": "Προσθέτει ένα ράφι αποθήκευσης σε μια συλλογή.",
+      "fields": {
+        "cellar_id": {
+          "description": "ID της συλλογής (προαιρετικό, προεπιλογή η πρώτη)"
+        },
+        "name": {
+          "description": "Όνομα ραφιού"
+        },
+        "columns": {
+          "description": "Αριθμός στηλών"
+        },
+        "shelves": {
+          "description": "Αριθμός ραφιών"
+        },
+        "levels": {
+          "description": "Στοißβαγμένα επίπεδα (1 έως 4)"
+        }
+      }
+    },
+    "update_rack": {
+      "name": "Επεξεργασία ραφιού",
+      "description": "Επεξεργάζεται ένα υπάρχον ράφι.",
+      "fields": {
+        "rack_id": {
+          "description": "ID ραφιού"
+        },
+        "name": {
+          "description": "Νέο όνομα"
+        },
+        "columns": {
+          "description": "Αριθμός στηλών"
+        },
+        "shelves": {
+          "description": "Αριθμός ραφιών"
+        },
+        "levels": {
+          "description": "Στοißβαγμένα επίπεδα (1 έως 4)"
+        }
+      }
+    },
+    "remove_rack": {
+      "name": "Διαγραφή ραφιού",
+      "description": "Διαγράφει ένα ράφι. Τα μπουκάλια σε αυτό χάνουν τη θέση αποθήκευσης αλλά παραμένουν στη συλλογή.",
+      "fields": {
+        "rack_id": {
+          "description": "ID ραφιού"
+        }
+      }
+    },
+    "add_cellar": {
+      "name": "Προσθήκη συλλογής",
+      "description": "Δημιουργεί μια νέα, κενή συλλογή (ντουλάπι) στην εγκατάσταση.",
+      "fields": {
+        "name": {
+          "description": "Όνομα συλλογής"
+        }
+      }
+    },
+    "rename_cellar": {
+      "name": "Μετονομασία συλλογής",
+      "description": "Μετονομάζει μια συλλογή (την πρώτη αν παραλειφθεί το cellar_id).",
+      "fields": {
+        "cellar_id": {
+          "description": "ID της συλλογής (προαιρετικό)"
+        },
+        "name": {
+          "description": "Νέο όνομα"
+        }
+      }
+    },
+    "remove_cellar": {
+      "name": "Διαγραφή συλλογής",
+      "description": "Διαγράφει μια κενή συλλογή (απορρίπτεται αν περιέχει ράφια ή είναι η τελευταία).",
+      "fields": {
+        "cellar_id": {
+          "description": "ID της συλλογής"
+        }
+      }
+    },
+    "add_whisky": {
+      "name": "Προσθήκη ουίσκι",
+      "description": "Προσθέτει μια εγγραφή ουίσκι στη συλλογή, προαιρετικά με την πρώτη θέση αποθήκευσης.",
+      "fields": {
+        "name": {
+          "description": "Όνομα εγγραφής (π.χ. «Lagavulin 16 Years Old»)"
+        },
+        "rack_id": {
+          "description": "ID του ραφιού-στόχου (προαιρετικό — χωρίς ράφι, δημιουργούνται `quantity` μπουκάλια χωρίς θέση αποθήκευσης)"
+        },
+        "slot": {
+          "description": "Αριθμός θέσης στο ράφι (μόνο αν δίνεται rack_id)"
+        },
+        "quantity": {
+          "description": "Αριθμός μπουκαλιών προς δημιουργία όταν παραλείπεται το rack_id (προεπιλογή 1)"
+        },
+        "initial_status": {
+          "description": "Αρχική κατάσταση των δημιουργούμενων μπουκαλιών: σφραγισμένο, ανοιχτό ή τελειωμένο (προεπιλογή σφραγισμένο)"
+        },
+        "distillery": {
+          "description": "Αποστακτήριο"
+        },
+        "bottler": {
+          "description": "Ανεξάρτητος εμφιαλωτής (αν διαφέρει από το αποστακτήριο)"
+        },
+        "brand": {
+          "description": "Εμπορική μάρκα"
+        },
+        "expression": {
+          "description": "Έκφραση / εμφιάλωση (π.χ. «16 Year Old»)"
+        },
+        "country": {
+          "description": "Χώρα"
+        },
+        "region": {
+          "description": "Περιοχή"
+        },
+        "distillery_location": {
+          "description": "Ακριβής τοποθεσία του αποστακτηρίου"
+        },
+        "whisky_type": {
+          "description": "Τύπος: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Άλλο"
+        },
+        "age": {
+          "description": "Ηλικία (έτη)"
+        },
+        "vintage": {
+          "description": "Έτος απόσταξης"
+        },
+        "bottling_year": {
+          "description": "Έτος εμφιάλωσης"
+        },
+        "abv": {
+          "description": "Αλκοολικός βαθμός (% vol)"
+        },
+        "volume_ml": {
+          "description": "Όγκος σε χιλιοστόλιτρα"
+        },
+        "chill_filtered": {
+          "description": "Χωρίς ψυχρή διήθηση = false"
+        },
+        "natural_colour": {
+          "description": "Φυσικό χρώμα (άχρωμο) = true"
+        },
+        "peated": {
+          "description": "Τυρφώδες"
+        },
+        "peat_level": {
+          "description": "Επίπεδο τύρφης (π.χ. ελαφρύ, μεσαίο, έντονο)"
+        },
+        "ppm": {
+          "description": "Περιεκτικότητα φαινολών σε ppm (αν είναι γνωστό)"
+        },
+        "maturation": {
+          "description": "Περίληψη της ωρίμανσης"
+        },
+        "cask_type": {
+          "description": "Τύπος βαρελιού (π.χ. First Fill Bourbon, Oloroso, PX …)"
+        },
+        "cask_number": {
+          "description": "Αριθμός βαρελιού"
+        },
+        "finish": {
+          "description": "Επίλογος"
+        },
+        "maturation_years": {
+          "description": "Διάρκεια ωρίμανσης σε έτη"
+        },
+        "batch": {
+          "description": "Αριθμός παρτίδας"
+        },
+        "edition": {
+          "description": "Έκδοση"
+        },
+        "bottle_number": {
+          "description": "Αριθμός μπουκαλιού (περιορισμένη έκδοση)"
+        },
+        "number_of_bottles": {
+          "description": "Συνολικός αριθμός παραχθέντων μπουκαλιών"
+        },
+        "limited_edition": {
+          "description": "Περιορισμένη έκδοση"
+        },
+        "independent_bottler": {
+          "description": "Ανεξάρτητη εμφιάλωση (εκτός του αρχικού αποστακτηρίου)"
+        },
+        "tasting_notes": {
+          "description": "Γενικές σημειώσεις γεύσης"
+        },
+        "nose_notes": {
+          "description": "Μύτη"
+        },
+        "palate_notes": {
+          "description": "Ουρανίσκος"
+        },
+        "finish_notes": {
+          "description": "Επίλογος"
+        },
+        "whiskybase_id": {
+          "description": "ID Whiskybase (προαιρετικό, δεν ερωτάται ποτέ αυτόματα)"
+        },
+        "whiskybase_url": {
+          "description": "Σύνδεσμος Whiskybase (προαιρετικός, δεν ερωτάται ποτέ αυτόματα)"
+        },
+        "image_url": {
+          "description": "URL φωτογραφίας"
+        },
+        "label_image_url": {
+          "description": "URL φωτογραφίας ετικέτας"
+        },
+        "label_image_discarded": {
+          "description": "Εικόνα ετικέτας απορριφθείσα από τον χρήστη (true) — η αυτόματη/ομαδική έρευνα ΔΕΝ πρέπει να τη ξαναγεμίσει· μόνο ρητή επεξεργασία το κάνει"
+        },
+        "price": {
+          "description": "Τιμή αγοράς"
+        },
+        "current_value": {
+          "description": "Τρέχουσα εκτιμώμενη αξία"
+        },
+        "current_value_source": {
+          "description": "Πηγή της αξίας αγοράς (π.χ. «whisky.de»)"
+        },
+        "current_value_date": {
+          "description": "Ημερομηνία έρευνας τιμής (ΕΕΕΕ-ΜΜ-ΗΗ) — απαιτείται όταν έχει οριστεί current_value"
+        },
+        "currency": {
+          "description": "Νόμισμα (προεπιλογή EUR)"
+        },
+        "purchase_date": {
+          "description": "Ημερομηνία αγοράς (ΕΕΕΕ-ΜΜ-ΗΗ)"
+        },
+        "purchase_location": {
+          "description": "Τόπος αγοράς"
+        },
+        "storage_location": {
+          "description": "Τοποθεσία αποθήκευσης σε ελεύθερο κείμενο (εκτός της θέσης ραφιού)"
+        },
+        "notes": {
+          "description": "Προσωπικές σημειώσεις"
+        },
+        "favorite": {
+          "description": "Αγαπημένο"
+        },
+        "rating": {
+          "description": "Προσωπική βαθμολογία /5"
+        },
+        "barcode": {
+          "description": "Barcode"
+        },
+        "external_id": {
+          "description": "Εξωτερικό ID (άλλη βάση δεδομένων)"
+        },
+        "external_url": {
+          "description": "Εξωτερικός σύνδεσμος"
+        }
+      }
+    },
+    "update_whisky": {
+      "name": "Επεξεργασία ουίσκι",
+      "description": "Επεξεργάζεται τις πληροφορίες μιας υπάρχουσας εγγραφής ουίσκι (ίδια πεδία με add_whisky, χωρίς θέση αποθήκευσης).",
+      "fields": {
+        "whisky_id": {
+          "description": "ID ουίσκι"
+        },
+        "name": {
+          "description": "Νέο όνομα"
+        },
+        "distillery": {
+          "description": "Αποστακτήριο"
+        },
+        "bottler": {
+          "description": "Ανεξάρτητος εμφιαλωτής"
+        },
+        "brand": {
+          "description": "Εμπορική μάρκα"
+        },
+        "expression": {
+          "description": "Έκφραση / εμφιάλωση"
+        },
+        "country": {
+          "description": "Χώρα"
+        },
+        "region": {
+          "description": "Περιοχή"
+        },
+        "whisky_type": {
+          "description": "Τύπος ουίσκι"
+        },
+        "age": {
+          "description": "Ηλικία"
+        },
+        "abv": {
+          "description": "Αλκοόλ κατ' όγκο"
+        },
+        "cask_type": {
+          "description": "Τύπος βαρελιού"
+        },
+        "finish": {
+          "description": "Επίλογος"
+        },
+        "tasting_notes": {
+          "description": "Σημειώσεις γεύσης"
+        },
+        "price": {
+          "description": "Τιμή αγοράς"
+        },
+        "current_value": {
+          "description": "Τρέχουσα εκτιμώμενη αξία"
+        },
+        "current_value_source": {
+          "description": "Πηγή της αξίας αγοράς (π.χ. «whisky.de»)"
+        },
+        "current_value_date": {
+          "description": "Ημερομηνία έρευνας τιμής (ΕΕΕΕ-ΜΜ-ΗΗ) — απαιτείται όταν έχει οριστεί current_value"
+        },
+        "label_image_discarded": {
+          "description": "Εικόνα ετικέτας απορριφθείσα από τον χρήστη (true) — η αυτόματη/ομαδική έρευνα ΔΕΝ πρέπει να τη ξαναγεμίσει· μόνο ρητή επεξεργασία το κάνει"
+        },
+        "label_image_url": {
+          "description": "URL φωτογραφίας ετικέτας (κενό συμβολοσειρά την καθαρίζει)"
+        },
+        "image_url": {
+          "description": "URL φωτογραφίας"
+        },
+        "favorite": {
+          "description": "Αγαπημένο"
+        },
+        "rating": {
+          "description": "Προσωπική βαθμολογία /5"
+        }
+      }
+    },
+    "remove_whisky": {
+      "name": "Αφαίρεση ουίσκι",
+      "description": "Αφαιρεί μια εγγραφή ουίσκι και ΟΛΑ τα μπουκάλια της από τη συλλογή.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID ουίσκι"
+        }
+      }
+    },
+    "add_slot": {
+      "name": "Προσθήκη μπουκαλιού",
+      "description": "Προσθέτει ένα ακόμη φυσικό μπουκάλι σε υπάρχον ουίσκι.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID ουίσκι"
+        },
+        "rack_id": {
+          "description": "ID ραφιού"
+        },
+        "slot": {
+          "description": "Αριθμός θέσης"
+        },
+        "comment": {
+          "description": "Ελεύθερο σχόλιο για αυτό το μπουκάλι"
+        },
+        "size": {
+          "description": "Μέγεθος μπουκαλιού"
+        }
+      }
+    },
+    "update_slot": {
+      "name": "Επεξεργασία μπουκαλιού",
+      "description": "Αλλάζει το μέγεθος ή το σχόλιο ενός φυσικού μπουκαλιού.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID ουίσκι"
+        },
+        "slot_idx": {
+          "description": "Δείκτης του μπουκαλιού στη λίστα θέσεων αποθήκευσης"
+        },
+        "size": {
+          "description": "Μέγεθος μπουκαλιού"
+        },
+        "comment": {
+          "description": "Ελεύθερο σχόλιο"
+        }
+      }
+    },
+    "move_slot": {
+      "name": "Μετακίνηση μπουκαλιού",
+      "description": "Μετακινεί ένα φυσικό μπουκάλι σε άλλο ράφι/θέση.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID ουίσκι"
+        },
+        "slot_idx": {
+          "description": "Δείκτης του μπουκαλιού προς μετακίνηση"
+        },
+        "rack_id": {
+          "description": "ID του ραφιού-στόχου"
+        },
+        "slot": {
+          "description": "Αριθμός θέσης-στόχου"
+        }
+      }
+    },
+    "remove_slot": {
+      "name": "Αφαίρεση μπουκαλιού",
+      "description": "Αφαιρεί ΕΝΑ μπουκάλι χωρίς αλλαγή της κατάστασής του (δεν είναι υπηρεσία κατανάλωσης — για αυτό χρησιμοποίησε open_bottle/finish_bottle). Το ουίσκι διαγράφεται αυτόματα μαζί του αν ήταν το τελευταίο του μπουκάλι.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID ουίσκι"
+        },
+        "slot_idx": {
+          "description": "Δείκτης του μπουκαλιού προς αφαίρεση"
+        }
+      }
+    },
+    "open_bottle": {
+      "name": "Άνοιγμα μπουκαλιού",
+      "description": "Σημειώνει ένα μπουκάλι ως ανοιχτό (σφραγισμένο → ανοιχτό). Πυροδοτεί το συμβάν whiskydb_bottle_opened.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID ουίσκι"
+        },
+        "slot_idx": {
+          "description": "Δείκτης του μπουκαλιού (προεπιλογή 0)"
+        },
+        "opened_date": {
+          "description": "Ημερομηνία ανοίγματος (ΕΕΕΕ-ΜΜ-ΗΗ, προεπιλογή σήμερα)"
+        }
+      }
+    },
+    "finish_bottle": {
+      "name": "Τελείωμα μπουκαλιού",
+      "description": "Σημειώνει ένα μπουκάλι ως τελειωμένο (ανοιχτό → τελειωμένο). Η θέση αποθήκευσης ΔΕΝ διαγράφεται: η εγγραφή παραμένει ορατή με το ιστορικό της. Πυροδοτεί το συμβάν whiskydb_bottle_finished.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID ουίσκι"
+        },
+        "slot_idx": {
+          "description": "Δείκτης του μπουκαλιού (προεπιλογή 0)"
+        },
+        "finished_date": {
+          "description": "Ημερομηνία λήξης (ΕΕΕΕ-ΜΜ-ΗΗ, προεπιλογή σήμερα)"
+        },
+        "rating": {
+          "description": "Προσωπική βαθμολογία /5 για αυτό το ουίσκι"
+        },
+        "comment": {
+          "description": "Σχόλιο γεύσης για αυτό το μπουκάλι"
+        }
+      }
+    },
+    "update_remaining": {
+      "name": "Ενημέρωση επιπέδου πλήρωσης",
+      "description": "Ενημερώνει το επίπεδο πλήρωσης (%) ενός ΑΝΟΙΧΤΟΥ μπουκαλιού (χειροκίνητη παρακολούθηση, π.χ. ζύγιση ή οπτική εκτίμηση). Πυροδοτεί το συμβάν whiskydb_bottle_low ΜΟΝΟ όταν το κατώφλι υπερβαίνεται για πρώτη φορά (όχι σε κάθε κλήση) και μπορεί να χρησιμοποιηθεί απευθείας ως έναυσμα αυτοματισμού.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID ουίσκι"
+        },
+        "slot_idx": {
+          "description": "Δείκτης του μπουκαλιού (προεπιλογή 0)"
+        },
+        "remaining_percent": {
+          "description": "Επίπεδο πλήρωσης, 0 έως 100"
+        },
+        "low_threshold": {
+          "description": "Κατώφλι κάτω από το οποίο πυροδοτείται το whiskydb_bottle_low (προεπιλογή 20)"
+        }
+      }
+    },
+    "add_tasting": {
+      "name": "Προσθήκη γευσιγνωσίας",
+      "description": "Προσθέτει μια καταχώρηση στο ημερολόγιο γευσιγνωσιών (tasting_log). Μια γευσιγνωσία είναι γεγονός, όχι ιδιοκτησία: μπορεί να συνδεθεί με ουίσκι της συλλογής (linked_whisky_id) ή να είναι ελεύθερη (δείγμα, μπαρ, μπουκάλι φίλου — βλ. source). Καμία επίδραση στους αισθητήρες συλλογής· εμφανίζεται στην καρτέλα «🥂 γευσιγνωσίες». Πυροδοτεί whiskydb_tasting_added.",
+      "fields": {
+        "name": {
+          "description": "Όνομα του ουίσκι που δοκιμάστηκε"
+        },
+        "distillery": {
+          "description": "Αποστακτήριο"
+        },
+        "whisky_type": {
+          "description": "Τύπος: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Άλλο"
+        },
+        "region": {
+          "description": "Περιοχή"
+        },
+        "country": {
+          "description": "Χώρα"
+        },
+        "place": {
+          "description": "Τόπος γευσιγνωσίας (π.χ. «Στου Marc», «Le Malt bar»)"
+        },
+        "tasted_date": {
+          "description": "Ημερομηνία γευσιγνωσίας (ΕΕΕΕ-ΜΜ-ΗΗ, προεπιλογή σήμερα)"
+        },
+        "rating": {
+          "description": "Προσωπική βαθμολογία /5"
+        },
+        "comment": {
+          "description": "Σχόλιο γευσιγνωσίας"
+        },
+        "wishlist": {
+          "description": "Κρίση επαναγοράς (δεν αποτελεί μέρος της βαθμολογίας ποιότητας): ξανά, only_at_price, ποτέ"
+        },
+        "wishlist_price": {
+          "description": "Όριο τιμής σε EUR — σχετικό μόνο όταν η wishlist είναι only_at_price («μόνο σε τιμή <= X»)"
+        },
+        "source": {
+          "description": "Από πού προερχόταν το ουίσκι: δικό_μπουκάλι, δείγμα, μπαρ, φίλος, φεστιβάλ, κατάστημα, άλλο"
+        },
+        "linked_whisky_id": {
+          "description": "ID ουίσκι της συλλογής με το οποίο συνδέεται αυτή η γευσιγνωσία (κενό = ελεύθερη γευσιγνωσία)"
+        },
+        "occasion": {
+          "description": "Αφορμή (π.χ. γενέθλια, βραδιά ομίλου)"
+        },
+        "company": {
+          "description": "Παρέα / ομάδα γευσιγνωσίας"
+        },
+        "glass": {
+          "description": "Ποτήρι που χρησιμοποιήθηκε (π.χ. Glencairn, τουλίπα)"
+        },
+        "water": {
+          "description": "Προστέθηκε νερό (ναι/όχι)"
+        },
+        "opened_minutes": {
+          "description": "Πόση ώρα ήταν ανοιχτό το μπουκάλι πριν τη γευσιγνωσία (λεπτά)"
+        },
+        "score_nose": {
+          "description": "Βαθμολογία μύτης, 0–5 σε βήματα 0,25"
+        },
+        "score_taste": {
+          "description": "Βαθμολογία ουρανίσκου, 0–5 σε βήματα 0,25"
+        },
+        "score_finish": {
+          "description": "Βαθμολογία επιλόγου, 0–5 σε βήματα 0,25"
+        },
+        "score_complexity": {
+          "description": "Βαθμολογία πολυπλοκότητας/βάθους, 0–5 σε βήματα 0,25"
+        },
+        "score_presentation": {
+          "description": "Βαθμολογία παρουσίασης (μπουκάλι, ετικέτα, συσκευασία), 0–5 σε βήματα 0,25"
+        },
+        "nose_notes": {
+          "description": "Δικές σου σημειώσεις μύτης"
+        },
+        "palate_notes": {
+          "description": "Δικές σου σημειώσεις ουρανίσκου"
+        },
+        "finish_notes": {
+          "description": "Δικές σου σημειώσεις επιλόγου"
+        },
+        "official_notes": {
+          "description": "Επίσημες / εξωτερικές σημειώσεις γευσιγνωσίας — κρυφές στην κάρτα μέχρι να αποκαλυφθούν ρητά (πρώτα τυφλή γευσιγνωσία)"
+        },
+        "official_rating": {
+          "description": "Επίσημη / εξωτερική βαθμολογία (/5)"
+        },
+        "notes_revealed": {
+          "description": "Αν οι επίσημες σημειώσεις έχουν αποκαλυφθεί"
+        }
+      }
+    },
+    "update_tasting": {
+      "name": "Ενημέρωση γευσιγνωσίας",
+      "description": "Ενημερώνει πεδία υπάρχουσας καταχώρησης ημερολογίου γευσιγνωσιών (v2.3.0). Αλλάζουν μόνο τα υπάρχοντα κλειδιά· οι υποβαθμολογίες επανακανονικοποιούνται και το σταθμισμένο σύνολο (score_total/score_exact: ουρανίσκος 35%, επίλογος 25%, μύτη 20%, πολυπλοκότητα 12%, παρουσίαση 8%) επαναϋπολογίζεται. Πυροδοτεί whiskydb_tasting_updated.",
+      "fields": {
+        "tasting_id": {
+          "description": "ID της καταχώρησης γευσιγνωσίας"
+        },
+        "name": {
+          "description": "Όνομα του ουίσκι που δοκιμάστηκε"
+        },
+        "distillery": {
+          "description": "Αποστακτήριο"
+        },
+        "whisky_type": {
+          "description": "Τύπος: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Άλλο"
+        },
+        "region": {
+          "description": "Περιοχή"
+        },
+        "country": {
+          "description": "Χώρα"
+        },
+        "place": {
+          "description": "Τόπος γευσιγνωσίας (π.χ. «Στου Marc», «Le Malt bar»)"
+        },
+        "tasted_date": {
+          "description": "Ημερομηνία γευσιγνωσίας (ΕΕΕΕ-ΜΜ-ΗΗ, προεπιλογή σήμερα)"
+        },
+        "rating": {
+          "description": "Προσωπική βαθμολογία /5"
+        },
+        "comment": {
+          "description": "Σχόλιο γευσιγνωσίας"
+        },
+        "wishlist": {
+          "description": "Κρίση επαναγοράς (δεν αποτελεί μέρος της βαθμολογίας ποιότητας): ξανά, only_at_price, ποτέ"
+        },
+        "wishlist_price": {
+          "description": "Όριο τιμής σε EUR — σχετικό μόνο όταν η wishlist είναι only_at_price («μόνο σε τιμή <= X»)"
+        },
+        "source": {
+          "description": "Από πού προερχόταν το ουίσκι: δικό_μπουκάλι, δείγμα, μπαρ, φίλος, φεστιβάλ, κατάστημα, άλλο"
+        },
+        "linked_whisky_id": {
+          "description": "ID ουίσκι της συλλογής με το οποίο συνδέεται αυτή η γευσιγνωσία (κενό = ελεύθερη γευσιγνωσία)"
+        },
+        "occasion": {
+          "description": "Αφορμή (π.χ. γενέθλια, βραδιά ομίλου)"
+        },
+        "company": {
+          "description": "Παρέα / ομάδα γευσιγνωσίας"
+        },
+        "glass": {
+          "description": "Ποτήρι που χρησιμοποιήθηκε (π.χ. Glencairn, τουλίπα)"
+        },
+        "water": {
+          "description": "Προστέθηκε νερό (ναι/όχι)"
+        },
+        "opened_minutes": {
+          "description": "Πόση ώρα ήταν ανοιχτό το μπουκάλι πριν τη γευσιγνωσία (λεπτά)"
+        },
+        "score_nose": {
+          "description": "Βαθμολογία μύτης, 0–5 σε βήματα 0,25"
+        },
+        "score_taste": {
+          "description": "Βαθμολογία ουρανίσκου, 0–5 σε βήματα 0,25"
+        },
+        "score_finish": {
+          "description": "Βαθμολογία επιλόγου, 0–5 σε βήματα 0,25"
+        },
+        "score_complexity": {
+          "description": "Βαθμολογία πολυπλοκότητας/βάθους, 0–5 σε βήματα 0,25"
+        },
+        "score_presentation": {
+          "description": "Βαθμολογία παρουσίασης (μπουκάλι, ετικέτα, συσκευασία), 0–5 σε βήματα 0,25"
+        },
+        "nose_notes": {
+          "description": "Δικές σου σημειώσεις μύτης"
+        },
+        "palate_notes": {
+          "description": "Δικές σου σημειώσεις ουρανίσκου"
+        },
+        "finish_notes": {
+          "description": "Δικές σου σημειώσεις επιλόγου"
+        },
+        "official_notes": {
+          "description": "Επίσημες / εξωτερικές σημειώσεις γευσιγνωσίας — κρυφές στην κάρτα μέχρι να αποκαλυφθούν ρητά (πρώτα τυφλή γευσιγνωσία)"
+        },
+        "official_rating": {
+          "description": "Επίσημη / εξωτερική βαθμολογία (/5)"
+        },
+        "notes_revealed": {
+          "description": "Αν οι επίσημες σημειώσεις έχουν αποκαλυφθεί"
+        }
+      }
+    },
+    "remove_tasting": {
+      "name": "Διαγραφή γευσιγνωσίας (εκτός συλλογής)",
+      "description": "Διαγράφει μια καταχώρηση από το ημερολόγιο γευσιγνωσιών.",
+      "fields": {
+        "tasting_id": {
+          "description": "ID της καταχώρησης γευσιγνωσίας"
+        }
+      }
+    },
+    "research_missing": {
+      "name": "Έρευνα αξίας αγοράς & ετικέτας (ομαδικά)",
+      "description": "v2.7.0 Φάση 2, ξεκινά χειροκίνητα: για κάθε ουίσκι που λείπει πηγή αξίας αγοράς ή εικόνα ετικέτας, εκτελεί έρευνα κειμένου με AI (αναζήτηση ιστού αν είναι ενεργή στις επιλογές) και συμπληρώνει ΜΟΝΟ κενά πεδία. Δεν αγγίζει ποτέ την τιμή αγοράς· δεν αντικαθιστά ποτέ τηρούμενες αξίες αγοράς ή απορριφθείσες ετικέτες. Σειριακά, καθυστέρηση 2 δ. Πυροδοτεί whiskydb_research_done {done, skipped, failed}."
+    }
+  }
+}

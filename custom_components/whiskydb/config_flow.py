@@ -11,7 +11,8 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.data_entry_flow import FlowResult
 
-from . import AI_BASE_URL_DEFAULT, DOMAIN, _web_search_default
+from . import (AI_BASE_URL_DEFAULT, DEFAULT_BASE_CURRENCY, DEFAULT_FX_RATES,
+               DOMAIN, _clean_currency, _parse_fx_rates, _web_search_default)
 
 
 def _clean_key(raw: str | None) -> str:
@@ -97,6 +98,8 @@ class WhiskyDBOptionsFlow(config_entries.OptionsFlow):
                 errors["ai_api_key"] = "invalid_key"
             else:
                 base = _clean_base(user_input.get("ai_base_url"))
+                fx_raw = user_input.get("fx_rates", "")
+                fx = _parse_fx_rates(fx_raw) or dict(DEFAULT_FX_RATES)
                 return self.async_create_entry(
                     title="",
                     data={
@@ -105,6 +108,9 @@ class WhiskyDBOptionsFlow(config_entries.OptionsFlow):
                         # v2.7.0: web-search toggle — default ON at the Mistral
                         # endpoint, OFF at foreign endpoints (no web-search tool)
                         "ai_web_search": bool(user_input.get("ai_web_search", _web_search_default(base))),
+                        # v2.8.0: base currency + manual reference rates
+                        "base_currency": _clean_currency(user_input.get("base_currency"), DEFAULT_BASE_CURRENCY),
+                        "fx_rates": fx,
                     },
                 )
 
@@ -120,6 +126,20 @@ class WhiskyDBOptionsFlow(config_entries.OptionsFlow):
             "ai_web_search",
             self._config_entry.data.get("ai_web_search", _web_search_default(current_base)),
         )
+        current_base_cur = _clean_currency(
+            self._config_entry.options.get("base_currency")
+            or self._config_entry.data.get("base_currency")
+            or DEFAULT_BASE_CURRENCY
+        )
+        current_fx = self._config_entry.options.get(
+            "fx_rates", self._config_entry.data.get("fx_rates")
+        )
+        if not current_fx:
+            current_fx = dict(DEFAULT_FX_RATES)
+        if isinstance(current_fx, dict):
+            current_fx_text = ", ".join(f"{k}={v}" for k, v in sorted(current_fx.items()))
+        else:
+            current_fx_text = str(current_fx)
 
         return self.async_show_form(
             step_id="init",
@@ -128,5 +148,8 @@ class WhiskyDBOptionsFlow(config_entries.OptionsFlow):
                 vol.Optional("ai_api_key", default=current_key): str,
                 vol.Optional("ai_base_url", default=current_base): str,
                 vol.Optional("ai_web_search", default=bool(current_web)): bool,
+                # v2.8.0: base currency (ISO-4217) + editable reference rates
+                vol.Optional("base_currency", default=current_base_cur): str,
+                vol.Optional("fx_rates", default=current_fx_text): str,
             }),
         )

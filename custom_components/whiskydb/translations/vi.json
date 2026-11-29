@@ -1,0 +1,744 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "WhiskyDB — Bộ sưu tập",
+        "description": "Chào mừng! Thiết lập bộ sưu tập whisky của bạn tại đây.",
+        "data": {
+          "collection_name": "Tên bộ sưu tập",
+          "ai_api_key": "Khóa API (tùy chọn)",
+          "ai_base_url": "Điểm cuối AI (tùy chọn)"
+        },
+        "data_description": {
+          "ai_api_key": "Khóa miễn phí trên console.mistral.ai (mục “API Keys”). Không có khóa: chỉ nhập thủ công, không nhận dạng nhãn.",
+          "ai_base_url": "Mặc định: https://api.mistral.ai/v1 (Mistral). Thay thế: Ollama (http://localhost:11434/v1), LM Studio hoặc OpenRouter."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "Định dạng không hợp lệ — khóa API không được chứa khoảng trắng và phải dài ít nhất 20 ký tự"
+    },
+    "abort": {
+      "already_configured": "WhiskyDB đã được thiết lập."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Cài đặt WhiskyDB",
+        "description": "Cập nhật khóa API hoặc điểm cuối AI.",
+        "data": {
+          "ai_api_key": "Khóa API",
+          "ai_base_url": "Điểm cuối AI",
+          "ai_web_search": "Tìm kiếm web bằng AI (giá thị trường & nhãn) — Mistral tính phí tìm kiếm web riêng, hiện khoảng 30 USD/1.000 lượt tìm.",
+          "base_currency": "Tiền tệ cơ sở (ISO-4217)",
+          "fx_rates": "Tỷ giá (tiền tệ → hệ số so với tiền tệ cơ sở)"
+        },
+        "data_description": {
+          "ai_api_key": "Tạo khóa mới trên console.mistral.ai. Để trống chỉ khi nhập thủ công.",
+          "ai_base_url": "Mặc định: https://api.mistral.ai/v1 (Mistral). Cho mô hình cục bộ, ví dụ http://localhost:11434/v1 (Ollama).",
+          "ai_web_search": "Tìm giá bán lẻ hiện tại và ảnh nhãn sản phẩm qua tìm kiếm web (chỉ Mistral; Mistral tính phí riêng). Mặc định BẬT tại điểm cuối Mistral, TẮT tại điểm cuối cục bộ (Ollama/LM Studio).",
+          "base_currency": "Tiền tệ cơ sở của bộ sưu tập. Giá thị trường bằng tiền tệ khác được quy đổi theo bảng tỷ giá cho cảm biến và thống kê. Mặc định EUR.",
+          "fx_rates": "Bảng tỷ giá thủ công, vd. {\"SEK\": 0.085, \"NOK\": 0.08}. Không lấy FX trực tiếp; cập nhật tỷ giá thủ công."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "Định dạng không hợp lệ — khóa API không được chứa khoảng trắng và phải dài ít nhất 20 ký tự"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "whiskydb_total": {
+        "name": "WhiskyDB Tổng số chai"
+      },
+      "whiskydb_opened": {
+        "name": "WhiskyDB Đã mở"
+      },
+      "whiskydb_sealed": {
+        "name": "WhiskyDB Đã niêm phong"
+      },
+      "whiskydb_finished": {
+        "name": "WhiskyDB Đã hết"
+      },
+      "whiskydb_distilleries": {
+        "name": "WhiskyDB Nhà chưng cất"
+      },
+      "whiskydb_collection_value": {
+        "name": "WhiskyDB Giá trị bộ sưu tập"
+      },
+      "whiskydb_average_age": {
+        "name": "WhiskyDB Tuổi trung bình"
+      }
+    }
+  },
+  "services": {
+    "add_rack": {
+      "name": "Thêm kệ",
+      "description": "Thêm một kệ lưu trữ vào bộ sưu tập.",
+      "fields": {
+        "cellar_id": {
+          "description": "ID của bộ sưu tập (tùy chọn, mặc định là cái đầu tiên)"
+        },
+        "name": {
+          "description": "Tên kệ"
+        },
+        "columns": {
+          "description": "Số cột"
+        },
+        "shelves": {
+          "description": "Số kệ"
+        },
+        "levels": {
+          "description": "Các tầng xếp chồng (1 đến 4)"
+        }
+      }
+    },
+    "update_rack": {
+      "name": "Sửa kệ",
+      "description": "Chỉnh sửa một kệ hiện có.",
+      "fields": {
+        "rack_id": {
+          "description": "ID kệ"
+        },
+        "name": {
+          "description": "Tên mới"
+        },
+        "columns": {
+          "description": "Số cột"
+        },
+        "shelves": {
+          "description": "Số kệ"
+        },
+        "levels": {
+          "description": "Các tầng xếp chồng (1 đến 4)"
+        }
+      }
+    },
+    "remove_rack": {
+      "name": "Xóa kệ",
+      "description": "Xóa một kệ. Các chai trong đó mất vị trí lưu trữ nhưng vẫn ở trong bộ sưu tập.",
+      "fields": {
+        "rack_id": {
+          "description": "ID kệ"
+        }
+      }
+    },
+    "add_cellar": {
+      "name": "Thêm bộ sưu tập",
+      "description": "Tạo bộ sưu tập (tủ) mới, trống trong phiên bản.",
+      "fields": {
+        "name": {
+          "description": "Tên bộ sưu tập"
+        }
+      }
+    },
+    "rename_cellar": {
+      "name": "Đổi tên bộ sưu tập",
+      "description": "Đổi tên bộ sưu tập (cái đầu tiên nếu bỏ qua cellar_id).",
+      "fields": {
+        "cellar_id": {
+          "description": "ID bộ sưu tập (tùy chọn)"
+        },
+        "name": {
+          "description": "Tên mới"
+        }
+      }
+    },
+    "remove_cellar": {
+      "name": "Xóa bộ sưu tập",
+      "description": "Xóa bộ sưu tập trống (bị từ chối nếu có kệ hoặc là cái cuối cùng).",
+      "fields": {
+        "cellar_id": {
+          "description": "ID bộ sưu tập"
+        }
+      }
+    },
+    "add_whisky": {
+      "name": "Thêm whisky",
+      "description": "Thêm bản ghi whisky vào bộ sưu tập, tùy chọn kèm vị trí lưu trữ đầu tiên.",
+      "fields": {
+        "name": {
+          "description": "Tên bản ghi (vd. \"Lagavulin 16 Years Old\")"
+        },
+        "rack_id": {
+          "description": "ID kệ đích (tùy chọn — không có kệ, `quantity` chai được tạo không có vị trí lưu trữ)"
+        },
+        "slot": {
+          "description": "Số vị trí trong kệ (chỉ khi có rack_id)"
+        },
+        "quantity": {
+          "description": "Số chai tạo khi bỏ qua rack_id (mặc định 1)"
+        },
+        "initial_status": {
+          "description": "Trạng thái ban đầu của chai được tạo: đã niêm phong, đã mở hoặc đã hết (mặc định đã niêm phong)"
+        },
+        "distillery": {
+          "description": "Nhà chưng cất"
+        },
+        "bottler": {
+          "description": "Nhà đóng chai độc lập (nếu khác nhà chưng cất)"
+        },
+        "brand": {
+          "description": "Thương hiệu thương mại"
+        },
+        "expression": {
+          "description": "Phiên bản / đóng chai (vd. \"16 Year Old\")"
+        },
+        "country": {
+          "description": "Quốc gia"
+        },
+        "region": {
+          "description": "Vùng"
+        },
+        "distillery_location": {
+          "description": "Vị trí chính xác của nhà chưng cất"
+        },
+        "whisky_type": {
+          "description": "Loại: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Khác"
+        },
+        "age": {
+          "description": "Tuổi (năm)"
+        },
+        "vintage": {
+          "description": "Năm chưng cất"
+        },
+        "bottling_year": {
+          "description": "Năm đóng chai"
+        },
+        "abv": {
+          "description": "Độ cồn (% vol)"
+        },
+        "volume_ml": {
+          "description": "Thể tích tính bằng mililít"
+        },
+        "chill_filtered": {
+          "description": "Không lọc lạnh = false"
+        },
+        "natural_colour": {
+          "description": "Màu tự nhiên (không pha màu) = true"
+        },
+        "peated": {
+          "description": "Có khói than bùn"
+        },
+        "peat_level": {
+          "description": "Mức khói than bùn (vd. nhẹ, vừa, đậm)"
+        },
+        "ppm": {
+          "description": "Hàm lượng phenol tính bằng ppm (nếu biết)"
+        },
+        "maturation": {
+          "description": "Tóm tắt quá trình ủ"
+        },
+        "cask_type": {
+          "description": "Loại thùng (vd. First Fill Bourbon, Oloroso, PX …)"
+        },
+        "cask_number": {
+          "description": "Số thùng"
+        },
+        "finish": {
+          "description": "Hậu vị"
+        },
+        "maturation_years": {
+          "description": "Thời gian ủ tính bằng năm"
+        },
+        "batch": {
+          "description": "Số lô"
+        },
+        "edition": {
+          "description": "Phiên bản"
+        },
+        "bottle_number": {
+          "description": "Số chai (phiên bản giới hạn)"
+        },
+        "number_of_bottles": {
+          "description": "Tổng số chai được sản xuất"
+        },
+        "limited_edition": {
+          "description": "Phiên bản giới hạn"
+        },
+        "independent_bottler": {
+          "description": "Đóng chai độc lập (ngoài nhà chưng cất gốc)"
+        },
+        "tasting_notes": {
+          "description": "Ghi chú nếm thử chung"
+        },
+        "nose_notes": {
+          "description": "Mũi hương"
+        },
+        "palate_notes": {
+          "description": "Khẩu vị"
+        },
+        "finish_notes": {
+          "description": "Hậu vị"
+        },
+        "whiskybase_id": {
+          "description": "ID Whiskybase (tùy chọn, không bao giờ được truy vấn tự động)"
+        },
+        "whiskybase_url": {
+          "description": "Liên kết Whiskybase (tùy chọn, không bao giờ được truy vấn tự động)"
+        },
+        "image_url": {
+          "description": "URL ảnh"
+        },
+        "label_image_url": {
+          "description": "URL ảnh nhãn"
+        },
+        "label_image_discarded": {
+          "description": "Ảnh nhãn bị người dùng loại bỏ (true) — nghiên cứu tự động/theo lô KHÔNG được điền lại; chỉ chỉnh sửa rõ ràng mới làm vậy"
+        },
+        "price": {
+          "description": "Giá mua"
+        },
+        "current_value": {
+          "description": "Giá trị ước tính hiện tại"
+        },
+        "current_value_source": {
+          "description": "Nguồn giá thị trường (vd. \"whisky.de\")"
+        },
+        "current_value_date": {
+          "description": "Ngày nghiên cứu giá (YYYY-MM-DD) — bắt buộc khi có current_value"
+        },
+        "currency": {
+          "description": "Tiền tệ (mặc định EUR)"
+        },
+        "purchase_date": {
+          "description": "Ngày mua (YYYY-MM-DD)"
+        },
+        "purchase_location": {
+          "description": "Nơi mua"
+        },
+        "storage_location": {
+          "description": "Vị trí lưu trữ dạng văn bản tự do (bổ sung vị trí kệ)"
+        },
+        "notes": {
+          "description": "Ghi chú cá nhân"
+        },
+        "favorite": {
+          "description": "Yêu thích"
+        },
+        "rating": {
+          "description": "Xếp hạng cá nhân /5"
+        },
+        "barcode": {
+          "description": "Mã vạch"
+        },
+        "external_id": {
+          "description": "ID bên ngoài (cơ sở dữ liệu khác)"
+        },
+        "external_url": {
+          "description": "Liên kết bên ngoài"
+        }
+      }
+    },
+    "update_whisky": {
+      "name": "Sửa whisky",
+      "description": "Chỉnh sửa thông tin bản ghi whisky hiện có (cùng trường với add_whisky, không có vị trí lưu trữ).",
+      "fields": {
+        "whisky_id": {
+          "description": "ID whisky"
+        },
+        "name": {
+          "description": "Tên mới"
+        },
+        "distillery": {
+          "description": "Nhà chưng cất"
+        },
+        "bottler": {
+          "description": "Nhà đóng chai độc lập"
+        },
+        "brand": {
+          "description": "Thương hiệu thương mại"
+        },
+        "expression": {
+          "description": "Phiên bản / đóng chai"
+        },
+        "country": {
+          "description": "Quốc gia"
+        },
+        "region": {
+          "description": "Vùng"
+        },
+        "whisky_type": {
+          "description": "Loại whisky"
+        },
+        "age": {
+          "description": "Tuổi"
+        },
+        "abv": {
+          "description": "Độ cồn theo thể tích"
+        },
+        "cask_type": {
+          "description": "Loại thùng"
+        },
+        "finish": {
+          "description": "Hậu vị"
+        },
+        "tasting_notes": {
+          "description": "Ghi chú nếm thử"
+        },
+        "price": {
+          "description": "Giá mua"
+        },
+        "current_value": {
+          "description": "Giá trị ước tính hiện tại"
+        },
+        "current_value_source": {
+          "description": "Nguồn giá thị trường (vd. \"whisky.de\")"
+        },
+        "current_value_date": {
+          "description": "Ngày nghiên cứu giá (YYYY-MM-DD) — bắt buộc khi có current_value"
+        },
+        "label_image_discarded": {
+          "description": "Ảnh nhãn bị người dùng loại bỏ (true) — nghiên cứu tự động/theo lô KHÔNG được điền lại; chỉ chỉnh sửa rõ ràng mới làm vậy"
+        },
+        "label_image_url": {
+          "description": "URL ảnh nhãn (chuỗi rỗng sẽ xóa)"
+        },
+        "image_url": {
+          "description": "URL ảnh"
+        },
+        "favorite": {
+          "description": "Yêu thích"
+        },
+        "rating": {
+          "description": "Xếp hạng cá nhân /5"
+        }
+      }
+    },
+    "remove_whisky": {
+      "name": "Xóa whisky",
+      "description": "Xóa bản ghi whisky và TẤT CẢ chai của nó khỏi bộ sưu tập.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID whisky"
+        }
+      }
+    },
+    "add_slot": {
+      "name": "Thêm chai",
+      "description": "Thêm một chai vật lý khác vào whisky hiện có.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID whisky"
+        },
+        "rack_id": {
+          "description": "ID kệ"
+        },
+        "slot": {
+          "description": "Số vị trí"
+        },
+        "comment": {
+          "description": "Bình luận tự do cho chai này"
+        },
+        "size": {
+          "description": "Kiểu chai"
+        }
+      }
+    },
+    "update_slot": {
+      "name": "Sửa chai",
+      "description": "Thay đổi kiểu hoặc bình luận của chai vật lý.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID whisky"
+        },
+        "slot_idx": {
+          "description": "Chỉ số của chai trong danh sách vị trí lưu trữ"
+        },
+        "size": {
+          "description": "Kiểu chai"
+        },
+        "comment": {
+          "description": "Bình luận tự do"
+        }
+      }
+    },
+    "move_slot": {
+      "name": "Chuyển chai",
+      "description": "Chuyển chai vật lý sang kệ/vị trí khác.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID whisky"
+        },
+        "slot_idx": {
+          "description": "Chỉ số chai cần chuyển"
+        },
+        "rack_id": {
+          "description": "ID kệ đích"
+        },
+        "slot": {
+          "description": "Số vị trí đích"
+        }
+      }
+    },
+    "remove_slot": {
+      "name": "Xóa chai",
+      "description": "Xóa MỘT chai mà không đổi trạng thái (không phải dịch vụ tiêu thụ — dùng open_bottle/finish_bottle cho việc đó). Whisky sẽ tự động bị xóa cùng nếu đây là chai cuối cùng.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID whisky"
+        },
+        "slot_idx": {
+          "description": "Chỉ số chai cần xóa"
+        }
+      }
+    },
+    "open_bottle": {
+      "name": "Mở chai",
+      "description": "Đánh dấu chai là đã mở (đã niêm phong → đã mở). Kích hoạt sự kiện whiskydb_bottle_opened.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID whisky"
+        },
+        "slot_idx": {
+          "description": "Chỉ số chai (mặc định 0)"
+        },
+        "opened_date": {
+          "description": "Ngày mở (YYYY-MM-DD, mặc định hôm nay)"
+        }
+      }
+    },
+    "finish_bottle": {
+      "name": "Kết thúc chai",
+      "description": "Đánh dấu chai là đã hết (đã mở → đã hết). Vị trí lưu trữ KHÔNG bị xóa: bản ghi vẫn xem được với lịch sử. Kích hoạt sự kiện whiskydb_bottle_finished.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID whisky"
+        },
+        "slot_idx": {
+          "description": "Chỉ số chai (mặc định 0)"
+        },
+        "finished_date": {
+          "description": "Ngày kết thúc (YYYY-MM-DD, mặc định hôm nay)"
+        },
+        "rating": {
+          "description": "Xếp hạng cá nhân /5 cho whisky này"
+        },
+        "comment": {
+          "description": "Bình luận nếm thử cho chai này"
+        }
+      }
+    },
+    "update_remaining": {
+      "name": "Cập nhật mức đầy",
+      "description": "Cập nhật mức đầy (%) của chai ĐÃ MỞ (theo dõi thủ công, vd. cân hoặc ước tính bằng mắt). Kích hoạt sự kiện whiskydb_bottle_low CHỈ khi ngưỡng bị vượt lần đầu (không phải mỗi lần gọi) và có thể dùng trực tiếp làm cò tự động hóa.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID whisky"
+        },
+        "slot_idx": {
+          "description": "Chỉ số chai (mặc định 0)"
+        },
+        "remaining_percent": {
+          "description": "Mức đầy, 0 đến 100"
+        },
+        "low_threshold": {
+          "description": "Ngưỡng mà dưới đó whiskydb_bottle_low được kích hoạt (mặc định 20)"
+        }
+      }
+    },
+    "add_tasting": {
+      "name": "Thêm lượt nếm",
+      "description": "Thêm mục vào nhật ký nếm (tasting_log). Một lượt nếm là sự kiện, không phải tài sản: có thể liên kết với whisky trong bộ sưu tập (linked_whisky_id) hoặc độc lập (mẫu, bar, chai của bạn bè — xem source). Không ảnh hưởng cảm biến bộ sưu tập; hiển thị ở tab \"🥂 tastings\" của thẻ. Kích hoạt whiskydb_tasting_added.",
+      "fields": {
+        "name": {
+          "description": "Tên whisky đã nếm"
+        },
+        "distillery": {
+          "description": "Nhà chưng cất"
+        },
+        "whisky_type": {
+          "description": "Loại: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Khác"
+        },
+        "region": {
+          "description": "Vùng"
+        },
+        "country": {
+          "description": "Quốc gia"
+        },
+        "place": {
+          "description": "Nơi nếm (vd. \"Tại nhà Marc\", \"Quán Le Malt\")"
+        },
+        "tasted_date": {
+          "description": "Ngày nếm (YYYY-MM-DD, mặc định hôm nay)"
+        },
+        "rating": {
+          "description": "Xếp hạng cá nhân /5"
+        },
+        "comment": {
+          "description": "Bình luận nếm thử"
+        },
+        "wishlist": {
+          "description": "Phán quyết mua lại (không thuộc điểm chất lượng): mua lại, only_at_price, không bao giờ"
+        },
+        "wishlist_price": {
+          "description": "Giới hạn giá bằng EUR — chỉ liên quan khi wishlist là only_at_price (\"chỉ khi giá <= X\")"
+        },
+        "source": {
+          "description": "Whisky đã nếm đến từ đâu: chai_của_mình, mẫu, bar, bạn bè, lễ hội, cửa hàng, khác"
+        },
+        "linked_whisky_id": {
+          "description": "ID whisky bộ sưu tập mà lượt nếm này liên kết (trống = nếm độc lập)"
+        },
+        "occasion": {
+          "description": "Dịp (vd. sinh nhật, đêm câu lạc bộ)"
+        },
+        "company": {
+          "description": "Công ty / nhóm nếm"
+        },
+        "glass": {
+          "description": "Ly đã dùng (vd. Glencairn, ly tulip)"
+        },
+        "water": {
+          "description": "Có thêm nước (có/không)"
+        },
+        "opened_minutes": {
+          "description": "Chai đã mở bao lâu trước khi nếm (phút)"
+        },
+        "score_nose": {
+          "description": "Điểm mũi hương, 0–5 bước 0,25"
+        },
+        "score_taste": {
+          "description": "Điểm khẩu vị, 0–5 bước 0,25"
+        },
+        "score_finish": {
+          "description": "Điểm hậu vị, 0–5 bước 0,25"
+        },
+        "score_complexity": {
+          "description": "Điểm độ phức tạp/chiều sâu, 0–5 bước 0,25"
+        },
+        "score_presentation": {
+          "description": "Điểm trình bày (chai, nhãn, bao bì), 0–5 bước 0,25"
+        },
+        "nose_notes": {
+          "description": "Ghi chú mũi hương của bạn"
+        },
+        "palate_notes": {
+          "description": "Ghi chú khẩu vị của bạn"
+        },
+        "finish_notes": {
+          "description": "Ghi chú hậu vị của bạn"
+        },
+        "official_notes": {
+          "description": "Ghi chú nếm chính thức/bên ngoài — ẩn trong thẻ cho đến khi được hé lộ rõ ràng (nếm mù trước)"
+        },
+        "official_rating": {
+          "description": "Xếp hạng chính thức/bên ngoài (/5)"
+        },
+        "notes_revealed": {
+          "description": "Các ghi chú chính thức đã được hé lộ chưa"
+        }
+      }
+    },
+    "update_tasting": {
+      "name": "Cập nhật lượt nếm",
+      "description": "Cập nhật các trường của mục nhật ký nếm hiện có (v2.3.0). Chỉ các khóa hiện có bị thay đổi; điểm phụ được chuẩn hóa lại và tổng có trọng số (score_total/score_exact: khẩu vị 35%, hậu vị 25%, mũi hương 20%, độ phức tạp 12%, trình bày 8%) được tính lại. Kích hoạt whiskydb_tasting_updated.",
+      "fields": {
+        "tasting_id": {
+          "description": "ID mục nếm"
+        },
+        "name": {
+          "description": "Tên whisky đã nếm"
+        },
+        "distillery": {
+          "description": "Nhà chưng cất"
+        },
+        "whisky_type": {
+          "description": "Loại: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Khác"
+        },
+        "region": {
+          "description": "Vùng"
+        },
+        "country": {
+          "description": "Quốc gia"
+        },
+        "place": {
+          "description": "Nơi nếm (vd. \"Tại nhà Marc\", \"Quán Le Malt\")"
+        },
+        "tasted_date": {
+          "description": "Ngày nếm (YYYY-MM-DD, mặc định hôm nay)"
+        },
+        "rating": {
+          "description": "Xếp hạng cá nhân /5"
+        },
+        "comment": {
+          "description": "Bình luận nếm thử"
+        },
+        "wishlist": {
+          "description": "Phán quyết mua lại (không thuộc điểm chất lượng): mua lại, only_at_price, không bao giờ"
+        },
+        "wishlist_price": {
+          "description": "Giới hạn giá bằng EUR — chỉ liên quan khi wishlist là only_at_price (\"chỉ khi giá <= X\")"
+        },
+        "source": {
+          "description": "Whisky đã nếm đến từ đâu: chai_của_mình, mẫu, bar, bạn bè, lễ hội, cửa hàng, khác"
+        },
+        "linked_whisky_id": {
+          "description": "ID whisky bộ sưu tập mà lượt nếm này liên kết (trống = nếm độc lập)"
+        },
+        "occasion": {
+          "description": "Dịp (vd. sinh nhật, đêm câu lạc bộ)"
+        },
+        "company": {
+          "description": "Công ty / nhóm nếm"
+        },
+        "glass": {
+          "description": "Ly đã dùng (vd. Glencairn, ly tulip)"
+        },
+        "water": {
+          "description": "Có thêm nước (có/không)"
+        },
+        "opened_minutes": {
+          "description": "Chai đã mở bao lâu trước khi nếm (phút)"
+        },
+        "score_nose": {
+          "description": "Điểm mũi hương, 0–5 bước 0,25"
+        },
+        "score_taste": {
+          "description": "Điểm khẩu vị, 0–5 bước 0,25"
+        },
+        "score_finish": {
+          "description": "Điểm hậu vị, 0–5 bước 0,25"
+        },
+        "score_complexity": {
+          "description": "Điểm độ phức tạp/chiều sâu, 0–5 bước 0,25"
+        },
+        "score_presentation": {
+          "description": "Điểm trình bày (chai, nhãn, bao bì), 0–5 bước 0,25"
+        },
+        "nose_notes": {
+          "description": "Ghi chú mũi hương của bạn"
+        },
+        "palate_notes": {
+          "description": "Ghi chú khẩu vị của bạn"
+        },
+        "finish_notes": {
+          "description": "Ghi chú hậu vị của bạn"
+        },
+        "official_notes": {
+          "description": "Ghi chú nếm chính thức/bên ngoài — ẩn trong thẻ cho đến khi được hé lộ rõ ràng (nếm mù trước)"
+        },
+        "official_rating": {
+          "description": "Xếp hạng chính thức/bên ngoài (/5)"
+        },
+        "notes_revealed": {
+          "description": "Các ghi chú chính thức đã được hé lộ chưa"
+        }
+      }
+    },
+    "remove_tasting": {
+      "name": "Xóa lượt nếm (ngoài bộ sưu tập)",
+      "description": "Xóa một mục khỏi nhật ký nếm.",
+      "fields": {
+        "tasting_id": {
+          "description": "ID mục nếm"
+        }
+      }
+    },
+    "research_missing": {
+      "name": "Nghiên cứu giá thị trường & nhãn (theo lô)",
+      "description": "v2.7.0 Giai đoạn 2, khởi động thủ công: với mỗi whisky thiếu nguồn giá thị trường hoặc ảnh nhãn, chạy nghiên cứu văn bản bằng AI (tìm kiếm web nếu được bật trong tùy chọn) và CHỈ điền các trường trống. Không bao giờ đụng vào giá mua; không bao giờ ghi đè giá thị trường đã lưu hoặc nhãn đã loại bỏ. Tuần tự, độ trễ 2 giây. Kích hoạt whiskydb_research_done {done, skipped, failed}."
+    }
+  }
+}

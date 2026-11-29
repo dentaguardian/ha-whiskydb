@@ -1,0 +1,744 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "WhiskyDB — คอลเลกชัน",
+        "description": "ยินดีต้อนรับ! ตั้งค่าคอลเลกชันวิสกี้ของคุณได้ที่นี่",
+        "data": {
+          "collection_name": "ชื่อคอลเลกชัน",
+          "ai_api_key": "คีย์ API (ไม่บังคับ)",
+          "ai_base_url": "เอนด์พอยต์ AI (ไม่บังคับ)"
+        },
+        "data_description": {
+          "ai_api_key": "คีย์ฟรีที่ console.mistral.ai (หัวข้อ “API Keys”) หากไม่มีคีย์: ป้อนข้อมูลด้วยตนเองเท่านั้น ไม่มีการจดจำป้าย",
+          "ai_base_url": "ค่าเริ่มต้น: https://api.mistral.ai/v1 (Mistral) ทางเลือกอื่น: Ollama (http://localhost:11434/v1), LM Studio หรือ OpenRouter"
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "รูปแบบไม่ถูกต้อง — คีย์ API ต้องไม่มีช่องว่างและต้องมีความยาวอย่างน้อย 20 ตัวอักษร"
+    },
+    "abort": {
+      "already_configured": "WhiskyDB ตั้งค่าแล้ว"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "การตั้งค่า WhiskyDB",
+        "description": "อัปเดตคีย์ API หรือเอนด์พอยต์ AI",
+        "data": {
+          "ai_api_key": "คีย์ API",
+          "ai_base_url": "เอนด์พอยต์ AI",
+          "ai_web_search": "การค้นหาเว็บด้วย AI (ราคาตลาด & ป้าย) — Mistral คิดค่าการค้นหาเว็บแยกต่างหาก ขณะนี้ประมาณ 30 ดอลลาร์ต่อ 1,000 การค้นหา",
+          "base_currency": "สกุลเงินหลัก (ISO-4217)",
+          "fx_rates": "อัตราแลกเปลี่ยน (สกุลเงิน → ตัวคูณเทียบสกุลเงินหลัก)"
+        },
+        "data_description": {
+          "ai_api_key": "สร้างคีย์ใหม่ที่ console.mistral.ai เว้นว่างไว้เฉพาะกรณีป้อนด้วยตนเอง",
+          "ai_base_url": "ค่าเริ่มต้น: https://api.mistral.ai/v1 (Mistral) สำหรับโมเดลในเครื่อง เช่น http://localhost:11434/v1 (Ollama)",
+          "ai_web_search": "ค้นหาร Precioค้าปลีกล่าสุดและรูปป้ายสินค้าผ่านการค้นหาเว็บ (เฉพาะ Mistral; คิดค่าแยกโดย Mistral) ค่าเริ่มต้นเปิดที่เอนด์พอยต์ Mistral, ปิดที่เอนด์พอยต์ในเครื่อง (Ollama/LM Studio)",
+          "base_currency": "สกุลเงินหลักของคอลเลกชัน ราคาตลาดในสกุลเงินอื่นจะถูกแปลงด้วยตารางอัตราแลกเปลี่ยนสำหรับเซนเซอร์และสถิติ ค่าเริ่มต้น EUR",
+          "fx_rates": "ตารางอัตราแลกเปลี่ยนแบบแมนนวล เช่น {\"SEK\": 0.085, \"NOK\": 0.08} ไม่มีการดึง FX สด; อัปเดตอัตราด้วยตนเอง"
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "รูปแบบไม่ถูกต้อง — คีย์ API ต้องไม่มีช่องว่างและต้องมีความยาวอย่างน้อย 20 ตัวอักษร"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "whiskydb_total": {
+        "name": "WhiskyDB ขวดทั้งหมด"
+      },
+      "whiskydb_opened": {
+        "name": "WhiskyDB เปิดแล้ว"
+      },
+      "whiskydb_sealed": {
+        "name": "WhiskyDB ปิดผนึก"
+      },
+      "whiskydb_finished": {
+        "name": "WhiskyDB หมดแล้ว"
+      },
+      "whiskydb_distilleries": {
+        "name": "WhiskyDB โรงกลั่น"
+      },
+      "whiskydb_collection_value": {
+        "name": "WhiskyDB มูลค่าคอลเลกชัน"
+      },
+      "whiskydb_average_age": {
+        "name": "WhiskyDB อายุเฉลี่ย"
+      }
+    }
+  },
+  "services": {
+    "add_rack": {
+      "name": "เพิ่มชั้นวาง",
+      "description": "เพิ่มชั้นวางสำหรับจัดเก็บในคอลเลกชัน",
+      "fields": {
+        "cellar_id": {
+          "description": "ID ของคอลเลกชัน (ไม่บังคับ, ค่าเริ่มต้นคืออันแรก)"
+        },
+        "name": {
+          "description": "ชื่อชั้นวาง"
+        },
+        "columns": {
+          "description": "จำนวนคอลัมน์"
+        },
+        "shelves": {
+          "description": "จำนวนชั้น"
+        },
+        "levels": {
+          "description": "ระดับซ้อนกัน (1 ถึง 4)"
+        }
+      }
+    },
+    "update_rack": {
+      "name": "แก้ไขชั้นวาง",
+      "description": "แก้ไขชั้นวางที่มีอยู่",
+      "fields": {
+        "rack_id": {
+          "description": "ID ชั้นวาง"
+        },
+        "name": {
+          "description": "ชื่อใหม่"
+        },
+        "columns": {
+          "description": "จำนวนคอลัมน์"
+        },
+        "shelves": {
+          "description": "จำนวนชั้น"
+        },
+        "levels": {
+          "description": "ระดับซ้อนกัน (1 ถึง 4)"
+        }
+      }
+    },
+    "remove_rack": {
+      "name": "ลบชั้นวาง",
+      "description": "ลบชั้นวาง ขวดในนั้นจะสูญเสียตำแหน่งจัดเก็บแต่ยังอยู่ในคอลเลกชัน",
+      "fields": {
+        "rack_id": {
+          "description": "ID ชั้นวาง"
+        }
+      }
+    },
+    "add_cellar": {
+      "name": "เพิ่มคอลเลกชัน",
+      "description": "สร้างคอลเลกชัน (ตู้) ว่างใหม่ในอินสแตนซ์",
+      "fields": {
+        "name": {
+          "description": "ชื่อคอลเลกชัน"
+        }
+      }
+    },
+    "rename_cellar": {
+      "name": "เปลี่ยนชื่อคอลเลกชัน",
+      "description": "เปลี่ยนชื่อคอลเลกชัน (อันแรกหากไม่ระบุ cellar_id)",
+      "fields": {
+        "cellar_id": {
+          "description": "ID คอลเลกชัน (ไม่บังคับ)"
+        },
+        "name": {
+          "description": "ชื่อใหม่"
+        }
+      }
+    },
+    "remove_cellar": {
+      "name": "ลบคอลเลกชัน",
+      "description": "ลบคอลเลกชันว่าง (ปฏิเสธหากมีชั้นวางหรือเป็นอันสุดท้าย)",
+      "fields": {
+        "cellar_id": {
+          "description": "ID คอลเลกชัน"
+        }
+      }
+    },
+    "add_whisky": {
+      "name": "เพิ่มวิสกี้",
+      "description": "เพิ่มรายการวิสกี้ในคอลเลกชัน พร้อมช่องจัดเก็บแรก (ไม่บังคับ)",
+      "fields": {
+        "name": {
+          "description": "ชื่อรายการ (เช่น \"Lagavulin 16 Years Old\")"
+        },
+        "rack_id": {
+          "description": "ID ชั้นวางเป้าหมาย (ไม่บังคับ — หากไม่มีชั้นวาง จะสร้าง `quantity` ขวดโดยไม่มีตำแหน่งจัดเก็บ)"
+        },
+        "slot": {
+          "description": "หมายเลขช่องในชั้นวาง (เฉพาะเมื่อระบุ rack_id)"
+        },
+        "quantity": {
+          "description": "จำนวนขวดที่สร้างเมื่อไม่ระบุ rack_id (ค่าเริ่มต้น 1)"
+        },
+        "initial_status": {
+          "description": "สถานะเริ่มต้นของขวดที่สร้าง: ปิดผนึก, เปิดแล้ว หรือหมดแล้ว (ค่าเริ่มต้นปิดผนึก)"
+        },
+        "distillery": {
+          "description": "โรงกลั่น"
+        },
+        "bottler": {
+          "description": "ผู้บรรจุขวดอิสระ (หากต่างจากโรงกลั่น)"
+        },
+        "brand": {
+          "description": "แบรนด์เชิงพาณิชย์"
+        },
+        "expression": {
+          "description": "รุ่น / การบรรจุขวด (เช่น \"16 Year Old\")"
+        },
+        "country": {
+          "description": "ประเทศ"
+        },
+        "region": {
+          "description": "ภูมิภาค"
+        },
+        "distillery_location": {
+          "description": "ตำแหน่งที่ตั้งที่แน่นอนของโรงกลั่น"
+        },
+        "whisky_type": {
+          "description": "ประเภท: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, อื่นๆ"
+        },
+        "age": {
+          "description": "อายุ (ปี)"
+        },
+        "vintage": {
+          "description": "ปีที่กลั่น"
+        },
+        "bottling_year": {
+          "description": "ปีที่บรรจุขวด"
+        },
+        "abv": {
+          "description": "ปริมาณแอลกอฮอล์ (% vol)"
+        },
+        "volume_ml": {
+          "description": "ปริมาตรเป็นมิลลิลิตร"
+        },
+        "chill_filtered": {
+          "description": "ไม่กรองเย็น = false"
+        },
+        "natural_colour": {
+          "description": "สีธรรมชาติ (ไม่แต่งสี) = true"
+        },
+        "peated": {
+          "description": "มีกลิ่นพีต"
+        },
+        "peat_level": {
+          "description": "ระดับพีต (เช่น น้อย, ปานกลาง, เข้ม)"
+        },
+        "ppm": {
+          "description": "ปริมาณฟีนอลเป็น ppm (หากทราบ)"
+        },
+        "maturation": {
+          "description": "สรุปการบ่ม"
+        },
+        "cask_type": {
+          "description": "ประเภทถัง (เช่น First Fill Bourbon, Oloroso, PX …)"
+        },
+        "cask_number": {
+          "description": "หมายเลขถัง"
+        },
+        "finish": {
+          "description": "ฟินิช"
+        },
+        "maturation_years": {
+          "description": "ระยะเวลาบ่มเป็นปี"
+        },
+        "batch": {
+          "description": "หมายเลขแบตช์"
+        },
+        "edition": {
+          "description": "ฉบับ"
+        },
+        "bottle_number": {
+          "description": "หมายเลขขวด (ฉบับลิมิเต็ด)"
+        },
+        "number_of_bottles": {
+          "description": "จำนวนขวดที่ผลิตทั้งหมด"
+        },
+        "limited_edition": {
+          "description": "ฉบับลิมิเต็ด"
+        },
+        "independent_bottler": {
+          "description": "การบรรจุขวดอิสระ (นอกโรงกลั่นต้นฉบับ)"
+        },
+        "tasting_notes": {
+          "description": "บันทึกการชิมทั่วไป"
+        },
+        "nose_notes": {
+          "description": "กลิ่น"
+        },
+        "palate_notes": {
+          "description": "รสชาติ"
+        },
+        "finish_notes": {
+          "description": "ฟินิช"
+        },
+        "whiskybase_id": {
+          "description": "ID Whiskybase (ไม่บังคับ, ไม่เคยถูกสอบถามอัตโนมัติ)"
+        },
+        "whiskybase_url": {
+          "description": "ลิงก์ Whiskybase (ไม่บังคับ, ไม่เคยถูกสอบถามอัตโนมัติ)"
+        },
+        "image_url": {
+          "description": "URL รูปภาพ"
+        },
+        "label_image_url": {
+          "description": "URL รูปป้าย"
+        },
+        "label_image_discarded": {
+          "description": "รูปป้ายที่ผู้ใช้ทิ้ง (true) — การวิจัยอัตโนมัติ/แบตช์ต้องไม่เติมซ้ำ; เฉพาะการแก้ไขโดยชัดแจ้งเท่านั้น"
+        },
+        "price": {
+          "description": "ราคาซื้อ"
+        },
+        "current_value": {
+          "description": "มูลค่าประเมินปัจจุบัน"
+        },
+        "current_value_source": {
+          "description": "แหล่งที่มาของราคาตลาด (เช่น \"whisky.de\")"
+        },
+        "current_value_date": {
+          "description": "วันที่วิจัยราคา (ปปปป-ดด-วว) — บังคับเมื่อตั้งค่า current_value"
+        },
+        "currency": {
+          "description": "สกุลเงิน (ค่าเริ่มต้น EUR)"
+        },
+        "purchase_date": {
+          "description": "วันที่ซื้อ (ปปปป-ดด-วว)"
+        },
+        "purchase_location": {
+          "description": "สถานที่ซื้อ"
+        },
+        "storage_location": {
+          "description": "ตำแหน่งจัดเก็บแบบข้อความอิสระ (นอกเหนือจากช่องชั้นวาง)"
+        },
+        "notes": {
+          "description": "บันทึกส่วนตัว"
+        },
+        "favorite": {
+          "description": "รายการโปรด"
+        },
+        "rating": {
+          "description": "คะแนนส่วนตัว /5"
+        },
+        "barcode": {
+          "description": "บาร์โค้ด"
+        },
+        "external_id": {
+          "description": "ID ภายนอก (ฐานข้อมูลอื่น)"
+        },
+        "external_url": {
+          "description": "ลิงก์ภายนอก"
+        }
+      }
+    },
+    "update_whisky": {
+      "name": "แก้ไขวิสกี้",
+      "description": "แก้ไขข้อมูลรายการวิสกี้ที่มีอยู่ (ฟิลด์เดียวกับ add_whisky, ไม่มีช่องจัดเก็บ)",
+      "fields": {
+        "whisky_id": {
+          "description": "ID วิสกี้"
+        },
+        "name": {
+          "description": "ชื่อใหม่"
+        },
+        "distillery": {
+          "description": "โรงกลั่น"
+        },
+        "bottler": {
+          "description": "ผู้บรรจุขวดอิสระ"
+        },
+        "brand": {
+          "description": "แบรนด์เชิงพาณิชย์"
+        },
+        "expression": {
+          "description": "รุ่น / การบรรจุขวด"
+        },
+        "country": {
+          "description": "ประเทศ"
+        },
+        "region": {
+          "description": "ภูมิภาค"
+        },
+        "whisky_type": {
+          "description": "ประเภทวิสกี้"
+        },
+        "age": {
+          "description": "อายุ"
+        },
+        "abv": {
+          "description": "ปริมาณแอลกอฮอล์ตามปริมาตร"
+        },
+        "cask_type": {
+          "description": "ประเภทถัง"
+        },
+        "finish": {
+          "description": "ฟินิช"
+        },
+        "tasting_notes": {
+          "description": "บันทึกการชิม"
+        },
+        "price": {
+          "description": "ราคาซื้อ"
+        },
+        "current_value": {
+          "description": "มูลค่าประเมินปัจจุบัน"
+        },
+        "current_value_source": {
+          "description": "แหล่งที่มาของราคาตลาด (เช่น \"whisky.de\")"
+        },
+        "current_value_date": {
+          "description": "วันที่วิจัยราคา (ปปปป-ดด-วว) — บังคับเมื่อตั้งค่า current_value"
+        },
+        "label_image_discarded": {
+          "description": "รูปป้ายที่ผู้ใช้ทิ้ง (true) — การวิจัยอัตโนมัติ/แบตช์ต้องไม่เติมซ้ำ; เฉพาะการแก้ไขโดยชัดแจ้งเท่านั้น"
+        },
+        "label_image_url": {
+          "description": "URL รูปป้าย (สตริงว่างจะล้าง)"
+        },
+        "image_url": {
+          "description": "URL รูปภาพ"
+        },
+        "favorite": {
+          "description": "รายการโปรด"
+        },
+        "rating": {
+          "description": "คะแนนส่วนตัว /5"
+        }
+      }
+    },
+    "remove_whisky": {
+      "name": "ลบวิสกี้",
+      "description": "ลบรายการวิสกี้และขวดทั้งหมดออกจากคอลเลกชัน",
+      "fields": {
+        "whisky_id": {
+          "description": "ID วิสกี้"
+        }
+      }
+    },
+    "add_slot": {
+      "name": "เพิ่มขวด",
+      "description": "เพิ่มขวดจริงอีกขวดให้กับวิสกี้ที่มีอยู่",
+      "fields": {
+        "whisky_id": {
+          "description": "ID วิสกี้"
+        },
+        "rack_id": {
+          "description": "ID ชั้นวาง"
+        },
+        "slot": {
+          "description": "หมายเลขช่อง"
+        },
+        "comment": {
+          "description": "ความคิดเห็นอิสระสำหรับขวดนี้"
+        },
+        "size": {
+          "description": "รูปแบบขวด"
+        }
+      }
+    },
+    "update_slot": {
+      "name": "แก้ไขขวด",
+      "description": "เปลี่ยนรูปแบบหรือความคิดเห็นของขวดจริง",
+      "fields": {
+        "whisky_id": {
+          "description": "ID วิสกี้"
+        },
+        "slot_idx": {
+          "description": "ดัชนีของขวดในรายการช่องจัดเก็บ"
+        },
+        "size": {
+          "description": "รูปแบบขวด"
+        },
+        "comment": {
+          "description": "ความคิดเห็นอิสระ"
+        }
+      }
+    },
+    "move_slot": {
+      "name": "ย้ายขวด",
+      "description": "ย้ายขวดจริงไปชั้นวาง/ช่องอื่น",
+      "fields": {
+        "whisky_id": {
+          "description": "ID วิสกี้"
+        },
+        "slot_idx": {
+          "description": "ดัชนีขวดที่จะย้าย"
+        },
+        "rack_id": {
+          "description": "ID ชั้นวางเป้าหมาย"
+        },
+        "slot": {
+          "description": "หมายเลขช่องเป้าหมาย"
+        }
+      }
+    },
+    "remove_slot": {
+      "name": "ลบขวด",
+      "description": "ลบขวดเดียวโดยไม่เปลี่ยนสถานะ (ไม่ใช่บริการการบริโภค — ใช้ open_bottle/finish_bottle สำหรับสิ่งนั้น) วิสกี้จะถูกลบไปด้วยอัตโนมัติหากเป็นขวดสุดท้าย",
+      "fields": {
+        "whisky_id": {
+          "description": "ID วิสกี้"
+        },
+        "slot_idx": {
+          "description": "ดัชนีขวดที่จะลบ"
+        }
+      }
+    },
+    "open_bottle": {
+      "name": "เปิดขวด",
+      "description": "ทำเครื่องหมายขวดว่าเปิดแล้ว (ปิดผนึก → เปิดแล้ว) ยิงอีเวนต์ whiskydb_bottle_opened",
+      "fields": {
+        "whisky_id": {
+          "description": "ID วิสกี้"
+        },
+        "slot_idx": {
+          "description": "ดัชนีขวด (ค่าเริ่มต้น 0)"
+        },
+        "opened_date": {
+          "description": "วันที่เปิด (ปปปป-ดด-วว, ค่าเริ่มต้นวันนี้)"
+        }
+      }
+    },
+    "finish_bottle": {
+      "name": "ทำขวดให้หมด",
+      "description": "ทำเครื่องหมายขวดว่าหมดแล้ว (เปิดแล้ว → หมดแล้ว) ช่องจัดเก็บจะไม่ถูกลบ: รายการยังดูได้พร้อมประวัติ ยิงอีเวนต์ whiskydb_bottle_finished",
+      "fields": {
+        "whisky_id": {
+          "description": "ID วิสกี้"
+        },
+        "slot_idx": {
+          "description": "ดัชนีขวด (ค่าเริ่มต้น 0)"
+        },
+        "finished_date": {
+          "description": "วันที่สิ้นสุด (ปปปป-ดด-วว, ค่าเริ่มต้นวันนี้)"
+        },
+        "rating": {
+          "description": "คะแนนส่วนตัว /5 สำหรับวิสกี้นี้"
+        },
+        "comment": {
+          "description": "ความคิดเห็นการชิมสำหรับขวดนี้"
+        }
+      }
+    },
+    "update_remaining": {
+      "name": "อัปเดตระดับการเติม",
+      "description": "อัปเดตระดับการเติม (%) ของขวดที่เปิดแล้ว (ติดตามด้วยตนเอง เช่น ชั่งน้ำหนักหรือประเมินด้วยสายตา) ยิงอีเวนต์ whiskydb_bottle_low เฉพาะเมื่อข้ามเกณฑ์ครั้งแรก (ไม่ใช่ทุกครั้ง) และใช้เป็นตัวกระตุ้นระบบอออโตเมชันชันได้โดยตรง",
+      "fields": {
+        "whisky_id": {
+          "description": "ID วิสกี้"
+        },
+        "slot_idx": {
+          "description": "ดัชนีขวด (ค่าเริ่มต้น 0)"
+        },
+        "remaining_percent": {
+          "description": "ระดับการเติม 0 ถึง 100"
+        },
+        "low_threshold": {
+          "description": "เกณฑ์ที่ต่ำกว่าซึ่ง whiskydb_bottle_low จะยิง (ค่าเริ่มต้น 20)"
+        }
+      }
+    },
+    "add_tasting": {
+      "name": "เพิ่มการชิม",
+      "description": "เพิ่มรายการในสมุดบันทึกการชิม (tasting_log) การชิมคือเหตุการณ์ ไม่ใช่ทรัพย์สิน: สามารถเชื่อมโยงกับวิสกี้ในคอลเลกชัน (linked_whisky_id) หรือแบบอิสระ (ตัวอย่าง, บาร์, ขวดของเพื่อน — ดู source) ไม่มีผลต่อเซนเซอร์คอลเลกชัน; แสดงในแท็บ \"🥂 tastings\" ของการ์ด ยิง whiskydb_tasting_added",
+      "fields": {
+        "name": {
+          "description": "ชื่อวิสกี้ที่ชิม"
+        },
+        "distillery": {
+          "description": "โรงกลั่น"
+        },
+        "whisky_type": {
+          "description": "ประเภท: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, อื่นๆ"
+        },
+        "region": {
+          "description": "ภูมิภาค"
+        },
+        "country": {
+          "description": "ประเทศ"
+        },
+        "place": {
+          "description": "สถานที่ชิม (เช่น \"ที่บ้านของ Marc\", \"Le Malt bar\")"
+        },
+        "tasted_date": {
+          "description": "วันที่ชิม (ปปปป-ดด-วว, ค่าเริ่มต้นวันนี้)"
+        },
+        "rating": {
+          "description": "คะแนนส่วนตัว /5"
+        },
+        "comment": {
+          "description": "ความคิดเห็นการชิม"
+        },
+        "wishlist": {
+          "description": "คำตัดสินซื้อซ้ำ (ไม่รวมในคะแนนคุณภาพ): ซื้อซ้ำ, only_at_price, ไม่เลย"
+        },
+        "wishlist_price": {
+          "description": "วงเงินสูงสุดเป็น EUR — เกี่ยวข้องเฉพาะเมื่อ wishlist เป็น only_at_price (\"เฉพาะเมื่อราคา <= X\")"
+        },
+        "source": {
+          "description": "วิสกี้ที่ชิมมาจากไหน: ขวดของตัวเอง, ตัวอย่าง, บาร์, เพื่อน, เทศกาล, ร้านค้า, อื่นๆ"
+        },
+        "linked_whisky_id": {
+          "description": "ID วิสกี้ในคอลเลกชันที่เชื่อมโยงกับการชิมนี้ (ว่าง = การชิมอิสระ)"
+        },
+        "occasion": {
+          "description": "โอกาส (เช่น วันเกิด, ค่ำคืนชมรม)"
+        },
+        "company": {
+          "description": "บริษัท / กลุ่มชิม"
+        },
+        "glass": {
+          "description": "แก้วที่ใช้ (เช่น Glencairn, ทิวลิป)"
+        },
+        "water": {
+          "description": "เติมน้ำ (ใช่/ไม่ใช่)"
+        },
+        "opened_minutes": {
+          "description": "ขวดเปิดนานแค่ไหนก่อนการชิม (นาที)"
+        },
+        "score_nose": {
+          "description": "คะแนนกลิ่น 0–5 ขั้นละ 0,25"
+        },
+        "score_taste": {
+          "description": "คะแนนรสชาติ 0–5 ขั้นละ 0,25"
+        },
+        "score_finish": {
+          "description": "คะแนนฟินิช 0–5 ขั้นละ 0,25"
+        },
+        "score_complexity": {
+          "description": "คะแนนความซับซ้อน/ความลึก 0–5 ขั้นละ 0,25"
+        },
+        "score_presentation": {
+          "description": "คะแนนการนำเสนอ (ขวด, ป้าย, บรรจุภัณฑ์) 0–5 ขั้นละ 0,25"
+        },
+        "nose_notes": {
+          "description": "บันทึกกลิ่นของคุณเอง"
+        },
+        "palate_notes": {
+          "description": "บันทึกรสชาติของคุณเอง"
+        },
+        "finish_notes": {
+          "description": "บันทึกฟินิชของคุณเอง"
+        },
+        "official_notes": {
+          "description": "บันทึกการชิมอย่างเป็นทางการ/ภายนอก — ซ่อนอยู่ในการ์ดจนกว่าจะเปิดเผยอย่างชัดแจ้ง (ชิมบอดก่อน)"
+        },
+        "official_rating": {
+          "description": "คะแนนอย่างเป็นทางการ/ภายนอก (/5)"
+        },
+        "notes_revealed": {
+          "description": "บันทึกอย่างเป็นทางการได้รับการเปิดเผยหรือยัง"
+        }
+      }
+    },
+    "update_tasting": {
+      "name": "อัปเดตการชิม",
+      "description": "อัปเดตฟิลด์ของรายการสมุดชิมที่มีอยู่ (v2.3.0) เปลี่ยนเฉพาะคีย์ที่มีอยู่; คะแนนย่อยถูกปรับ chuẩnใหม่และคำนวณคะแนนรวมถ่วงน้ำหนักใหม่ (score_total/score_exact: รสชาติ 35%, ฟินิช 25%, กลิ่น 20%, ความซับซ้อน 12%, การนำเสนอ 8%) ยิง whiskydb_tasting_updated",
+      "fields": {
+        "tasting_id": {
+          "description": "ID รายการการชิม"
+        },
+        "name": {
+          "description": "ชื่อวิสกี้ที่ชิม"
+        },
+        "distillery": {
+          "description": "โรงกลั่น"
+        },
+        "whisky_type": {
+          "description": "ประเภท: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, อื่นๆ"
+        },
+        "region": {
+          "description": "ภูมิภาค"
+        },
+        "country": {
+          "description": "ประเทศ"
+        },
+        "place": {
+          "description": "สถานที่ชิม (เช่น \"ที่บ้านของ Marc\", \"Le Malt bar\")"
+        },
+        "tasted_date": {
+          "description": "วันที่ชิม (ปปปป-ดด-วว, ค่าเริ่มต้นวันนี้)"
+        },
+        "rating": {
+          "description": "คะแนนส่วนตัว /5"
+        },
+        "comment": {
+          "description": "ความคิดเห็นการชิม"
+        },
+        "wishlist": {
+          "description": "คำตัดสินซื้อซ้ำ (ไม่รวมในคะแนนคุณภาพ): ซื้อซ้ำ, only_at_price, ไม่เลย"
+        },
+        "wishlist_price": {
+          "description": "วงเงินสูงสุดเป็น EUR — เกี่ยวข้องเฉพาะเมื่อ wishlist เป็น only_at_price (\"เฉพาะเมื่อราคา <= X\")"
+        },
+        "source": {
+          "description": "วิสกี้ที่ชิมมาจากไหน: ขวดของตัวเอง, ตัวอย่าง, บาร์, เพื่อน, เทศกาล, ร้านค้า, อื่นๆ"
+        },
+        "linked_whisky_id": {
+          "description": "ID วิสกี้ในคอลเลกชันที่เชื่อมโยงกับการชิมนี้ (ว่าง = การชิมอิสระ)"
+        },
+        "occasion": {
+          "description": "โอกาส (เช่น วันเกิด, ค่ำคืนชมรม)"
+        },
+        "company": {
+          "description": "บริษัท / กลุ่มชิม"
+        },
+        "glass": {
+          "description": "แก้วที่ใช้ (เช่น Glencairn, ทิวลิป)"
+        },
+        "water": {
+          "description": "เติมน้ำ (ใช่/ไม่ใช่)"
+        },
+        "opened_minutes": {
+          "description": "ขวดเปิดนานแค่ไหนก่อนการชิม (นาที)"
+        },
+        "score_nose": {
+          "description": "คะแนนกลิ่น 0–5 ขั้นละ 0,25"
+        },
+        "score_taste": {
+          "description": "คะแนนรสชาติ 0–5 ขั้นละ 0,25"
+        },
+        "score_finish": {
+          "description": "คะแนนฟินิช 0–5 ขั้นละ 0,25"
+        },
+        "score_complexity": {
+          "description": "คะแนนความซับซ้อน/ความลึก 0–5 ขั้นละ 0,25"
+        },
+        "score_presentation": {
+          "description": "คะแนนการนำเสนอ (ขวด, ป้าย, บรรจุภัณฑ์) 0–5 ขั้นละ 0,25"
+        },
+        "nose_notes": {
+          "description": "บันทึกกลิ่นของคุณเอง"
+        },
+        "palate_notes": {
+          "description": "บันทึกรสชาติของคุณเอง"
+        },
+        "finish_notes": {
+          "description": "บันทึกฟินิชของคุณเอง"
+        },
+        "official_notes": {
+          "description": "บันทึกการชิมอย่างเป็นทางการ/ภายนอก — ซ่อนอยู่ในการ์ดจนกว่าจะเปิดเผยอย่างชัดแจ้ง (ชิมบอดก่อน)"
+        },
+        "official_rating": {
+          "description": "คะแนนอย่างเป็นทางการ/ภายนอก (/5)"
+        },
+        "notes_revealed": {
+          "description": "บันทึกอย่างเป็นทางการได้รับการเปิดเผยหรือยัง"
+        }
+      }
+    },
+    "remove_tasting": {
+      "name": "ลบการชิม (นอกคอลเลกชัน)",
+      "description": "ลบรายการออกจากสมุดชิม",
+      "fields": {
+        "tasting_id": {
+          "description": "ID รายการการชิม"
+        }
+      }
+    },
+    "research_missing": {
+      "name": "วิจัยราคาตลาด & ป้าย (แบตช์)",
+      "description": "v2.7.0 เฟส 2 เริ่มด้วยตนเอง: สำหรับทุกวิสกี้ที่ไม่มีแหล่งราคาตลาดหรือรูปป้าย จะรันการวิจัยข้อความด้วย AI (ค้นหาเว็บหากเปิดในตัวเลือก) และเติมเฉพาะฟิลด์ว่างเท่านั้น ไม่แตะราคาซื้อเลย; ไม่เขียนทับราคาตลาดที่ดูแลอยู่หรือป้ายที่ทิ้งไป ซีเรียล ดีเลย์ 2 วินาที ยิง whiskydb_research_done {done, skipped, failed}"
+    }
+  }
+}

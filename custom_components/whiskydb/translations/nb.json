@@ -1,0 +1,744 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "WhiskyDB — Samling",
+        "description": "Velkommen! Konfigurer whiskysamlingen din her.",
+        "data": {
+          "collection_name": "Samlingens navn",
+          "ai_api_key": "API-nøkkel (valgfritt)",
+          "ai_base_url": "AI-endepunkt (valgfritt)"
+        },
+        "data_description": {
+          "ai_api_key": "Gratis nøkkel på console.mistral.ai (seksjonen ”API Keys”). Uten nøkkel: kun manuell registrering, ingen etikettgjenkjenning.",
+          "ai_base_url": "Standard: https://api.mistral.ai/v1 (Mistral). Alternativer: Ollama (http://localhost:11434/v1), LM Studio eller OpenRouter."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "Ugyldig format — API-nøkkelen må ikke inneholde mellomrom og må være minst 20 tegn lang"
+    },
+    "abort": {
+      "already_configured": "WhiskyDB er allerede konfigurert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "WhiskyDB-innstillinger",
+        "description": "Oppdater API-nøkkelen eller AI-endepunktet.",
+        "data": {
+          "ai_api_key": "API-nøkkel",
+          "ai_base_url": "AI-endepunkt",
+          "ai_web_search": "AI-nettsøk (markedsverdi & etikett) — Mistral fakturerer nettsøk separat, for øyeblikket ca. 30 USD per 1 000 søk.",
+          "base_currency": "Hjemmevaluta (ISO-4217)",
+          "fx_rates": "Kurser (valuta → faktor til basisvaluta)"
+        },
+        "data_description": {
+          "ai_api_key": "Opprett en ny nøkkel på console.mistral.ai. La den stå tom for kun manuell registrering.",
+          "ai_base_url": "Standard: https://api.mistral.ai/v1 (Mistral). For lokale modeller f.eks. http://localhost:11434/v1 (Ollama).",
+          "ai_web_search": "Søker etter aktuelle butikkpriser og produktetikettbilder via nettsøk (kun Mistral; faktureres separat av Mistral). Standard PÅ ved Mistral-endepunktet, AV ved lokale endepunkter (Ollama/LM Studio).",
+          "base_currency": "Samlingens basisvaluta. Markedsverdier i andre valutaer omregnes med kurstabellen for sensorer og statistikk. Standard EUR.",
+          "fx_rates": "Manuell kurstabell, f.eks. {\"SEK\": 0.085, \"NOK\": 0.08}. Ingen live-FX-henting; oppdater kursene manuelt."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "Ugyldig format — API-nøkkelen må ikke inneholde mellomrom og må være minst 20 tegn lang"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "whiskydb_total": {
+        "name": "WhiskyDB Totalt antall flasker"
+      },
+      "whiskydb_opened": {
+        "name": "WhiskyDB Åpnede"
+      },
+      "whiskydb_sealed": {
+        "name": "WhiskyDB Forseglede"
+      },
+      "whiskydb_finished": {
+        "name": "WhiskyDB Avsluttede"
+      },
+      "whiskydb_distilleries": {
+        "name": "WhiskyDB Destillerier"
+      },
+      "whiskydb_collection_value": {
+        "name": "WhiskyDB Samlingens verdi"
+      },
+      "whiskydb_average_age": {
+        "name": "WhiskyDB Gjennomsnittsalder"
+      }
+    }
+  },
+  "services": {
+    "add_rack": {
+      "name": "Legg til hylle",
+      "description": "Legger til en oppbevaringshylle i en samling.",
+      "fields": {
+        "cellar_id": {
+          "description": "Samlingens ID (valgfritt, standard er den første)"
+        },
+        "name": {
+          "description": "Hyllens navn"
+        },
+        "columns": {
+          "description": "Antall kolonner"
+        },
+        "shelves": {
+          "description": "Antall hyller"
+        },
+        "levels": {
+          "description": "Stablede nivåer (1 til 4)"
+        }
+      }
+    },
+    "update_rack": {
+      "name": "Rediger hylle",
+      "description": "Redigerer en eksisterende hylle.",
+      "fields": {
+        "rack_id": {
+          "description": "Hylle-ID"
+        },
+        "name": {
+          "description": "Nytt navn"
+        },
+        "columns": {
+          "description": "Antall kolonner"
+        },
+        "shelves": {
+          "description": "Antall hyller"
+        },
+        "levels": {
+          "description": "Stablede nivåer (1 til 4)"
+        }
+      }
+    },
+    "remove_rack": {
+      "name": "Slett hylle",
+      "description": "Sletter en hylle. Flaskene i den mister oppbevaringsplassen, men blir i samlingen.",
+      "fields": {
+        "rack_id": {
+          "description": "Hylle-ID"
+        }
+      }
+    },
+    "add_cellar": {
+      "name": "Legg til samling",
+      "description": "Oppretter en ny, tom samling (skåp) i instansen.",
+      "fields": {
+        "name": {
+          "description": "Samlingens navn"
+        }
+      }
+    },
+    "rename_cellar": {
+      "name": "Gi samling nytt navn",
+      "description": "Endrer navn på en samling (den første hvis cellar_id utelates).",
+      "fields": {
+        "cellar_id": {
+          "description": "Samlingens ID (valgfritt)"
+        },
+        "name": {
+          "description": "Nytt navn"
+        }
+      }
+    },
+    "remove_cellar": {
+      "name": "Slett samling",
+      "description": "Sletter en tom samling (avvises hvis den inneholder hyller eller er den siste).",
+      "fields": {
+        "cellar_id": {
+          "description": "Samlingens ID"
+        }
+      }
+    },
+    "add_whisky": {
+      "name": "Legg til whisky",
+      "description": "Legger til en whiskypost i samlingen, valgfritt med dens første oppbevaringsplass.",
+      "fields": {
+        "name": {
+          "description": "Postens navn (f.eks. \"Lagavulin 16 Years Old\")"
+        },
+        "rack_id": {
+          "description": "ID for målhyllen (valgfritt — uten hylle opprettes `quantity` flasker uten oppbevaringsplass)"
+        },
+        "slot": {
+          "description": "Plassnummer i hyllen (kun hvis rack_id er angitt)"
+        },
+        "quantity": {
+          "description": "Antall flasker som opprettes når rack_id utelates (standard 1)"
+        },
+        "initial_status": {
+          "description": "Startstatus for de opprettede flaskene: forseglet, åpnet eller avsluttet (standard forseglet)"
+        },
+        "distillery": {
+          "description": "Destilleri"
+        },
+        "bottler": {
+          "description": "Uavhengig tapper (hvis ulik destilleriet)"
+        },
+        "brand": {
+          "description": "Kommersielt merke"
+        },
+        "expression": {
+          "description": "Expression / tapning (f.eks. \"16 Year Old\")"
+        },
+        "country": {
+          "description": "Land"
+        },
+        "region": {
+          "description": "Region"
+        },
+        "distillery_location": {
+          "description": "Destilleriets nøyaktige plassering"
+        },
+        "whisky_type": {
+          "description": "Type: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, annet"
+        },
+        "age": {
+          "description": "Alder (år)"
+        },
+        "vintage": {
+          "description": "Destillasjonsår"
+        },
+        "bottling_year": {
+          "description": "Tappeår"
+        },
+        "abv": {
+          "description": "Alkoholstyrke (% vol)"
+        },
+        "volume_ml": {
+          "description": "Volum i milliliter"
+        },
+        "chill_filtered": {
+          "description": "Ikke kjølfiltrert = false"
+        },
+        "natural_colour": {
+          "description": "Naturlig farge (ufarget) = true"
+        },
+        "peated": {
+          "description": "Røykt"
+        },
+        "peat_level": {
+          "description": "Røyknivå (f.eks. lett, medium, kraftig)"
+        },
+        "ppm": {
+          "description": "Fenolinnhold i ppm (hvis kjent)"
+        },
+        "maturation": {
+          "description": "Sammendrag av lagringen"
+        },
+        "cask_type": {
+          "description": "Fatstype (f.eks. First Fill Bourbon, Oloroso, PX …)"
+        },
+        "cask_number": {
+          "description": "Fatnummer"
+        },
+        "finish": {
+          "description": "Finish"
+        },
+        "maturation_years": {
+          "description": "Lagringstid i år"
+        },
+        "batch": {
+          "description": "Batchnummer"
+        },
+        "edition": {
+          "description": "Utgave"
+        },
+        "bottle_number": {
+          "description": "Flaskenummer (begrenset utgave)"
+        },
+        "number_of_bottles": {
+          "description": "Totalt antall produserte flasker"
+        },
+        "limited_edition": {
+          "description": "Begrenset utgave"
+        },
+        "independent_bottler": {
+          "description": "Uavhengig tapning (utenfor det opprinnelige destilleriet)"
+        },
+        "tasting_notes": {
+          "description": "Generelle smaksnotater"
+        },
+        "nose_notes": {
+          "description": "Nese"
+        },
+        "palate_notes": {
+          "description": "Gane"
+        },
+        "finish_notes": {
+          "description": "Finish"
+        },
+        "whiskybase_id": {
+          "description": "Whiskybase-ID (valgfritt, hentes aldri automatisk)"
+        },
+        "whiskybase_url": {
+          "description": "Whiskybase-lenke (valgfritt, hentes aldri automatisk)"
+        },
+        "image_url": {
+          "description": "Bilde-URL"
+        },
+        "label_image_url": {
+          "description": "Etikettbilde-URL"
+        },
+        "label_image_discarded": {
+          "description": "Etikettbilde kastet av brukeren (true) — automatisk/batch-research må IKKE fylle det igjen; kun en uttrykkelig redigering gjør det"
+        },
+        "price": {
+          "description": "Kjøpspris"
+        },
+        "current_value": {
+          "description": "Nåværende estimert verdi"
+        },
+        "current_value_source": {
+          "description": "Kilde for markedsverdien (f.eks. \"whisky.de\")"
+        },
+        "current_value_date": {
+          "description": "Dato for prisundersøkelsen (ÅÅÅÅ-MM-DD) — påkrevd når current_value er satt"
+        },
+        "currency": {
+          "description": "Valuta (standard EUR)"
+        },
+        "purchase_date": {
+          "description": "Kjøpsdato (ÅÅÅÅ-MM-DD)"
+        },
+        "purchase_location": {
+          "description": "Kjøpssted"
+        },
+        "storage_location": {
+          "description": "Fritekst oppbevaringssted (i tillegg til hylleplassen)"
+        },
+        "notes": {
+          "description": "Personlige notater"
+        },
+        "favorite": {
+          "description": "Favoritt"
+        },
+        "rating": {
+          "description": "Personlig vurdering /5"
+        },
+        "barcode": {
+          "description": "Strekkode"
+        },
+        "external_id": {
+          "description": "Eksternt ID (annen database)"
+        },
+        "external_url": {
+          "description": "Ekstern lenke"
+        }
+      }
+    },
+    "update_whisky": {
+      "name": "Rediger whisky",
+      "description": "Redigerer informasjonen til en eksisterende whiskypost (samme felter som add_whisky, uten oppbevaringsplass).",
+      "fields": {
+        "whisky_id": {
+          "description": "Whisky-ID"
+        },
+        "name": {
+          "description": "Nytt navn"
+        },
+        "distillery": {
+          "description": "Destilleri"
+        },
+        "bottler": {
+          "description": "Uavhengig tapper"
+        },
+        "brand": {
+          "description": "Kommersielt merke"
+        },
+        "expression": {
+          "description": "Expression / tapning"
+        },
+        "country": {
+          "description": "Land"
+        },
+        "region": {
+          "description": "Region"
+        },
+        "whisky_type": {
+          "description": "Whiskytype"
+        },
+        "age": {
+          "description": "Alder"
+        },
+        "abv": {
+          "description": "Alkoholstyrke i volumprosent"
+        },
+        "cask_type": {
+          "description": "Fatstype"
+        },
+        "finish": {
+          "description": "Finish"
+        },
+        "tasting_notes": {
+          "description": "Smaksnotater"
+        },
+        "price": {
+          "description": "Kjøpspris"
+        },
+        "current_value": {
+          "description": "Nåværende estimert verdi"
+        },
+        "current_value_source": {
+          "description": "Kilde for markedsverdien (f.eks. \"whisky.de\")"
+        },
+        "current_value_date": {
+          "description": "Dato for prisundersøkelsen (ÅÅÅÅ-MM-DD) — påkrevd når current_value er satt"
+        },
+        "label_image_discarded": {
+          "description": "Etikettbilde kastet av brukeren (true) — automatisk/batch-research må IKKE fylle det igjen; kun en uttrykkelig redigering gjør det"
+        },
+        "label_image_url": {
+          "description": "Etikettbilde-URL (tom streng tømmer den)"
+        },
+        "image_url": {
+          "description": "Bilde-URL"
+        },
+        "favorite": {
+          "description": "Favoritt"
+        },
+        "rating": {
+          "description": "Personlig vurdering /5"
+        }
+      }
+    },
+    "remove_whisky": {
+      "name": "Fjern whisky",
+      "description": "Fjerner en whiskypost og ALLE flaskene dens fra samlingen.",
+      "fields": {
+        "whisky_id": {
+          "description": "Whisky-ID"
+        }
+      }
+    },
+    "add_slot": {
+      "name": "Legg til flaske",
+      "description": "Legger til en ekstra fysisk flaske til en eksisterende whisky.",
+      "fields": {
+        "whisky_id": {
+          "description": "Whisky-ID"
+        },
+        "rack_id": {
+          "description": "Hylle-ID"
+        },
+        "slot": {
+          "description": "Plassnummer"
+        },
+        "comment": {
+          "description": "Fri kommentar til denne flasken"
+        },
+        "size": {
+          "description": "Flaskestørrelse"
+        }
+      }
+    },
+    "update_slot": {
+      "name": "Rediger flaske",
+      "description": "Endrer format eller kommentar på en fysisk flaske.",
+      "fields": {
+        "whisky_id": {
+          "description": "Whisky-ID"
+        },
+        "slot_idx": {
+          "description": "Indeks for flasken i listen over oppbevaringsplasser"
+        },
+        "size": {
+          "description": "Flaskestørrelse"
+        },
+        "comment": {
+          "description": "Fri kommentar"
+        }
+      }
+    },
+    "move_slot": {
+      "name": "Flytt flaske",
+      "description": "Flytter en fysisk flaske til en annen hylle/plass.",
+      "fields": {
+        "whisky_id": {
+          "description": "Whisky-ID"
+        },
+        "slot_idx": {
+          "description": "Indeks for flasken som skal flyttes"
+        },
+        "rack_id": {
+          "description": "ID for målhyllen"
+        },
+        "slot": {
+          "description": "Målplassnummer"
+        }
+      }
+    },
+    "remove_slot": {
+      "name": "Fjern flaske",
+      "description": "Fjerner ÉN flaske uten å endre statusen (ikke en konsumtjeneste — bruk open_bottle/finish_bottle til det). Whiskien slettes automatisk med den hvis dette var dens siste flaske.",
+      "fields": {
+        "whisky_id": {
+          "description": "Whisky-ID"
+        },
+        "slot_idx": {
+          "description": "Indeks for flasken som skal fjernes"
+        }
+      }
+    },
+    "open_bottle": {
+      "name": "Åpne flaske",
+      "description": "Markerer en flaske som åpnet (forseglet → åpnet). Utløser hendelsen whiskydb_bottle_opened.",
+      "fields": {
+        "whisky_id": {
+          "description": "Whisky-ID"
+        },
+        "slot_idx": {
+          "description": "Indeks for flasken (standard 0)"
+        },
+        "opened_date": {
+          "description": "Åpningsdato (ÅÅÅÅ-MM-DD, standard i dag)"
+        }
+      }
+    },
+    "finish_bottle": {
+      "name": "Avslutt flaske",
+      "description": "Markerer en flaske som avsluttet (åpnet → avsluttet). Oppbevaringsplassen slettes IKKE: posten forblir synlig med historikken. Utløser hendelsen whiskydb_bottle_finished.",
+      "fields": {
+        "whisky_id": {
+          "description": "Whisky-ID"
+        },
+        "slot_idx": {
+          "description": "Indeks for flasken (standard 0)"
+        },
+        "finished_date": {
+          "description": "Sluttdato (ÅÅÅÅ-MM-DD, standard i dag)"
+        },
+        "rating": {
+          "description": "Personlig vurdering /5 for denne whiskien"
+        },
+        "comment": {
+          "description": "Smakskommentar til denne flasken"
+        }
+      }
+    },
+    "update_remaining": {
+      "name": "Oppdater fyllingsgrad",
+      "description": "Oppdaterer fyllingsgraden (%) for en ÅPNET flaske (manuell sporing, f.eks. veiing eller visuell vurdering). Utløser hendelsen whiskydb_bottle_low KUN når terskelen krysses første gang (ikke ved hvert kall) og kan brukes direkte som automasjonsutløser.",
+      "fields": {
+        "whisky_id": {
+          "description": "Whisky-ID"
+        },
+        "slot_idx": {
+          "description": "Indeks for flasken (standard 0)"
+        },
+        "remaining_percent": {
+          "description": "Fyllingsgrad, 0 til 100"
+        },
+        "low_threshold": {
+          "description": "Terskel under hvilken whiskydb_bottle_low utløses (standard 20)"
+        }
+      }
+    },
+    "add_tasting": {
+      "name": "Legg til smaking",
+      "description": "Legger til en post i smakeboken (tasting_log). En smaking er en hendelse, ikke en eiendel: den kan kobles til en samlingswhisky (linked_whisky_id) eller stå fritt (sample, bar, venns flaske — se source). Ingen effekt på samlingens sensorer; vises i kortets fane \"🥂 smakinger\". Utløser whiskydb_tasting_added.",
+      "fields": {
+        "name": {
+          "description": "Navn på den smakte whiskien"
+        },
+        "distillery": {
+          "description": "Destilleri"
+        },
+        "whisky_type": {
+          "description": "Type: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, annet"
+        },
+        "region": {
+          "description": "Region"
+        },
+        "country": {
+          "description": "Land"
+        },
+        "place": {
+          "description": "Sted for smaking (f.eks. \"Hos Marc\", \"Bar Le Malt\")"
+        },
+        "tasted_date": {
+          "description": "Smakingsdato (ÅÅÅÅ-MM-DD, standard i dag)"
+        },
+        "rating": {
+          "description": "Personlig vurdering /5"
+        },
+        "comment": {
+          "description": "Smakingskommentar"
+        },
+        "wishlist": {
+          "description": "Gjenkjøpsvurdering (ikke en del av kvalitetsscoren): igjen, only_at_price, aldri"
+        },
+        "wishlist_price": {
+          "description": "Prisgrense i EUR — kun relevant når wishlist er only_at_price (\"kun ved pris <= X\")"
+        },
+        "source": {
+          "description": "Hvor den smakte whiskien kom fra: egen_flaske, sample, bar, venn, festival, butikk, annet"
+        },
+        "linked_whisky_id": {
+          "description": "ID for en samlingswhisky som smakingen er koblet til (tom = frittstående smaking)"
+        },
+        "occasion": {
+          "description": "Anledning (f.eks. bursdag, klubbkveld)"
+        },
+        "company": {
+          "description": "Selskap / smakegruppe"
+        },
+        "glass": {
+          "description": "Glass som ble brukt (f.eks. Glencairn, tulipglass)"
+        },
+        "water": {
+          "description": "Tilsatt vann (ja/nei)"
+        },
+        "opened_minutes": {
+          "description": "Hvor lenge flasken hadde vært åpen før smaking (minutter)"
+        },
+        "score_nose": {
+          "description": "Nesescore, 0–5 i 0,25-trinn"
+        },
+        "score_taste": {
+          "description": "Smaksscore, 0–5 i 0,25-trinn"
+        },
+        "score_finish": {
+          "description": "Ettersmaksscore, 0–5 i 0,25-trinn"
+        },
+        "score_complexity": {
+          "description": "Kompleksitets-/dybdescore, 0–5 i 0,25-trinn"
+        },
+        "score_presentation": {
+          "description": "Presentasjonsscore (flaske, etikett, emballasje), 0–5 i 0,25-trinn"
+        },
+        "nose_notes": {
+          "description": "Egne nesenotater"
+        },
+        "palate_notes": {
+          "description": "Egne ganenotater"
+        },
+        "finish_notes": {
+          "description": "Egne ettersmaksnotater"
+        },
+        "official_notes": {
+          "description": "Offisielle / eksterne smaksnotater — skjult i kortet til de avsløres uttrykkelig (først blindsmaking)"
+        },
+        "official_rating": {
+          "description": "Offisiell / ekstern vurdering (/5)"
+        },
+        "notes_revealed": {
+          "description": "Om de offisielle notatene er avslørt"
+        }
+      }
+    },
+    "update_tasting": {
+      "name": "Oppdater smaking",
+      "description": "Oppdaterer felter i en eksisterende smakebokpost (v2.3.0). Kun eksisterende nøkler endres; delscores normaliseres på nytt, og den vektede totalen (score_total/score_exact: smak 35 %, ettersmak 25 %, nese 20 %, kompleksitet 12 %, presentasjon 8 %) beregnes på nytt. Utløser whiskydb_tasting_updated.",
+      "fields": {
+        "tasting_id": {
+          "description": "ID for smakeposten"
+        },
+        "name": {
+          "description": "Navn på den smakte whiskien"
+        },
+        "distillery": {
+          "description": "Destilleri"
+        },
+        "whisky_type": {
+          "description": "Type: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, annet"
+        },
+        "region": {
+          "description": "Region"
+        },
+        "country": {
+          "description": "Land"
+        },
+        "place": {
+          "description": "Sted for smaking (f.eks. \"Hos Marc\", \"Bar Le Malt\")"
+        },
+        "tasted_date": {
+          "description": "Smakingsdato (ÅÅÅÅ-MM-DD, standard i dag)"
+        },
+        "rating": {
+          "description": "Personlig vurdering /5"
+        },
+        "comment": {
+          "description": "Smakingskommentar"
+        },
+        "wishlist": {
+          "description": "Gjenkjøpsvurdering (ikke en del av kvalitetsscoren): igjen, only_at_price, aldri"
+        },
+        "wishlist_price": {
+          "description": "Prisgrense i EUR — kun relevant når wishlist er only_at_price (\"kun ved pris <= X\")"
+        },
+        "source": {
+          "description": "Hvor den smakte whiskien kom fra: egen_flaske, sample, bar, venn, festival, butikk, annet"
+        },
+        "linked_whisky_id": {
+          "description": "ID for en samlingswhisky som smakingen er koblet til (tom = frittstående smaking)"
+        },
+        "occasion": {
+          "description": "Anledning (f.eks. bursdag, klubbkveld)"
+        },
+        "company": {
+          "description": "Selskap / smakegruppe"
+        },
+        "glass": {
+          "description": "Glass som ble brukt (f.eks. Glencairn, tulipglass)"
+        },
+        "water": {
+          "description": "Tilsatt vann (ja/nei)"
+        },
+        "opened_minutes": {
+          "description": "Hvor lenge flasken hadde vært åpen før smaking (minutter)"
+        },
+        "score_nose": {
+          "description": "Nesescore, 0–5 i 0,25-trinn"
+        },
+        "score_taste": {
+          "description": "Smaksscore, 0–5 i 0,25-trinn"
+        },
+        "score_finish": {
+          "description": "Ettersmaksscore, 0–5 i 0,25-trinn"
+        },
+        "score_complexity": {
+          "description": "Kompleksitets-/dybdescore, 0–5 i 0,25-trinn"
+        },
+        "score_presentation": {
+          "description": "Presentasjonsscore (flaske, etikett, emballasje), 0–5 i 0,25-trinn"
+        },
+        "nose_notes": {
+          "description": "Egne nesenotater"
+        },
+        "palate_notes": {
+          "description": "Egne ganenotater"
+        },
+        "finish_notes": {
+          "description": "Egne ettersmaksnotater"
+        },
+        "official_notes": {
+          "description": "Offisielle / eksterne smaksnotater — skjult i kortet til de avsløres uttrykkelig (først blindsmaking)"
+        },
+        "official_rating": {
+          "description": "Offisiell / ekstern vurdering (/5)"
+        },
+        "notes_revealed": {
+          "description": "Om de offisielle notatene er avslørt"
+        }
+      }
+    },
+    "remove_tasting": {
+      "name": "Slett smaking (utenfor samlingen)",
+      "description": "Sletter en post fra smakeboken.",
+      "fields": {
+        "tasting_id": {
+          "description": "ID for smakeposten"
+        }
+      }
+    },
+    "research_missing": {
+      "name": "Søk markedsverdi & etikett (batch)",
+      "description": "v2.7.0 fase 2, startes manuelt: for hver whisky som mangler en markedsverdi-kilde eller et etikettbilde, kjøres en AI-tekstresearch (nettsøk når aktivert i innstillingene), og KUN tomme felter fylles. Rører aldri kjøpsprisen; overskriver aldri vedlikeholdte markedsverdier eller kastede etiketter. Serielt, 2 s forsinkelse. Utløser whiskydb_research_done {done, skipped, failed}."
+    }
+  }
+}

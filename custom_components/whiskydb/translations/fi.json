@@ -1,0 +1,744 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "WhiskyDB — Kokoelma",
+        "description": "Tervetuloa! Määritä viskikokoelmasi tässä.",
+        "data": {
+          "collection_name": "Kokoelman nimi",
+          "ai_api_key": "API-avain (valinnainen)",
+          "ai_base_url": "AI-päätepiste (valinnainen)"
+        },
+        "data_description": {
+          "ai_api_key": "Ilmainen avain osoitteessa console.mistral.ai (osio ”API Keys”). Ilman avainta: vain manuaalinen syöttö, ei etikettien tunnistusta.",
+          "ai_base_url": "Oletus: https://api.mistral.ai/v1 (Mistral). Vaihtoehdot: Ollama (http://localhost:11434/v1), LM Studio tai OpenRouter."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "Virheellinen muoto — API-avain ei saa sisältää välilyöntejä ja sen on oltava vähintään 20 merkkiä pitkä"
+    },
+    "abort": {
+      "already_configured": "WhiskyDB on jo määritetty."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "WhiskyDB-asetukset",
+        "description": "Päivitä API-avain tai AI-päätepiste.",
+        "data": {
+          "ai_api_key": "API-avain",
+          "ai_base_url": "AI-päätepiste",
+          "ai_web_search": "AI-verkkohaku (markkina-arvo & etiketti) — Mistral laskuttaa verkkohaut erikseen, tällä hetkellä noin 30 USD / 1 000 hakua.",
+          "base_currency": "Kotivaluutta (ISO-4217)",
+          "fx_rates": "Kurssit (valuutta → kerroin perusvaluuttaan)"
+        },
+        "data_description": {
+          "ai_api_key": "Luo uusi avain osoitteessa console.mistral.ai. Jätä tyhjäksi vain manuaalista syöttöä varten.",
+          "ai_base_url": "Oletus: https://api.mistral.ai/v1 (Mistral). Paikallisille malleille esim. http://localhost:11434/v1 (Ollama).",
+          "ai_web_search": "Hakee ajankohtaisia kauppojen hintoja ja tuote-etikettikuvia verkkohaulla (vain Mistral; laskutetaan erikseen Mistralin toimesta). Oletuksena PÄÄLLÄ Mistral-päätepisteessä, POIS paikallisissa päätepisteissä (Ollama/LM Studio).",
+          "base_currency": "Kokoelman perusvaluutta. Muissa valuutoissa olevat markkina-arvot muunnetaan kurssitaulukolla sensoreita ja tilastoja varten. Oletus EUR.",
+          "fx_rates": "Manuaalinen kurssitaulukko, esim. {\"SEK\": 0.085, \"NOK\": 0.08}. Ei live-FX-hakua; päivitä kurssit manuaalisesti."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "Virheellinen muoto — API-avain ei saa sisältää välilyöntejä ja sen on oltava vähintään 20 merkkiä pitkä"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "whiskydb_total": {
+        "name": "WhiskyDB Pulloja yhteensä"
+      },
+      "whiskydb_opened": {
+        "name": "WhiskyDB Avatut"
+      },
+      "whiskydb_sealed": {
+        "name": "WhiskyDB Sinetöidyt"
+      },
+      "whiskydb_finished": {
+        "name": "WhiskyDB Loppuneet"
+      },
+      "whiskydb_distilleries": {
+        "name": "WhiskyDB Tislaamot"
+      },
+      "whiskydb_collection_value": {
+        "name": "WhiskyDB Kokoelman arvo"
+      },
+      "whiskydb_average_age": {
+        "name": "WhiskyDB Keskimääräinen ikä"
+      }
+    }
+  },
+  "services": {
+    "add_rack": {
+      "name": "Lisää hylly",
+      "description": "Lisää säilytyshyllyn kokoelmaan.",
+      "fields": {
+        "cellar_id": {
+          "description": "Kokoelman tunniste (valinnainen, oletuksena ensimmäinen)"
+        },
+        "name": {
+          "description": "Hyllyn nimi"
+        },
+        "columns": {
+          "description": "Sarakkeiden määrä"
+        },
+        "shelves": {
+          "description": "Hyllyjen määrä"
+        },
+        "levels": {
+          "description": "Pinotut tasot (1–4)"
+        }
+      }
+    },
+    "update_rack": {
+      "name": "Muokkaa hyllyä",
+      "description": "Muokkaa olemassa olevaa hyllyä.",
+      "fields": {
+        "rack_id": {
+          "description": "Hyllyn tunniste"
+        },
+        "name": {
+          "description": "Uusi nimi"
+        },
+        "columns": {
+          "description": "Sarakkeiden määrä"
+        },
+        "shelves": {
+          "description": "Hyllyjen määrä"
+        },
+        "levels": {
+          "description": "Pinotut tasot (1–4)"
+        }
+      }
+    },
+    "remove_rack": {
+      "name": "Poista hylly",
+      "description": "Poistaa hyllyn. Sen pullot menettävät säilytyspaikkansa mutta pysyvät kokoelmassa.",
+      "fields": {
+        "rack_id": {
+          "description": "Hyllyn tunniste"
+        }
+      }
+    },
+    "add_cellar": {
+      "name": "Lisää kokoelma",
+      "description": "Luo uuden, tyhjän kokoelman (kaapin) instanssiin.",
+      "fields": {
+        "name": {
+          "description": "Kokoelman nimi"
+        }
+      }
+    },
+    "rename_cellar": {
+      "name": "Nimeä kokoelma uudelleen",
+      "description": "Nimeää kokoelman uudelleen (ensimmäisen, jos cellar_id jätetään pois).",
+      "fields": {
+        "cellar_id": {
+          "description": "Kokoelman tunniste (valinnainen)"
+        },
+        "name": {
+          "description": "Uusi nimi"
+        }
+      }
+    },
+    "remove_cellar": {
+      "name": "Poista kokoelma",
+      "description": "Poistaa tyhjän kokoelman (hylätään, jos se sisältää hyllyjä tai on viimeinen).",
+      "fields": {
+        "cellar_id": {
+          "description": "Kokoelman tunniste"
+        }
+      }
+    },
+    "add_whisky": {
+      "name": "Lisää viski",
+      "description": "Lisää viskitietueen kokoelmaan, valinnaisesti ensimmäisen säilytyspaikan kanssa.",
+      "fields": {
+        "name": {
+          "description": "Tietueen nimi (esim. \"Lagavulin 16 Years Old\")"
+        },
+        "rack_id": {
+          "description": "Kohdehyllyn tunniste (valinnainen — ilman hyllyä luodaan `quantity` pulloa ilman säilytyspaikkaa)"
+        },
+        "slot": {
+          "description": "Paikan numero hyllyssä (vain jos rack_id annetaan)"
+        },
+        "quantity": {
+          "description": "Luotavien pullojen määrä, kun rack_id jätetään pois (oletus 1)"
+        },
+        "initial_status": {
+          "description": "Luotujen pullojen alkutila: sinetöity, avattu tai loppunut (oletus sinetöity)"
+        },
+        "distillery": {
+          "description": "Tislaamo"
+        },
+        "bottler": {
+          "description": "Itsenäinen pullottaja (jos eri kuin tislaamo)"
+        },
+        "brand": {
+          "description": "Kaupallinen merkki"
+        },
+        "expression": {
+          "description": "Edustus / pullotus (esim. \"16 Year Old\")"
+        },
+        "country": {
+          "description": "Maa"
+        },
+        "region": {
+          "description": "Alue"
+        },
+        "distillery_location": {
+          "description": "Tislaamon tarkka sijainti"
+        },
+        "whisky_type": {
+          "description": "Tyyppi: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Muu"
+        },
+        "age": {
+          "description": "Ikä (vuotta)"
+        },
+        "vintage": {
+          "description": "Tislausvuosi"
+        },
+        "bottling_year": {
+          "description": "Pullotusvuosi"
+        },
+        "abv": {
+          "description": "Alkoholipitoisuus (% vol)"
+        },
+        "volume_ml": {
+          "description": "Tilavuus millilitroina"
+        },
+        "chill_filtered": {
+          "description": "Ei kylmäsuodatettu = false"
+        },
+        "natural_colour": {
+          "description": "Luonnollinen väri (väritön) = true"
+        },
+        "peated": {
+          "description": "Turveistettu"
+        },
+        "peat_level": {
+          "description": "Turpeen taso (esim. kevyt, keski, voimakas)"
+        },
+        "ppm": {
+          "description": "Fenolipitoisuus ppm (jos tiedossa)"
+        },
+        "maturation": {
+          "description": "Kypsytyksen yhteenveto"
+        },
+        "cask_type": {
+          "description": "Tynnyrityyppi (esim. First Fill Bourbon, Oloroso, PX …)"
+        },
+        "cask_number": {
+          "description": "Tynnyrinumero"
+        },
+        "finish": {
+          "description": "Viimeistely"
+        },
+        "maturation_years": {
+          "description": "Kypsytysaika vuosina"
+        },
+        "batch": {
+          "description": "Eränumero"
+        },
+        "edition": {
+          "description": "Edition"
+        },
+        "bottle_number": {
+          "description": "Pullonumero (rajoitettu edition)"
+        },
+        "number_of_bottles": {
+          "description": "Tuotettujen pullojen kokonaismäärä"
+        },
+        "limited_edition": {
+          "description": "Rajoitettu edition"
+        },
+        "independent_bottler": {
+          "description": "Itsenäinen pullotus (alkuperäisen tislaamon ulkopuolella)"
+        },
+        "tasting_notes": {
+          "description": "Yleiset maistelumerkinnät"
+        },
+        "nose_notes": {
+          "description": "Tuoksu"
+        },
+        "palate_notes": {
+          "description": "Maku"
+        },
+        "finish_notes": {
+          "description": "Viimeistely"
+        },
+        "whiskybase_id": {
+          "description": "Whiskybase-tunniste (valinnainen, ei koskaan haeta automaattisesti)"
+        },
+        "whiskybase_url": {
+          "description": "Whiskybase-linkki (valinnainen, ei koskaan haeta automaattisesti)"
+        },
+        "image_url": {
+          "description": "Kuvan URL"
+        },
+        "label_image_url": {
+          "description": "Etikettikuvan URL"
+        },
+        "label_image_discarded": {
+          "description": "Käyttäjän hylkäämä etikettikuva (true) — automaattinen/eräajo-tutkimus ei saa täyttää sitä uudelleen; vain nimenomainen muokkaus tekee sen"
+        },
+        "price": {
+          "description": "Ostohinta"
+        },
+        "current_value": {
+          "description": "Nykyinen arvioitu arvo"
+        },
+        "current_value_source": {
+          "description": "Markkina-arvon lähde (esim. \"whisky.de\")"
+        },
+        "current_value_date": {
+          "description": "Hintatutkimuksen päivämäärä (VVVV-KK-PP) — vaaditaan, kun current_value on asetettu"
+        },
+        "currency": {
+          "description": "Valuutta (oletus EUR)"
+        },
+        "purchase_date": {
+          "description": "Ostopäivä (VVVV-KK-PP)"
+        },
+        "purchase_location": {
+          "description": "Ostopaikka"
+        },
+        "storage_location": {
+          "description": "Vapaamuotoinen säilytyspaikka (hyllypaikan lisäksi)"
+        },
+        "notes": {
+          "description": "Henkilökohtaiset muistiinpanot"
+        },
+        "favorite": {
+          "description": "Suosikki"
+        },
+        "rating": {
+          "description": "Henkilökohtainen arvio /5"
+        },
+        "barcode": {
+          "description": "Viivakoodi"
+        },
+        "external_id": {
+          "description": "Ulkoinen tunniste (muu tietokanta)"
+        },
+        "external_url": {
+          "description": "Ulkoinen linkki"
+        }
+      }
+    },
+    "update_whisky": {
+      "name": "Muokkaa viskiä",
+      "description": "Muokkaa olemassa olevan viskitietueen tietoja (samant fields kuin add_whisky, ilman säilytyspaikkaa).",
+      "fields": {
+        "whisky_id": {
+          "description": "Viskin tunniste"
+        },
+        "name": {
+          "description": "Uusi nimi"
+        },
+        "distillery": {
+          "description": "Tislaamo"
+        },
+        "bottler": {
+          "description": "Itsenäinen pullottaja"
+        },
+        "brand": {
+          "description": "Kaupallinen merkki"
+        },
+        "expression": {
+          "description": "Edustus / pullotus"
+        },
+        "country": {
+          "description": "Maa"
+        },
+        "region": {
+          "description": "Alue"
+        },
+        "whisky_type": {
+          "description": "Viskin tyyppi"
+        },
+        "age": {
+          "description": "Ikä"
+        },
+        "abv": {
+          "description": "Alkoholipitoisuus tilavuusprosentteina"
+        },
+        "cask_type": {
+          "description": "Tynnyrityyppi"
+        },
+        "finish": {
+          "description": "Viimeistely"
+        },
+        "tasting_notes": {
+          "description": "Maistelumerkinnät"
+        },
+        "price": {
+          "description": "Ostohinta"
+        },
+        "current_value": {
+          "description": "Nykyinen arvioitu arvo"
+        },
+        "current_value_source": {
+          "description": "Markkina-arvon lähde (esim. \"whisky.de\")"
+        },
+        "current_value_date": {
+          "description": "Hintatutkimuksen päivämäärä (VVVV-KK-PP) — vaaditaan, kun current_value on asetettu"
+        },
+        "label_image_discarded": {
+          "description": "Käyttäjän hylkäämä etikettikuva (true) — automaattinen/eräajo-tutkimus ei saa täyttää sitä uudelleen; vain nimenomainen muokkaus tekee sen"
+        },
+        "label_image_url": {
+          "description": "Etikettikuvan URL (tyhjä merkkijono tyhjentää sen)"
+        },
+        "image_url": {
+          "description": "Kuvan URL"
+        },
+        "favorite": {
+          "description": "Suosikki"
+        },
+        "rating": {
+          "description": "Henkilökohtainen arvio /5"
+        }
+      }
+    },
+    "remove_whisky": {
+      "name": "Poista viski",
+      "description": "Poistaa viskitietueen ja KAIKKI sen pullot kokoelmasta.",
+      "fields": {
+        "whisky_id": {
+          "description": "Viskin tunniste"
+        }
+      }
+    },
+    "add_slot": {
+      "name": "Lisää pullo",
+      "description": "Lisää toisen fyysisen pullon olemassa olevaan viskiin.",
+      "fields": {
+        "whisky_id": {
+          "description": "Viskin tunniste"
+        },
+        "rack_id": {
+          "description": "Hyllyn tunniste"
+        },
+        "slot": {
+          "description": "Paikan numero"
+        },
+        "comment": {
+          "description": "Vapaa kommentti tälle pullolle"
+        },
+        "size": {
+          "description": "Pullon koko"
+        }
+      }
+    },
+    "update_slot": {
+      "name": "Muokkaa pulloa",
+      "description": "Muuttaa fyysisen pullon koon tai kommentin.",
+      "fields": {
+        "whisky_id": {
+          "description": "Viskin tunniste"
+        },
+        "slot_idx": {
+          "description": "Pullon indeksi säilytyspaikkojen luettelossa"
+        },
+        "size": {
+          "description": "Pullon koko"
+        },
+        "comment": {
+          "description": "Vapaa kommentti"
+        }
+      }
+    },
+    "move_slot": {
+      "name": "Siirrä pullo",
+      "description": "Siirtää fyysisen pullon toiseen hyllyyn/paikkaan.",
+      "fields": {
+        "whisky_id": {
+          "description": "Viskin tunniste"
+        },
+        "slot_idx": {
+          "description": "Siirrettävän pullon indeksi"
+        },
+        "rack_id": {
+          "description": "Kohdehyllyn tunniste"
+        },
+        "slot": {
+          "description": "Kohdepaikan numero"
+        }
+      }
+    },
+    "remove_slot": {
+      "name": "Poista pullo",
+      "description": "Poistaa YHDEN pullon muuttamatta sen tilaa (ei kulutuspalvelu — käytä open_bottle/finish_bottle siihen). Viski poistetaan automaattisesti sen mukana, jos tämä oli sen viimeinen pullo.",
+      "fields": {
+        "whisky_id": {
+          "description": "Viskin tunniste"
+        },
+        "slot_idx": {
+          "description": "Poistettavan pullon indeksi"
+        }
+      }
+    },
+    "open_bottle": {
+      "name": "Avaa pullo",
+      "description": "Merkitsee pullon avatuksi (sinetöity → avattu). Laukaisee tapahtuman whiskydb_bottle_opened.",
+      "fields": {
+        "whisky_id": {
+          "description": "Viskin tunniste"
+        },
+        "slot_idx": {
+          "description": "Pullon indeksi (oletus 0)"
+        },
+        "opened_date": {
+          "description": "Avauspäivä (VVVV-KK-PP, oletus tänään)"
+        }
+      }
+    },
+    "finish_bottle": {
+      "name": "Merkitse pullo loppuneeksi",
+      "description": "Merkitsee pullon loppuneeksi (avattu → loppunut). Säilytyspaikkaa EI poisteta: tietue pysyy näkyvissä historiansa kanssa. Laukaisee tapahtuman whiskydb_bottle_finished.",
+      "fields": {
+        "whisky_id": {
+          "description": "Viskin tunniste"
+        },
+        "slot_idx": {
+          "description": "Pullon indeksi (oletus 0)"
+        },
+        "finished_date": {
+          "description": "Päättymispäivä (VVVV-KK-PP, oletus tänään)"
+        },
+        "rating": {
+          "description": "Henkilökohtainen arvio /5 tälle viskille"
+        },
+        "comment": {
+          "description": "Maistelukommentti tälle pullolle"
+        }
+      }
+    },
+    "update_remaining": {
+      "name": "Päivitä täyttöaste",
+      "description": "Päivittää AVATUN pullon täyttöasteen (%) (manuaalinen seuranta, esim. punnitus tai visuaalinen arvio). Laukaisee tapahtuman whiskydb_bottle_low VAIN kun kynnys ylittyy ensimmäistä kertaa (ei joka kutsulla) ja sitä voi käyttää suoraan automaatiolaukaisijana.",
+      "fields": {
+        "whisky_id": {
+          "description": "Viskin tunniste"
+        },
+        "slot_idx": {
+          "description": "Pullon indeksi (oletus 0)"
+        },
+        "remaining_percent": {
+          "description": "Täyttöaste, 0–100"
+        },
+        "low_threshold": {
+          "description": "Kynnys, jonka alittuessa whiskydb_bottle_low laukeaa (oletus 20)"
+        }
+      }
+    },
+    "add_tasting": {
+      "name": "Lisää maistelu",
+      "description": "Lisää merkinnän maistelupäiväkirjaan (tasting_log). Maistelu on tapahtuma, ei omistus: sen voi yhdistää kokoelman viskiin (linked_whisky_id) tai se voi olla vapaa (näyte, baari, ystävän pullo — katso source). Ei vaikutusta kokoelman sensoreihin; näkyy kortin välilehdellä \"🥂 maistelut\". Laukaisee whiskydb_tasting_added.",
+      "fields": {
+        "name": {
+          "description": "Maistetun viskin nimi"
+        },
+        "distillery": {
+          "description": "Tislaamo"
+        },
+        "whisky_type": {
+          "description": "Tyyppi: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Muu"
+        },
+        "region": {
+          "description": "Alue"
+        },
+        "country": {
+          "description": "Maa"
+        },
+        "place": {
+          "description": "Maistelupaikka (esim. \"Marcin luona\", \"Bar Le Malt\")"
+        },
+        "tasted_date": {
+          "description": "Maistelupäivä (VVVV-KK-PP, oletus tänään)"
+        },
+        "rating": {
+          "description": "Henkilökohtainen arvio /5"
+        },
+        "comment": {
+          "description": "Maistelukommentti"
+        },
+        "wishlist": {
+          "description": "Uudelleenostoarvio (ei osa laatupisteitä): uudelleen, only_at_price, ei koskaan"
+        },
+        "wishlist_price": {
+          "description": "Hintaraja EUR — vain jos wishlist on only_at_price (\"vain kun hinta <= X\")"
+        },
+        "source": {
+          "description": "Mistä maisteltu viski oli peräisin: oma_pullo, näyte, baari, ystävä, festivaali, kauppa, muu"
+        },
+        "linked_whisky_id": {
+          "description": "Sen kokoelman viskin tunniste, johon tämä maistelu on yhdistetty (tyhjä = vapaa maistelu)"
+        },
+        "occasion": {
+          "description": "Tilaisuus (esim. syntymäpäivä, klubi-ilta)"
+        },
+        "company": {
+          "description": "Seura / maisteluryhmä"
+        },
+        "glass": {
+          "description": "Käytetty lasi (esim. Glencairn, tulppaanilasi)"
+        },
+        "water": {
+          "description": "Lisätty vesi (kyllä/ei)"
+        },
+        "opened_minutes": {
+          "description": "Kuinka kauan pullo oli ollut auki ennen maistelua (minuuttia)"
+        },
+        "score_nose": {
+          "description": "Tuoksun pisteet, 0–5 0,25 välein"
+        },
+        "score_taste": {
+          "description": "Maun pisteet, 0–5 0,25 välein"
+        },
+        "score_finish": {
+          "description": "Jälkimaun pisteet, 0–5 0,25 välein"
+        },
+        "score_complexity": {
+          "description": "Monimutkaisuuden/syvyyden pisteet, 0–5 0,25 välein"
+        },
+        "score_presentation": {
+          "description": "Esillepanon pisteet (pullo, etiketti, pakkaus), 0–5 0,25 välein"
+        },
+        "nose_notes": {
+          "description": "Omat tuoksun muistiinpanot"
+        },
+        "palate_notes": {
+          "description": "Omat makumuistiinpanot"
+        },
+        "finish_notes": {
+          "description": "Omat jälkimaun muistiinpanot"
+        },
+        "official_notes": {
+          "description": "Viralliset / ulkoiset maistelumerkinnät — piilossa kortissa kunnes ne nimenomaisesti paljastetaan (ensin sokkomaistelu)"
+        },
+        "official_rating": {
+          "description": "Virallinen / ulkoinen arvio (/5)"
+        },
+        "notes_revealed": {
+          "description": "Onko viralliset merkinnät paljastettu"
+        }
+      }
+    },
+    "update_tasting": {
+      "name": "Päivitä maistelu",
+      "description": "Päivittää olemassa olevan maistelupäiväkirjamerkinnän kentät (v2.3.0). Vain olemassa olevat avaimet muutetaan; osapisteet normalisoidaan ja painotettu kokonaispistemäärä (score_total/score_exact: maku 35 %, jälkimaku 25 %, tuoksu 20 %, monimutkaisuus 12 %, esillepano 8 %) lasketaan uudelleen. Laukaisee whiskydb_tasting_updated.",
+      "fields": {
+        "tasting_id": {
+          "description": "Maistelumerkinnän tunniste"
+        },
+        "name": {
+          "description": "Maistetun viskin nimi"
+        },
+        "distillery": {
+          "description": "Tislaamo"
+        },
+        "whisky_type": {
+          "description": "Tyyppi: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Muu"
+        },
+        "region": {
+          "description": "Alue"
+        },
+        "country": {
+          "description": "Maa"
+        },
+        "place": {
+          "description": "Maistelupaikka (esim. \"Marcin luona\", \"Bar Le Malt\")"
+        },
+        "tasted_date": {
+          "description": "Maistelupäivä (VVVV-KK-PP, oletus tänään)"
+        },
+        "rating": {
+          "description": "Henkilökohtainen arvio /5"
+        },
+        "comment": {
+          "description": "Maistelukommentti"
+        },
+        "wishlist": {
+          "description": "Uudelleenostoarvio (ei osa laatupisteitä): uudelleen, only_at_price, ei koskaan"
+        },
+        "wishlist_price": {
+          "description": "Hintaraja EUR — vain jos wishlist on only_at_price (\"vain kun hinta <= X\")"
+        },
+        "source": {
+          "description": "Mistä maisteltu viski oli peräisin: oma_pullo, näyte, baari, ystävä, festivaali, kauppa, muu"
+        },
+        "linked_whisky_id": {
+          "description": "Sen kokoelman viskin tunniste, johon tämä maistelu on yhdistetty (tyhjä = vapaa maistelu)"
+        },
+        "occasion": {
+          "description": "Tilaisuus (esim. syntymäpäivä, klubi-ilta)"
+        },
+        "company": {
+          "description": "Seura / maisteluryhmä"
+        },
+        "glass": {
+          "description": "Käytetty lasi (esim. Glencairn, tulppaanilasi)"
+        },
+        "water": {
+          "description": "Lisätty vesi (kyllä/ei)"
+        },
+        "opened_minutes": {
+          "description": "Kuinka kauan pullo oli ollut auki ennen maistelua (minuuttia)"
+        },
+        "score_nose": {
+          "description": "Tuoksun pisteet, 0–5 0,25 välein"
+        },
+        "score_taste": {
+          "description": "Maun pisteet, 0–5 0,25 välein"
+        },
+        "score_finish": {
+          "description": "Jälkimaun pisteet, 0–5 0,25 välein"
+        },
+        "score_complexity": {
+          "description": "Monimutkaisuuden/syvyyden pisteet, 0–5 0,25 välein"
+        },
+        "score_presentation": {
+          "description": "Esillepanon pisteet (pullo, etiketti, pakkaus), 0–5 0,25 välein"
+        },
+        "nose_notes": {
+          "description": "Omat tuoksun muistiinpanot"
+        },
+        "palate_notes": {
+          "description": "Omat makumuistiinpanot"
+        },
+        "finish_notes": {
+          "description": "Omat jälkimaun muistiinpanot"
+        },
+        "official_notes": {
+          "description": "Viralliset / ulkoiset maistelumerkinnät — piilossa kortissa kunnes ne nimenomaisesti paljastetaan (ensin sokkomaistelu)"
+        },
+        "official_rating": {
+          "description": "Virallinen / ulkoinen arvio (/5)"
+        },
+        "notes_revealed": {
+          "description": "Onko viralliset merkinnät paljastettu"
+        }
+      }
+    },
+    "remove_tasting": {
+      "name": "Poista maistelu (kokoelman ulkopuolella)",
+      "description": "Poistaa merkinnän maistelupäiväkirjasta.",
+      "fields": {
+        "tasting_id": {
+          "description": "Maistelumerkinnän tunniste"
+        }
+      }
+    },
+    "research_missing": {
+      "name": "Tutki markkina-arvo & etiketti (eräajo)",
+      "description": "v2.7.0 vaihe 2, käynnistetään manuaalisesti: jokaiselle viskille, jolta puuttuu markkina-arvon lähde tai etikettikuva, suoritetaan AI-tekstihaku (verkkohaku, kun käytössä asetuksissa) ja täytetään VAIN tyhjät kentät. Ostohintaa ei koskaan muuteta; ylläpidettyjä markkina-arvoja tai hylättyjä etikettejä ei koskaan ylikirjoiteta. Sarjassa, 2 s viive. Laukaisee whiskydb_research_done {done, skipped, failed}."
+    }
+  }
+}

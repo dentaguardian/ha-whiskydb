@@ -1,0 +1,744 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "WhiskyDB — Колекція",
+        "description": "Ласкаво просимо! Налаштуйте тут свою колекцію віскі.",
+        "data": {
+          "collection_name": "Назва колекції",
+          "ai_api_key": "API-ключ (необов'язково)",
+          "ai_base_url": "AI-ендпоінт (необов'язково)"
+        },
+        "data_description": {
+          "ai_api_key": "Безкоштовний ключ на console.mistral.ai (розділ «API Keys»). Без ключа: лише ручне введення, без розпізнавання етикеток.",
+          "ai_base_url": "За замовчуванням: https://api.mistral.ai/v1 (Mistral). Альтернативи: Ollama (http://localhost:11434/v1), LM Studio або OpenRouter."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "Неправильний формат — API-ключ не повинен містити пробілів і має бути не коротшим за 20 символів"
+    },
+    "abort": {
+      "already_configured": "WhiskyDB вже налаштовано."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Налаштування WhiskyDB",
+        "description": "Оновіть API-ключ або AI-ендпоінт.",
+        "data": {
+          "ai_api_key": "API-ключ",
+          "ai_base_url": "AI-ендпоінт",
+          "ai_web_search": "AI-вебпошук (ринкова ціна та етикетка) — Mistral тарифікує вебпошук окремо, наразі близько 30 $ за 1 000 пошуків.",
+          "base_currency": "Базова валюта (ISO-4217)",
+          "fx_rates": "Курси (валюта → коефіцієнт до базової валюти)"
+        },
+        "data_description": {
+          "ai_api_key": "Створіть новий ключ на console.mistral.ai. Залиште порожнім лише для ручного введення.",
+          "ai_base_url": "За замовчуванням: https://api.mistral.ai/v1 (Mistral). Для локальних моделей, наприклад, http://localhost:11434/v1 (Ollama).",
+          "ai_web_search": "Шукає актуальні роздрібні ціни та фото етикеток через вебпошук (лише Mistral; тарифікується окремо). За замовчуванням УВІМК на ендпоінті Mistral, ВИМК на локальних (Ollama/LM Studio).",
+          "base_currency": "Базова валюта колекції. Ринкові ціни в інших валютах перераховуються за таблицею курсів для сенсорів і статистики. За замовчуванням EUR.",
+          "fx_rates": "Ручна таблиця курсів, напр. {\"SEK\": 0.085, \"NOK\": 0.08}. Без live-FX-запитів; оновлюйте курси вручну."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "Неправильний формат — API-ключ не повинен містити пробілів і має бути не коротшим за 20 символів"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "whiskydb_total": {
+        "name": "WhiskyDB Усього пляшок"
+      },
+      "whiskydb_opened": {
+        "name": "WhiskyDB Відкриті"
+      },
+      "whiskydb_sealed": {
+        "name": "WhiskyDB Запечатані"
+      },
+      "whiskydb_finished": {
+        "name": "WhiskyDB Випиті"
+      },
+      "whiskydb_distilleries": {
+        "name": "WhiskyDB Винокурні"
+      },
+      "whiskydb_collection_value": {
+        "name": "WhiskyDB Вартість колекції"
+      },
+      "whiskydb_average_age": {
+        "name": "WhiskyDB Середній вік"
+      }
+    }
+  },
+  "services": {
+    "add_rack": {
+      "name": "Додати стелаж",
+      "description": "Додає стелаж для зберігання до колекції.",
+      "fields": {
+        "cellar_id": {
+          "description": "ID колекції (необов'язково, за замовчуванням перша)"
+        },
+        "name": {
+          "description": "Назва стелажа"
+        },
+        "columns": {
+          "description": "Кількість колонок"
+        },
+        "shelves": {
+          "description": "Кількість полиць"
+        },
+        "levels": {
+          "description": "Рівні ярусів (1–4)"
+        }
+      }
+    },
+    "update_rack": {
+      "name": "Редагувати стелаж",
+      "description": "Редагує наявний стелаж.",
+      "fields": {
+        "rack_id": {
+          "description": "ID стелажа"
+        },
+        "name": {
+          "description": "Нова назва"
+        },
+        "columns": {
+          "description": "Кількість колонок"
+        },
+        "shelves": {
+          "description": "Кількість полиць"
+        },
+        "levels": {
+          "description": "Рівні ярусів (1–4)"
+        }
+      }
+    },
+    "remove_rack": {
+      "name": "Видалити стелаж",
+      "description": "Видаляє стелаж. Пляшки на ньому втрачають місце зберігання, але залишаються в колекції.",
+      "fields": {
+        "rack_id": {
+          "description": "ID стелажа"
+        }
+      }
+    },
+    "add_cellar": {
+      "name": "Додати колекцію",
+      "description": "Створює нову порожню колекцію (шафу) в екземплярі.",
+      "fields": {
+        "name": {
+          "description": "Назва колекції"
+        }
+      }
+    },
+    "rename_cellar": {
+      "name": "Перейменувати колекцію",
+      "description": "Перейменовує колекцію (першу, якщо cellar_id не вказано).",
+      "fields": {
+        "cellar_id": {
+          "description": "ID колекції (необов'язково)"
+        },
+        "name": {
+          "description": "Нова назва"
+        }
+      }
+    },
+    "remove_cellar": {
+      "name": "Видалити колекцію",
+      "description": "Видаляє порожню колекцію (відхиляється, якщо в ній є стелажі або вона остання).",
+      "fields": {
+        "cellar_id": {
+          "description": "ID колекції"
+        }
+      }
+    },
+    "add_whisky": {
+      "name": "Додати віскі",
+      "description": "Додає запис про віскі до колекції, за бажанням із першим місцем зберігання.",
+      "fields": {
+        "name": {
+          "description": "Назва запису (наприклад, «Lagavulin 16 Years Old»)"
+        },
+        "rack_id": {
+          "description": "ID цільового стелажа (необов'язково — без стелажа створюється `quantity` пляшок без місця зберігання)"
+        },
+        "slot": {
+          "description": "Номер слота в стелажі (лише якщо вказано rack_id)"
+        },
+        "quantity": {
+          "description": "Кількість пляшок, що створюються, якщо rack_id не вказано (за замовчуванням 1)"
+        },
+        "initial_status": {
+          "description": "Початковий статус створюваних пляшок: запечатано, відкрито або випито (за замовчуванням запечатано)"
+        },
+        "distillery": {
+          "description": "Винокурня"
+        },
+        "bottler": {
+          "description": "Незалежний розливник (якщо відрізняється від винокурні)"
+        },
+        "brand": {
+          "description": "Комерційний бренд"
+        },
+        "expression": {
+          "description": "Вираз / розлив (наприклад, «16 Year Old»)"
+        },
+        "country": {
+          "description": "Країна"
+        },
+        "region": {
+          "description": "Регіон"
+        },
+        "distillery_location": {
+          "description": "Точне розташування винокурні"
+        },
+        "whisky_type": {
+          "description": "Тип: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Інше"
+        },
+        "age": {
+          "description": "Вік (років)"
+        },
+        "vintage": {
+          "description": "Рік дистиляції"
+        },
+        "bottling_year": {
+          "description": "Рік розливу"
+        },
+        "abv": {
+          "description": "Міцність (% об.)"
+        },
+        "volume_ml": {
+          "description": "Об'єм у мілілітрах"
+        },
+        "chill_filtered": {
+          "description": "Без холодної фільтрації = false"
+        },
+        "natural_colour": {
+          "description": "Натуральний колір (не підфарбовано) = true"
+        },
+        "peated": {
+          "description": "Торф'яний"
+        },
+        "peat_level": {
+          "description": "Рівень торфу (наприклад, легкий, середній, сильний)"
+        },
+        "ppm": {
+          "description": "Вміст фенолів у ppm (якщо відомо)"
+        },
+        "maturation": {
+          "description": "Опис дозрівання"
+        },
+        "cask_type": {
+          "description": "Тип бочки (наприклад, First Fill Bourbon, Oloroso, PX …)"
+        },
+        "cask_number": {
+          "description": "Номер бочки"
+        },
+        "finish": {
+          "description": "Фініш"
+        },
+        "maturation_years": {
+          "description": "Тривалість дозрівання в роках"
+        },
+        "batch": {
+          "description": "Номер партії"
+        },
+        "edition": {
+          "description": "Видання"
+        },
+        "bottle_number": {
+          "description": "Номер пляшки (лімітоване видання)"
+        },
+        "number_of_bottles": {
+          "description": "Загальна кількість випущених пляшок"
+        },
+        "limited_edition": {
+          "description": "Лімітоване видання"
+        },
+        "independent_bottler": {
+          "description": "Незалежний розлив (поза оригінальною винокурнею)"
+        },
+        "tasting_notes": {
+          "description": "Загальні нотатки про смак"
+        },
+        "nose_notes": {
+          "description": "Аромат"
+        },
+        "palate_notes": {
+          "description": "Смак"
+        },
+        "finish_notes": {
+          "description": "Фініш"
+        },
+        "whiskybase_id": {
+          "description": "Whiskybase ID (необов'язково, ніколи не запитується автоматично)"
+        },
+        "whiskybase_url": {
+          "description": "Посилання Whiskybase (необов'язково, ніколи не запитується автоматично)"
+        },
+        "image_url": {
+          "description": "URL фото"
+        },
+        "label_image_url": {
+          "description": "URL фото етикетки"
+        },
+        "label_image_discarded": {
+          "description": "Етикетка відхилена користувачем (true) — автоматичний/пакетний пошук НЕ повинен заповнювати її знову; лише явне редагування"
+        },
+        "price": {
+          "description": "Ціна покупки"
+        },
+        "current_value": {
+          "description": "Поточна оціночна вартість"
+        },
+        "current_value_source": {
+          "description": "Джерело ринкової ціни (наприклад, «whisky.de»)"
+        },
+        "current_value_date": {
+          "description": "Дата дослідження ціни (РРРР-ММ-ДД) — обов'язково, якщо задано current_value"
+        },
+        "currency": {
+          "description": "Валюта (за замовчуванням EUR)"
+        },
+        "purchase_date": {
+          "description": "Дата покупки (РРРР-ММ-ДД)"
+        },
+        "purchase_location": {
+          "description": "Місце покупки"
+        },
+        "storage_location": {
+          "description": "Місце зберігання текстом (додатково до слота стелажа)"
+        },
+        "notes": {
+          "description": "Особисті нотатки"
+        },
+        "favorite": {
+          "description": "Обране"
+        },
+        "rating": {
+          "description": "Особиста оцінка /5"
+        },
+        "barcode": {
+          "description": "Штрихкод"
+        },
+        "external_id": {
+          "description": "Зовнішній ID (інша база)"
+        },
+        "external_url": {
+          "description": "Зовнішнє посилання"
+        }
+      }
+    },
+    "update_whisky": {
+      "name": "Редагувати віскі",
+      "description": "Редагує дані наявного запису про віскі (ті самі поля, що в add_whisky, без слота зберігання).",
+      "fields": {
+        "whisky_id": {
+          "description": "ID віскі"
+        },
+        "name": {
+          "description": "Нова назва"
+        },
+        "distillery": {
+          "description": "Винокурня"
+        },
+        "bottler": {
+          "description": "Незалежний розливник"
+        },
+        "brand": {
+          "description": "Комерційний бренд"
+        },
+        "expression": {
+          "description": "Вираз / розлив"
+        },
+        "country": {
+          "description": "Країна"
+        },
+        "region": {
+          "description": "Регіон"
+        },
+        "whisky_type": {
+          "description": "Тип віскі"
+        },
+        "age": {
+          "description": "Вік"
+        },
+        "abv": {
+          "description": "Міцність в об'ємних відсотках"
+        },
+        "cask_type": {
+          "description": "Тип бочки"
+        },
+        "finish": {
+          "description": "Фініш"
+        },
+        "tasting_notes": {
+          "description": "Нотатки про смак"
+        },
+        "price": {
+          "description": "Ціна покупки"
+        },
+        "current_value": {
+          "description": "Поточна оціночна вартість"
+        },
+        "current_value_source": {
+          "description": "Джерело ринкової ціни (наприклад, «whisky.de»)"
+        },
+        "current_value_date": {
+          "description": "Дата дослідження ціни (РРРР-ММ-ДД) — обов'язково, якщо задано current_value"
+        },
+        "label_image_discarded": {
+          "description": "Етикетка відхилена користувачем (true) — автоматичний/пакетний пошук НЕ повинен заповнювати її знову; лише явне редагування"
+        },
+        "label_image_url": {
+          "description": "URL фото етикетки (порожній рядок очищає)"
+        },
+        "image_url": {
+          "description": "URL фото"
+        },
+        "favorite": {
+          "description": "Обране"
+        },
+        "rating": {
+          "description": "Особиста оцінка /5"
+        }
+      }
+    },
+    "remove_whisky": {
+      "name": "Видалити віскі",
+      "description": "Видаляє запис про віскі та ВСІ його пляшки з колекції.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID віскі"
+        }
+      }
+    },
+    "add_slot": {
+      "name": "Додати пляшку",
+      "description": "Додає ще одну фізичну пляшку до наявного віскі.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID віскі"
+        },
+        "rack_id": {
+          "description": "ID стелажа"
+        },
+        "slot": {
+          "description": "Номер слота"
+        },
+        "comment": {
+          "description": "Довільний коментар до цієї пляшки"
+        },
+        "size": {
+          "description": "Формат пляшки"
+        }
+      }
+    },
+    "update_slot": {
+      "name": "Редагувати пляшку",
+      "description": "Змінює формат або коментар фізичної пляшки.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID віскі"
+        },
+        "slot_idx": {
+          "description": "Індекс пляшки у списку слотів зберігання"
+        },
+        "size": {
+          "description": "Формат пляшки"
+        },
+        "comment": {
+          "description": "Довільний коментар"
+        }
+      }
+    },
+    "move_slot": {
+      "name": "Перемістити пляшку",
+      "description": "Переміщує фізичну пляшку на інший стелаж/слот.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID віскі"
+        },
+        "slot_idx": {
+          "description": "Індекс пляшки для переміщення"
+        },
+        "rack_id": {
+          "description": "ID цільового стелажа"
+        },
+        "slot": {
+          "description": "Номер цільового слота"
+        }
+      }
+    },
+    "remove_slot": {
+      "name": "Видалити пляшку",
+      "description": "Видаляє ОДНУ пляшку без зміни її статусу (це не сервіс споживання — використовуйте open_bottle/finish_bottle). Якщо це була остання пляшка, віскі видаляється разом із нею автоматично.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID віскі"
+        },
+        "slot_idx": {
+          "description": "Індекс пляшки для видалення"
+        }
+      }
+    },
+    "open_bottle": {
+      "name": "Відкрити пляшку",
+      "description": "Позначає пляшку як відкриту (запечатано → відкрито). Викликає подію whiskydb_bottle_opened.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID віскі"
+        },
+        "slot_idx": {
+          "description": "Індекс пляшки (за замовчуванням 0)"
+        },
+        "opened_date": {
+          "description": "Дата відкриття (РРРР-ММ-ДД, за замовчуванням сьогодні)"
+        }
+      }
+    },
+    "finish_bottle": {
+      "name": "Допити пляшку",
+      "description": "Позначає пляшку як випиту (відкрито → випито). Слот зберігання НЕ видаляється: запис залишається доступним з історією. Викликає подію whiskydb_bottle_finished.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID віскі"
+        },
+        "slot_idx": {
+          "description": "Індекс пляшки (за замовчуванням 0)"
+        },
+        "finished_date": {
+          "description": "Дата завершення (РРРР-ММ-ДД, за замовчуванням сьогодні)"
+        },
+        "rating": {
+          "description": "Особиста оцінка /5 для цього віскі"
+        },
+        "comment": {
+          "description": "Коментар про смак до цієї пляшки"
+        }
+      }
+    },
+    "update_remaining": {
+      "name": "Оновити рівень наповнення",
+      "description": "Оновлює рівень наповнення (%) ВІДКРИТОЇ пляшки (ручний облік, наприклад, зважування або візуальна оцінка). Викликає подію whiskydb_bottle_low ЛИШЕ при першому перевищенні порога (не при кожному виклику) і може використовуватися безпосередньо як тригер автоматизації.",
+      "fields": {
+        "whisky_id": {
+          "description": "ID віскі"
+        },
+        "slot_idx": {
+          "description": "Індекс пляшки (за замовчуванням 0)"
+        },
+        "remaining_percent": {
+          "description": "Рівень наповнення, 0–100"
+        },
+        "low_threshold": {
+          "description": "Поріг, нижче якого спрацьовує whiskydb_bottle_low (за замовчуванням 20)"
+        }
+      }
+    },
+    "add_tasting": {
+      "name": "Додати дегустацію",
+      "description": "Додає запис до щоденника дегустацій (tasting_log). Дегустація — це подія, а не володіння: її можна пов'язати з віскі з колекції (linked_whisky_id) або залишити вільною (зразок, бар, пляшка друга — див. source). Не впливає на сенсори колекції; показується у вкладці «🥂 дегустації» картки. Викликає whiskydb_tasting_added.",
+      "fields": {
+        "name": {
+          "description": "Назва продегустованого віскі"
+        },
+        "distillery": {
+          "description": "Винокурня"
+        },
+        "whisky_type": {
+          "description": "Тип: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Інше"
+        },
+        "region": {
+          "description": "Регіон"
+        },
+        "country": {
+          "description": "Країна"
+        },
+        "place": {
+          "description": "Місце дегустації (наприклад, «У Марка», «Le Malt bar»)"
+        },
+        "tasted_date": {
+          "description": "Дата дегустації (РРРР-ММ-ДД, за замовчуванням сьогодні)"
+        },
+        "rating": {
+          "description": "Особиста оцінка /5"
+        },
+        "comment": {
+          "description": "Коментар до дегустації"
+        },
+        "wishlist": {
+          "description": "Рішення про повторну покупку (не входить до оцінки якості): знову, only_at_price, ніколи"
+        },
+        "wishlist_price": {
+          "description": "Ліміт ціни в EUR — актуальний лише коли wishlist = only_at_price («лише за ціною <= X»)"
+        },
+        "source": {
+          "description": "Звідки віскі на дегустації: своя_пляшка, зразок, бар, друг, фестиваль, крамниця, інше"
+        },
+        "linked_whisky_id": {
+          "description": "ID віскі з колекції, з яким пов'язана ця дегустація (порожньо = вільна дегустація)"
+        },
+        "occasion": {
+          "description": "Привід (наприклад, день народження, клубний вечір)"
+        },
+        "company": {
+          "description": "Компанія / дегустаційна група"
+        },
+        "glass": {
+          "description": "Використаний келих (наприклад, Glencairn, тюльпан)"
+        },
+        "water": {
+          "description": "Додано воду (так/ні)"
+        },
+        "opened_minutes": {
+          "description": "Скільки хвилин пляшка була відкрита до дегустації"
+        },
+        "score_nose": {
+          "description": "Оцінка аромату, 0–5 з кроком 0,25"
+        },
+        "score_taste": {
+          "description": "Оцінка смаку, 0–5 з кроком 0,25"
+        },
+        "score_finish": {
+          "description": "Оцінка фінішу, 0–5 з кроком 0,25"
+        },
+        "score_complexity": {
+          "description": "Оцінка складності/глибини, 0–5 з кроком 0,25"
+        },
+        "score_presentation": {
+          "description": "Оцінка оформлення (пляшка, етикетка, пакування), 0–5 з кроком 0,25"
+        },
+        "nose_notes": {
+          "description": "Власні нотатки про аромат"
+        },
+        "palate_notes": {
+          "description": "Власні нотатки про смак"
+        },
+        "finish_notes": {
+          "description": "Власні нотатки про фініш"
+        },
+        "official_notes": {
+          "description": "Офіційні / зовнішні нотатки про дегустацію — приховані в картці до явного розкриття (спочатку сліпа дегустація)"
+        },
+        "official_rating": {
+          "description": "Офіційна / зовнішня оцінка (/5)"
+        },
+        "notes_revealed": {
+          "description": "Чи розкрито офіційні нотатки"
+        }
+      }
+    },
+    "update_tasting": {
+      "name": "Оновити дегустацію",
+      "description": "Оновлює поля наявного запису в щоденнику дегустацій (v2.3.0). Змінюються лише передані ключі; субоцінки нормалізуються заново, а зважена сума (score_total/score_exact: смак 35 %, фініш 25 %, аромат 20 %, складність 12 %, оформлення 8 %) перераховується. Викликає whiskydb_tasting_updated.",
+      "fields": {
+        "tasting_id": {
+          "description": "ID запису дегустації"
+        },
+        "name": {
+          "description": "Назва продегустованого віскі"
+        },
+        "distillery": {
+          "description": "Винокурня"
+        },
+        "whisky_type": {
+          "description": "Тип: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Інше"
+        },
+        "region": {
+          "description": "Регіон"
+        },
+        "country": {
+          "description": "Країна"
+        },
+        "place": {
+          "description": "Місце дегустації (наприклад, «У Марка», «Le Malt bar»)"
+        },
+        "tasted_date": {
+          "description": "Дата дегустації (РРРР-ММ-ДД, за замовчуванням сьогодні)"
+        },
+        "rating": {
+          "description": "Особиста оцінка /5"
+        },
+        "comment": {
+          "description": "Коментар до дегустації"
+        },
+        "wishlist": {
+          "description": "Рішення про повторну покупку (не входить до оцінки якості): знову, only_at_price, ніколи"
+        },
+        "wishlist_price": {
+          "description": "Ліміт ціни в EUR — актуальний лише коли wishlist = only_at_price («лише за ціною <= X»)"
+        },
+        "source": {
+          "description": "Звідки віскі на дегустації: своя_пляшка, зразок, бар, друг, фестиваль, крамниця, інше"
+        },
+        "linked_whisky_id": {
+          "description": "ID віскі з колекції, з яким пов'язана ця дегустація (порожньо = вільна дегустація)"
+        },
+        "occasion": {
+          "description": "Привід (наприклад, день народження, клубний вечір)"
+        },
+        "company": {
+          "description": "Компанія / дегустаційна група"
+        },
+        "glass": {
+          "description": "Використаний келих (наприклад, Glencairn, тюльпан)"
+        },
+        "water": {
+          "description": "Додано воду (так/ні)"
+        },
+        "opened_minutes": {
+          "description": "Скільки хвилин пляшка була відкрита до дегустації"
+        },
+        "score_nose": {
+          "description": "Оцінка аромату, 0–5 з кроком 0,25"
+        },
+        "score_taste": {
+          "description": "Оцінка смаку, 0–5 з кроком 0,25"
+        },
+        "score_finish": {
+          "description": "Оцінка фінішу, 0–5 з кроком 0,25"
+        },
+        "score_complexity": {
+          "description": "Оцінка складності/глибини, 0–5 з кроком 0,25"
+        },
+        "score_presentation": {
+          "description": "Оцінка оформлення (пляшка, етикетка, пакування), 0–5 з кроком 0,25"
+        },
+        "nose_notes": {
+          "description": "Власні нотатки про аромат"
+        },
+        "palate_notes": {
+          "description": "Власні нотатки про смак"
+        },
+        "finish_notes": {
+          "description": "Власні нотатки про фініш"
+        },
+        "official_notes": {
+          "description": "Офіційні / зовнішні нотатки про дегустацію — приховані в картці до явного розкриття (спочатку сліпа дегустація)"
+        },
+        "official_rating": {
+          "description": "Офіційна / зовнішня оцінка (/5)"
+        },
+        "notes_revealed": {
+          "description": "Чи розкрито офіційні нотатки"
+        }
+      }
+    },
+    "remove_tasting": {
+      "name": "Видалити дегустацію (поза колекцією)",
+      "description": "Видаляє запис із щоденника дегустацій.",
+      "fields": {
+        "tasting_id": {
+          "description": "ID запису дегустації"
+        }
+      }
+    },
+    "research_missing": {
+      "name": "Дослідити ринкову ціну та етикетку (пакетно)",
+      "description": "v2.7.0 Етап 2, запускається вручну: для кожного віскі без джерела ринкової ціни або зображення етикетки виконується текстовий пошук ШІ (вебпошук, якщо увімкнено в налаштуваннях) і заповнюються ЛИШЕ порожні поля. Ціна покупки ніколи не змінюється; підтримувані ринкові ціни та відхилені етикетки ніколи не перезаписуються. Послідовно, затримка 2 с. Викликає whiskydb_research_done {done, skipped, failed}."
+    }
+  }
+}

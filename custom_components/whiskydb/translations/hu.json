@@ -1,0 +1,744 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "WhiskyDB — Gyűjtemény",
+        "description": "Üdvözöljük! Itt állíthatja be whisky-gyűjteményét.",
+        "data": {
+          "collection_name": "Gyűjtemény neve",
+          "ai_api_key": "API-kulcs (opcionális)",
+          "ai_base_url": "AI végpont (opcionális)"
+        },
+        "data_description": {
+          "ai_api_key": "Ingyenes kulcs a console.mistral.ai oldalon („API Keys” szakasz). Kulcs nélkül: csak kézi bevitel, címkefelismerés nélkül.",
+          "ai_base_url": "Alapértelmezett: https://api.mistral.ai/v1 (Mistral). Alternatívák: Ollama (http://localhost:11434/v1), LM Studio vagy OpenRouter."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "Érvénytelen formátum — az API-kulcs nem tartalmazhat szóközt, és legalább 20 karakter hosszúnak kell lennie"
+    },
+    "abort": {
+      "already_configured": "A WhiskyDB már be van állítva."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "WhiskyDB beállítások",
+        "description": "Frissítse az API-kulcsot vagy az AI végpontot.",
+        "data": {
+          "ai_api_key": "API-kulcs",
+          "ai_base_url": "AI végpont",
+          "ai_web_search": "AI webes keresés (piaci érték és címke) — a Mistral a webes kereséseket külön számítja fel, jelenleg kb. 30 USD / 1000 keresés.",
+          "base_currency": "Alap pénznem (ISO-4217)",
+          "fx_rates": "Árfolyamok (pénznem → szorzó az alap pénznemhez)"
+        },
+        "data_description": {
+          "ai_api_key": "Hozzon létre új kulcsot a console.mistral.ai oldalon. Hagyja üresen, ha csak kézi bevitelt használ.",
+          "ai_base_url": "Alapértelmezett: https://api.mistral.ai/v1 (Mistral). Helyi modellekhez pl. http://localhost:11434/v1 (Ollama).",
+          "ai_web_search": "Webes kereséssel aktuális kiskereskedelmi árakat és termékcímke-fotókat keres (csak Mistral; a Mistral külön számítja fel). Alapértelmezetten BE a Mistral végpontnál, KI helyi végpontoknál (Ollama/LM Studio).",
+          "base_currency": "A gyűjtemény alap pénzneme. A más pénznemben lévő piaci értékeket a szenzorok és statisztikák számára az árfolyamtáblázat alakítja át. Alapértelmezés: EUR.",
+          "fx_rates": "Kézi árfolyamtábla, pl. {\"SEK\": 0.085, \"NOK\": 0.08}. Nincs élő FX-lekérés; az árfolyamokat kézzel frissítse."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "Érvénytelen formátum — az API-kulcs nem tartalmazhat szóközt, és legalább 20 karakter hosszúnak kell lennie"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "whiskydb_total": {
+        "name": "WhiskyDB Összes palack"
+      },
+      "whiskydb_opened": {
+        "name": "WhiskyDB Kinyitott"
+      },
+      "whiskydb_sealed": {
+        "name": "WhiskyDB Lezárt"
+      },
+      "whiskydb_finished": {
+        "name": "WhiskyDB Elfogyott"
+      },
+      "whiskydb_distilleries": {
+        "name": "WhiskyDB lepárlók"
+      },
+      "whiskydb_collection_value": {
+        "name": "WhiskyDB Gyűjtemény értéke"
+      },
+      "whiskydb_average_age": {
+        "name": "WhiskyDB Átlagos kor"
+      }
+    }
+  },
+  "services": {
+    "add_rack": {
+      "name": "Polc hozzáadása",
+      "description": "Tárolópolcot ad egy gyűjteményhez.",
+      "fields": {
+        "cellar_id": {
+          "description": "A gyűjtemény azonosítója (opcionális, alapértelmezés az első)"
+        },
+        "name": {
+          "description": "Polc neve"
+        },
+        "columns": {
+          "description": "Oszlopok száma"
+        },
+        "shelves": {
+          "description": "Polcok száma"
+        },
+        "levels": {
+          "description": "Egymásra rakott szintek (1–4)"
+        }
+      }
+    },
+    "update_rack": {
+      "name": "Polc szerkesztése",
+      "description": "Módosít egy meglévő polcot.",
+      "fields": {
+        "rack_id": {
+          "description": "Polc azonosító"
+        },
+        "name": {
+          "description": "Új név"
+        },
+        "columns": {
+          "description": "Oszlopok száma"
+        },
+        "shelves": {
+          "description": "Polcok száma"
+        },
+        "levels": {
+          "description": "Egymásra rakott szintek (1–4)"
+        }
+      }
+    },
+    "remove_rack": {
+      "name": "Polc törlése",
+      "description": "Törli a polcot. A benne lévő palackok elveszítik tárolási helyüket, de a gyűjteményben maradnak.",
+      "fields": {
+        "rack_id": {
+          "description": "Polc azonosító"
+        }
+      }
+    },
+    "add_cellar": {
+      "name": "Gyűjtemény hozzáadása",
+      "description": "Új, üres gyűjteményt (szekrényt) hoz létre a példányban.",
+      "fields": {
+        "name": {
+          "description": "Gyűjtemény neve"
+        }
+      }
+    },
+    "rename_cellar": {
+      "name": "Gyűjtemény átnevezése",
+      "description": "Átnevezi a gyűjteményt (az elsőt, ha a cellar_id nincs megadva).",
+      "fields": {
+        "cellar_id": {
+          "description": "A gyűjtemény azonosítója (opcionális)"
+        },
+        "name": {
+          "description": "Új név"
+        }
+      }
+    },
+    "remove_cellar": {
+      "name": "Gyűjtemény törlése",
+      "description": "Törli az üres gyűjteményt (elutasítva, ha polcokat tartalmaz, vagy az utolsó).",
+      "fields": {
+        "cellar_id": {
+          "description": "A gyűjtemény azonosítója"
+        }
+      }
+    },
+    "add_whisky": {
+      "name": "Whisky hozzáadása",
+      "description": "Whisky-bejegyzést ad a gyűjteményhez, opcionálisan az első tárolóhellyel.",
+      "fields": {
+        "name": {
+          "description": "Bejegyzés neve (pl. „Lagavulin 16 Years Old”)"
+        },
+        "rack_id": {
+          "description": "A célpolc azonosítója (opcionális — polc nélkül `quantity` palack jön létre tárolóhely nélkül)"
+        },
+        "slot": {
+          "description": "Hely száma a polcon (csak ha rack_id meg van adva)"
+        },
+        "quantity": {
+          "description": "Létrehozandó palackok száma rack_id nélkül (alapértelmezés 1)"
+        },
+        "initial_status": {
+          "description": "A létrehozott palackok kezdőállapota: lezárt, kinyitott vagy elfogyott (alapértelmezés: lezárt)"
+        },
+        "distillery": {
+          "description": "Lepárló"
+        },
+        "bottler": {
+          "description": "Független palackozó (ha eltér a lepárlótól)"
+        },
+        "brand": {
+          "description": "Kereskedelmi márka"
+        },
+        "expression": {
+          "description": "Kifejezés / palackozás (pl. „16 Year Old”)"
+        },
+        "country": {
+          "description": "Ország"
+        },
+        "region": {
+          "description": "Régió"
+        },
+        "distillery_location": {
+          "description": "A lepárló pontos helye"
+        },
+        "whisky_type": {
+          "description": "Típus: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Egyéb"
+        },
+        "age": {
+          "description": "Kor (év)"
+        },
+        "vintage": {
+          "description": "Lepárlás éve"
+        },
+        "bottling_year": {
+          "description": "Palackozás éve"
+        },
+        "abv": {
+          "description": "Alkoholtartalom (% térf.)"
+        },
+        "volume_ml": {
+          "description": "Térfogat milliliterben"
+        },
+        "chill_filtered": {
+          "description": "Nem hidegen szűrt = false"
+        },
+        "natural_colour": {
+          "description": "Természetes szín (színezetlen) = true"
+        },
+        "peated": {
+          "description": "Tőzeges"
+        },
+        "peat_level": {
+          "description": "Tőzegszint (pl. enyhe, közepes, erős)"
+        },
+        "ppm": {
+          "description": "Fenoltartalom ppm-ben (ha ismert)"
+        },
+        "maturation": {
+          "description": "Az érlelés összefoglalója"
+        },
+        "cask_type": {
+          "description": "Hordó típusa (pl. First Fill Bourbon, Oloroso, PX …)"
+        },
+        "cask_number": {
+          "description": "Hordó száma"
+        },
+        "finish": {
+          "description": "Finish"
+        },
+        "maturation_years": {
+          "description": "Érlelési idő években"
+        },
+        "batch": {
+          "description": "Tétel száma"
+        },
+        "edition": {
+          "description": "Kiadás"
+        },
+        "bottle_number": {
+          "description": "Palack száma (limitált kiadás)"
+        },
+        "number_of_bottles": {
+          "description": "Előállított palackok teljes száma"
+        },
+        "limited_edition": {
+          "description": "Limitált kiadás"
+        },
+        "independent_bottler": {
+          "description": "Független palackozás (az eredeti lepárlón kívül)"
+        },
+        "tasting_notes": {
+          "description": "Általános kóstolási jegyzetek"
+        },
+        "nose_notes": {
+          "description": "Illat"
+        },
+        "palate_notes": {
+          "description": "Íz"
+        },
+        "finish_notes": {
+          "description": "Finish"
+        },
+        "whiskybase_id": {
+          "description": "Whiskybase azonosító (opcionális, soha nem kérdezzük le automatikusan)"
+        },
+        "whiskybase_url": {
+          "description": "Whiskybase hivatkozás (opcionális, soha nem kérdezzük le automatikusan)"
+        },
+        "image_url": {
+          "description": "Fotó URL"
+        },
+        "label_image_url": {
+          "description": "Címkefotó URL"
+        },
+        "label_image_discarded": {
+          "description": "A felhasználó által elvetett címkekép (true) — az automatikus/kötegelt kutatás NE töltse újra; csak explicit szerkesztés"
+        },
+        "price": {
+          "description": "Vételár"
+        },
+        "current_value": {
+          "description": "Jelenlegi becsült érték"
+        },
+        "current_value_source": {
+          "description": "A piaci érték forrása (pl. „whisky.de”)"
+        },
+        "current_value_date": {
+          "description": "Az árkutatás dátuma (ÉÉÉÉ-HH-NN) — kötelező, ha current_value be van állítva"
+        },
+        "currency": {
+          "description": "Pénznem (alapértelmezés EUR)"
+        },
+        "purchase_date": {
+          "description": "Vásárlás dátuma (ÉÉÉÉ-HH-NN)"
+        },
+        "purchase_location": {
+          "description": "Vásárlás helye"
+        },
+        "storage_location": {
+          "description": "Szabad szöveges tárolási hely (a polchelyen kívül)"
+        },
+        "notes": {
+          "description": "Személyes jegyzetek"
+        },
+        "favorite": {
+          "description": "Kedvenc"
+        },
+        "rating": {
+          "description": "Személyes értékelés /5"
+        },
+        "barcode": {
+          "description": "Vonalkód"
+        },
+        "external_id": {
+          "description": "Külső azonosító (más adatbázis)"
+        },
+        "external_url": {
+          "description": "Külső hivatkozás"
+        }
+      }
+    },
+    "update_whisky": {
+      "name": "Whisky szerkesztése",
+      "description": "Módosítja egy meglévő whisky-bejegyzés adatait (ugyanazok a mezők, mint az add_whisky, tárolóhely nélkül).",
+      "fields": {
+        "whisky_id": {
+          "description": "Whisky azonosító"
+        },
+        "name": {
+          "description": "Új név"
+        },
+        "distillery": {
+          "description": "Lepárló"
+        },
+        "bottler": {
+          "description": "Független palackozó"
+        },
+        "brand": {
+          "description": "Kereskedelmi márka"
+        },
+        "expression": {
+          "description": "Kifejezés / palackozás"
+        },
+        "country": {
+          "description": "Ország"
+        },
+        "region": {
+          "description": "Régió"
+        },
+        "whisky_type": {
+          "description": "Whisky típusa"
+        },
+        "age": {
+          "description": "Kor"
+        },
+        "abv": {
+          "description": "Alkoholtartalom térfogatszázalékban"
+        },
+        "cask_type": {
+          "description": "Hordó típusa"
+        },
+        "finish": {
+          "description": "Finish"
+        },
+        "tasting_notes": {
+          "description": "Kóstolási jegyzetek"
+        },
+        "price": {
+          "description": "Vételár"
+        },
+        "current_value": {
+          "description": "Jelenlegi becsült érték"
+        },
+        "current_value_source": {
+          "description": "A piaci érték forrása (pl. „whisky.de”)"
+        },
+        "current_value_date": {
+          "description": "Az árkutatás dátuma (ÉÉÉÉ-HH-NN) — kötelező, ha current_value be van állítva"
+        },
+        "label_image_discarded": {
+          "description": "A felhasználó által elvetett címkekép (true) — az automatikus/kötegelt kutatás NE töltse újra; csak explicit szerkesztés"
+        },
+        "label_image_url": {
+          "description": "Címkefotó URL (üres karakterlánc törli)"
+        },
+        "image_url": {
+          "description": "Fotó URL"
+        },
+        "favorite": {
+          "description": "Kedvenc"
+        },
+        "rating": {
+          "description": "Személyes értékelés /5"
+        }
+      }
+    },
+    "remove_whisky": {
+      "name": "Whisky eltávolítása",
+      "description": "Eltávolít egy whisky-bejegyzést és MINDEN palackját a gyűjteményből.",
+      "fields": {
+        "whisky_id": {
+          "description": "Whisky azonosító"
+        }
+      }
+    },
+    "add_slot": {
+      "name": "Palack hozzáadása",
+      "description": "További fizikai palackot ad egy meglévő whiskyhez.",
+      "fields": {
+        "whisky_id": {
+          "description": "Whisky azonosító"
+        },
+        "rack_id": {
+          "description": "Polc azonosító"
+        },
+        "slot": {
+          "description": "Hely száma"
+        },
+        "comment": {
+          "description": "Szabad megjegyzés ehhez a palackhoz"
+        },
+        "size": {
+          "description": "Palack formátum"
+        }
+      }
+    },
+    "update_slot": {
+      "name": "Palack szerkesztése",
+      "description": "Módosítja egy fizikai palack formátumát vagy megjegyzését.",
+      "fields": {
+        "whisky_id": {
+          "description": "Whisky azonosító"
+        },
+        "slot_idx": {
+          "description": "A palack indexe a tárolóhelyek listájában"
+        },
+        "size": {
+          "description": "Palack formátum"
+        },
+        "comment": {
+          "description": "Szabad megjegyzés"
+        }
+      }
+    },
+    "move_slot": {
+      "name": "Palack áthelyezése",
+      "description": "Áthelyez egy fizikai palackot egy másik polcra/helyre.",
+      "fields": {
+        "whisky_id": {
+          "description": "Whisky azonosító"
+        },
+        "slot_idx": {
+          "description": "Az áthelyezendő palack indexe"
+        },
+        "rack_id": {
+          "description": "A célpolc azonosítója"
+        },
+        "slot": {
+          "description": "Célhely száma"
+        }
+      }
+    },
+    "remove_slot": {
+      "name": "Palack eltávolítása",
+      "description": "Eltávolít EGY palackot az állapotának megváltoztatása nélkül (nem fogyasztási szolgáltatás — erre az open_bottle/finish_bottle használható). Ha ez volt az utolsó palackja, a whisky automatikusan vele együtt törlődik.",
+      "fields": {
+        "whisky_id": {
+          "description": "Whisky azonosító"
+        },
+        "slot_idx": {
+          "description": "Az eltávolítandó palack indexe"
+        }
+      }
+    },
+    "open_bottle": {
+      "name": "Palack kinyitása",
+      "description": "Kinyitottként jelöli a palackot (lezárt → kinyitott). Kiváltja a whiskydb_bottle_opened eseményt.",
+      "fields": {
+        "whisky_id": {
+          "description": "Whisky azonosító"
+        },
+        "slot_idx": {
+          "description": "A palack indexe (alapértelmezés 0)"
+        },
+        "opened_date": {
+          "description": "Kinyitás dátuma (ÉÉÉÉ-HH-NN, alapértelmezés ma)"
+        }
+      }
+    },
+    "finish_bottle": {
+      "name": "Palack befejezése",
+      "description": "Befejezettként jelöli a palackot (kinyitott → befejezett). A tárolóhely NEM törlődik: a bejegyzés előzményeivel látható marad. Kiváltja a whiskydb_bottle_finished eseményt.",
+      "fields": {
+        "whisky_id": {
+          "description": "Whisky azonosító"
+        },
+        "slot_idx": {
+          "description": "A palack indexe (alapértelmezés 0)"
+        },
+        "finished_date": {
+          "description": "Befejezés dátuma (ÉÉÉÉ-HH-NN, alapértelmezés ma)"
+        },
+        "rating": {
+          "description": "Személyes értékelés /5 ehhez a whiskyhez"
+        },
+        "comment": {
+          "description": "Kóstolási megjegyzés ehhez a palackhoz"
+        }
+      }
+    },
+    "update_remaining": {
+      "name": "Töltöttségi szint frissítése",
+      "description": "Frissíti egy KINYITOTT palack töltöttségi szintjét (%) (kézi nyomon követés, pl. mérés vagy becslés). Csak akkor váltja ki a whiskydb_bottle_low eseményt, ha a küszöböt először lépi át (nem minden hívásnál), és közvetlenül automatizálási triggerként használható.",
+      "fields": {
+        "whisky_id": {
+          "description": "Whisky azonosító"
+        },
+        "slot_idx": {
+          "description": "A palack indexe (alapértelmezés 0)"
+        },
+        "remaining_percent": {
+          "description": "Töltöttségi szint, 0–100"
+        },
+        "low_threshold": {
+          "description": "Küszöb, amely alatt a whiskydb_bottle_low kiváltódik (alapértelmezés 20)"
+        }
+      }
+    },
+    "add_tasting": {
+      "name": "Kóstoló hozzáadása",
+      "description": "Bejegyzést ad a kóstolónaplóhoz (tasting_log). A kóstoló esemény, nem birtok: összekapcsolható egy gyűjteményi whiskyvel (linked_whisky_id), vagy szabadon állhat (minta, bár, barát palackja — lásd source). Nincs hatással a gyűjtemény szenzoraira; a kártya „🥂 kóstolók” fülén jelenik meg. Kiváltja a whiskydb_tasting_added eseményt.",
+      "fields": {
+        "name": {
+          "description": "A kóstolt whisky neve"
+        },
+        "distillery": {
+          "description": "Lepárló"
+        },
+        "whisky_type": {
+          "description": "Típus: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Egyéb"
+        },
+        "region": {
+          "description": "Régió"
+        },
+        "country": {
+          "description": "Ország"
+        },
+        "place": {
+          "description": "Kóstolás helye (pl. „Marcnál”, „Le Malt bár”)"
+        },
+        "tasted_date": {
+          "description": "Kóstolás dátuma (ÉÉÉÉ-HH-NN, alapértelmezés ma)"
+        },
+        "rating": {
+          "description": "Személyes értékelés /5"
+        },
+        "comment": {
+          "description": "Kóstolási megjegyzés"
+        },
+        "wishlist": {
+          "description": "Újravásárlási döntés (nem része a minőségi pontszámnak): újra, only_at_price, soha"
+        },
+        "wishlist_price": {
+          "description": "Árkorlát EUR-ban — csak akkor releváns, ha a wishlist only_at_price („csak X ár alatt”)"
+        },
+        "source": {
+          "description": "Honnan származott a kóstolt whisky: saját_palack, minta, bár, barát, fesztivál, bolt, egyéb"
+        },
+        "linked_whisky_id": {
+          "description": "Annak a gyűjteményi whiskynak az azonosítója, amelyhez ez a kóstoló kapcsolódik (üres = szabad kóstoló)"
+        },
+        "occasion": {
+          "description": "Alkalom (pl. születésnap, klubest)"
+        },
+        "company": {
+          "description": "Társaság / kóstolócsoport"
+        },
+        "glass": {
+          "description": "Használt pohár (pl. Glencairn, tulipán)"
+        },
+        "water": {
+          "description": "Hozzáadott víz (igen/nem)"
+        },
+        "opened_minutes": {
+          "description": "Mennyi ideig volt nyitva a palack a kóstoló előtt (perc)"
+        },
+        "score_nose": {
+          "description": "Illat pontszám, 0–5, 0,25-ös lépésekben"
+        },
+        "score_taste": {
+          "description": "Íz pontszám, 0–5, 0,25-ös lépésekben"
+        },
+        "score_finish": {
+          "description": "Finish pontszám, 0–5, 0,25-ös lépésekben"
+        },
+        "score_complexity": {
+          "description": "Komplexitás/mélység pontszám, 0–5, 0,25-ös lépésekben"
+        },
+        "score_presentation": {
+          "description": "Megjelenés pontszám (palack, címke, csomagolás), 0–5, 0,25-ös lépésekben"
+        },
+        "nose_notes": {
+          "description": "Saját illatjegyzetek"
+        },
+        "palate_notes": {
+          "description": "Saját ízjegyzetek"
+        },
+        "finish_notes": {
+          "description": "Saját finish jegyzetek"
+        },
+        "official_notes": {
+          "description": "Hivatalos / külső kóstolási jegyzetek — a kártyán rejtve, amíg explicit módon fel nem fedik (először vak kóstoló)"
+        },
+        "official_rating": {
+          "description": "Hivatalos / külső értékelés (/5)"
+        },
+        "notes_revealed": {
+          "description": "Hogy a hivatalos jegyzetek fel lettek-e fedve"
+        }
+      }
+    },
+    "update_tasting": {
+      "name": "Kóstoló frissítése",
+      "description": "Frissíti egy meglévő kóstolónapló-bejegyzés mezőit (v2.3.0). Csak a jelen lévő kulcsok változnak; az almérlegek újranormalizálódnak, és a súlyozott összeg (score_total/score_exact: íz 35%, finish 25%, illat 20%, komplexitás 12%, megjelenés 8%) újraszámítódik. Kiváltja a whiskydb_tasting_updated eseményt.",
+      "fields": {
+        "tasting_id": {
+          "description": "A kóstolóbejegyzés azonosítója"
+        },
+        "name": {
+          "description": "A kóstolt whisky neve"
+        },
+        "distillery": {
+          "description": "Lepárló"
+        },
+        "whisky_type": {
+          "description": "Típus: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Egyéb"
+        },
+        "region": {
+          "description": "Régió"
+        },
+        "country": {
+          "description": "Ország"
+        },
+        "place": {
+          "description": "Kóstolás helye (pl. „Marcnál”, „Le Malt bár”)"
+        },
+        "tasted_date": {
+          "description": "Kóstolás dátuma (ÉÉÉÉ-HH-NN, alapértelmezés ma)"
+        },
+        "rating": {
+          "description": "Személyes értékelés /5"
+        },
+        "comment": {
+          "description": "Kóstolási megjegyzés"
+        },
+        "wishlist": {
+          "description": "Újravásárlási döntés (nem része a minőségi pontszámnak): újra, only_at_price, soha"
+        },
+        "wishlist_price": {
+          "description": "Árkorlát EUR-ban — csak akkor releváns, ha a wishlist only_at_price („csak X ár alatt”)"
+        },
+        "source": {
+          "description": "Honnan származott a kóstolt whisky: saját_palack, minta, bár, barát, fesztivál, bolt, egyéb"
+        },
+        "linked_whisky_id": {
+          "description": "Annak a gyűjteményi whiskynak az azonosítója, amelyhez ez a kóstoló kapcsolódik (üres = szabad kóstoló)"
+        },
+        "occasion": {
+          "description": "Alkalom (pl. születésnap, klubest)"
+        },
+        "company": {
+          "description": "Társaság / kóstolócsoport"
+        },
+        "glass": {
+          "description": "Használt pohár (pl. Glencairn, tulipán)"
+        },
+        "water": {
+          "description": "Hozzáadott víz (igen/nem)"
+        },
+        "opened_minutes": {
+          "description": "Mennyi ideig volt nyitva a palack a kóstoló előtt (perc)"
+        },
+        "score_nose": {
+          "description": "Illat pontszám, 0–5, 0,25-ös lépésekben"
+        },
+        "score_taste": {
+          "description": "Íz pontszám, 0–5, 0,25-ös lépésekben"
+        },
+        "score_finish": {
+          "description": "Finish pontszám, 0–5, 0,25-ös lépésekben"
+        },
+        "score_complexity": {
+          "description": "Komplexitás/mélység pontszám, 0–5, 0,25-ös lépésekben"
+        },
+        "score_presentation": {
+          "description": "Megjelenés pontszám (palack, címke, csomagolás), 0–5, 0,25-ös lépésekben"
+        },
+        "nose_notes": {
+          "description": "Saját illatjegyzetek"
+        },
+        "palate_notes": {
+          "description": "Saját ízjegyzetek"
+        },
+        "finish_notes": {
+          "description": "Saját finish jegyzetek"
+        },
+        "official_notes": {
+          "description": "Hivatalos / külső kóstolási jegyzetek — a kártyán rejtve, amíg explicit módon fel nem fedik (először vak kóstoló)"
+        },
+        "official_rating": {
+          "description": "Hivatalos / külső értékelés (/5)"
+        },
+        "notes_revealed": {
+          "description": "Hogy a hivatalos jegyzetek fel lettek-e fedve"
+        }
+      }
+    },
+    "remove_tasting": {
+      "name": "Kóstoló törlése (a gyűjteményen kívül)",
+      "description": "Töröl egy bejegyzést a kóstolónaplóból.",
+      "fields": {
+        "tasting_id": {
+          "description": "A kóstolóbejegyzés azonosítója"
+        }
+      }
+    },
+    "research_missing": {
+      "name": "Piaci érték és címke keresése (kötegelt)",
+      "description": "v2.7.0 2. fázis, kézzel indítva: minden olyan whiskyhez, amelyből hiányzik a piaci érték forrása vagy a címkekép, AI szöveges kutatást futtat (webes keresés, ha engedélyezve a beállításokban), és CSAK az üres mezőket tölti ki. Soha nem nyúl a vételárhoz; soha nem írja felül a karbantartott piaci értékeket vagy elvetett címkéket. Sorozatos, 2 mp késleltetés. Kiváltja a whiskydb_research_done {done, skipped, failed} eseményt."
+    }
+  }
+}

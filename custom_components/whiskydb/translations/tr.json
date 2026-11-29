@@ -1,0 +1,744 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "WhiskyDB — Koleksiyon",
+        "description": "Hoş geldiniz! Viski koleksiyonunuzu burada kurun.",
+        "data": {
+          "collection_name": "Koleksiyon adı",
+          "ai_api_key": "API anahtarı (isteğe bağlı)",
+          "ai_base_url": "AI uç noktası (isteğe bağlı)"
+        },
+        "data_description": {
+          "ai_api_key": "console.mistral.ai adresinde ücretsiz anahtar (”API Keys” bölümü). Anahtarsız: yalnızca manuel giriş, etiket tanıma yok.",
+          "ai_base_url": "Varsayılan: https://api.mistral.ai/v1 (Mistral). Alternatifler: Ollama (http://localhost:11434/v1), LM Studio veya OpenRouter."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "Geçersiz format — API anahtarı boşluk içermemeli ve en az 20 karakter olmalıdır"
+    },
+    "abort": {
+      "already_configured": "WhiskyDB zaten kurulu."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "WhiskyDB ayarları",
+        "description": "API anahtarını veya AI uç noktasını güncelleyin.",
+        "data": {
+          "ai_api_key": "API anahtarı",
+          "ai_base_url": "AI uç noktası",
+          "ai_web_search": "AI web araması (piyasa değeri ve etiket) — Mistral web aramalarını ayrı faturalandırır, şu anda 1.000 arama başına yaklaşık 30 USD.",
+          "base_currency": "Ana para birimi (ISO-4217)",
+          "fx_rates": "Kurlar (para birimi → ana para birimine oran)"
+        },
+        "data_description": {
+          "ai_api_key": "console.mistral.ai adresinde yeni bir anahtar oluşturun. Yalnızca manuel giriş için boş bırakın.",
+          "ai_base_url": "Varsayılan: https://api.mistral.ai/v1 (Mistral). Yerel modeller için örn. http://localhost:11434/v1 (Ollama).",
+          "ai_web_search": "Web aramasıyla güncel perakende satış fiyatlarını ve ürün etiketi fotoğraflarını arar (yalnızca Mistral; Mistral tarafından ayrı faturalandırılır). Mistral uç noktasında varsayılan AÇIK, yerel uç noktalarda (Ollama/LM Studio) KAPALI.",
+          "base_currency": "Koleksiyonun temel para birimi. Diğer para birimlerindeki piyasa değerleri sensörler ve istatistikler için kur tablosuyla dönüştürülür. Varsayılan EUR.",
+          "fx_rates": "Manuel kur tablosu, örn. {\"SEK\": 0.085, \"NOK\": 0.08}. Canlı FX çekimi yok; kurları elle güncelleyin."
+        }
+      }
+    },
+    "error": {
+      "invalid_key": "Geçersiz format — API anahtarı boşluk içermemeli ve en az 20 karakter olmalıdır"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "whiskydb_total": {
+        "name": "WhiskyDB Toplam şişe"
+      },
+      "whiskydb_opened": {
+        "name": "WhiskyDB Açık"
+      },
+      "whiskydb_sealed": {
+        "name": "WhiskyDB Mühürlü"
+      },
+      "whiskydb_finished": {
+        "name": "WhiskyDB Bitmiş"
+      },
+      "whiskydb_distilleries": {
+        "name": "WhiskyDB Damıtım evleri"
+      },
+      "whiskydb_collection_value": {
+        "name": "WhiskyDB Koleksiyon değeri"
+      },
+      "whiskydb_average_age": {
+        "name": "WhiskyDB Ortalama yaş"
+      }
+    }
+  },
+  "services": {
+    "add_rack": {
+      "name": "Raf ekle",
+      "description": "Bir koleksiyona depolama rafı ekler.",
+      "fields": {
+        "cellar_id": {
+          "description": "Koleksiyonun kimliği (isteğe bağlı, varsayılan ilki)"
+        },
+        "name": {
+          "description": "Raf adı"
+        },
+        "columns": {
+          "description": "Sütun sayısı"
+        },
+        "shelves": {
+          "description": "Raf sayısı"
+        },
+        "levels": {
+          "description": "İstifli seviyeler (1–4)"
+        }
+      }
+    },
+    "update_rack": {
+      "name": "Rafı düzenle",
+      "description": "Mevcut bir rafı düzenler.",
+      "fields": {
+        "rack_id": {
+          "description": "Raf kimliği"
+        },
+        "name": {
+          "description": "Yeni ad"
+        },
+        "columns": {
+          "description": "Sütun sayısı"
+        },
+        "shelves": {
+          "description": "Raf sayısı"
+        },
+        "levels": {
+          "description": "İstifli seviyeler (1–4)"
+        }
+      }
+    },
+    "remove_rack": {
+      "name": "Rafı sil",
+      "description": "Bir rafı siler. İçindeki şişeler depolama konumunu kaybeder ama koleksiyonda kalır.",
+      "fields": {
+        "rack_id": {
+          "description": "Raf kimliği"
+        }
+      }
+    },
+    "add_cellar": {
+      "name": "Koleksiyon ekle",
+      "description": "Örnekte yeni, boş bir koleksiyon (dolap) oluşturur.",
+      "fields": {
+        "name": {
+          "description": "Koleksiyon adı"
+        }
+      }
+    },
+    "rename_cellar": {
+      "name": "Koleksiyonu yeniden adlandır",
+      "description": "Bir koleksiyonu yeniden adlandırır (cellar_id atlanırsa ilki).",
+      "fields": {
+        "cellar_id": {
+          "description": "Koleksiyonun kimliği (isteğe bağlı)"
+        },
+        "name": {
+          "description": "Yeni ad"
+        }
+      }
+    },
+    "remove_cellar": {
+      "name": "Koleksiyonu sil",
+      "description": "Boş bir koleksiyonu siler (raf içeriyorsa veya sonuncuksa reddedilir).",
+      "fields": {
+        "cellar_id": {
+          "description": "Koleksiyonun kimliği"
+        }
+      }
+    },
+    "add_whisky": {
+      "name": "Viski ekle",
+      "description": "Koleksiyona bir viski kaydı ekler, isteğe bağlı olarak ilk depolama yuvasıyla birlikte.",
+      "fields": {
+        "name": {
+          "description": "Kayıt adı (örn. \"Lagavulin 16 Years Old\")"
+        },
+        "rack_id": {
+          "description": "Hedef rafın kimliği (isteğe bağlı — raf yoksa `quantity` şişe depolama konumu olmadan oluşturulur)"
+        },
+        "slot": {
+          "description": "Raftaki yuva numarası (yalnızca rack_id verilirse)"
+        },
+        "quantity": {
+          "description": "rack_id atlandığında oluşturulacak şişe sayısı (varsayılan 1)"
+        },
+        "initial_status": {
+          "description": "Oluşturulan şişelerin başlangıç durumu: mühürlü, açık veya bitmiş (varsayılan mühürlü)"
+        },
+        "distillery": {
+          "description": "Damıtım evi"
+        },
+        "bottler": {
+          "description": "Bağımsız şişeleme tesisi (damıtım evinden farklıysa)"
+        },
+        "brand": {
+          "description": "Ticari marka"
+        },
+        "expression": {
+          "description": "İfade / şişeleme (örn. \"16 Year Old\")"
+        },
+        "country": {
+          "description": "Ülke"
+        },
+        "region": {
+          "description": "Bölge"
+        },
+        "distillery_location": {
+          "description": "Damıtım evinin tam konumu"
+        },
+        "whisky_type": {
+          "description": "Tür: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Diğer"
+        },
+        "age": {
+          "description": "Yaş (yıl)"
+        },
+        "vintage": {
+          "description": "Damıtım yılı"
+        },
+        "bottling_year": {
+          "description": "Şişeleme yılı"
+        },
+        "abv": {
+          "description": "Hacmen alkol oranı (%)"
+        },
+        "volume_ml": {
+          "description": "Mililitre cinsinden hacim"
+        },
+        "chill_filtered": {
+          "description": "Soğuk filtreleme yok = false"
+        },
+        "natural_colour": {
+          "description": "Doğal renk (renksiz) = true"
+        },
+        "peated": {
+          "description": "Turbalı"
+        },
+        "peat_level": {
+          "description": "Turba seviyesi (örn. hafif, orta, güçlü)"
+        },
+        "ppm": {
+          "description": "Fenol içeriği ppm cinsinden (biliniyorsa)"
+        },
+        "maturation": {
+          "description": "Olgunlaşma özeti"
+        },
+        "cask_type": {
+          "description": "Fıçı türü (örn. First Fill Bourbon, Oloroso, PX …)"
+        },
+        "cask_number": {
+          "description": "Fıçı numarası"
+        },
+        "finish": {
+          "description": "Finish"
+        },
+        "maturation_years": {
+          "description": "Olgunlaşma süresi (yıl)"
+        },
+        "batch": {
+          "description": "Parti numarası"
+        },
+        "edition": {
+          "description": "Edisyon"
+        },
+        "bottle_number": {
+          "description": "Şişe numarası (sınırlı edisyon)"
+        },
+        "number_of_bottles": {
+          "description": "Üretilen toplam şişe sayısı"
+        },
+        "limited_edition": {
+          "description": "Sınırlı edisyon"
+        },
+        "independent_bottler": {
+          "description": "Bağımsız şişeleme (orijinal damıtım evinin dışında)"
+        },
+        "tasting_notes": {
+          "description": "Genel tadım notları"
+        },
+        "nose_notes": {
+          "description": "Burun"
+        },
+        "palate_notes": {
+          "description": "Damak"
+        },
+        "finish_notes": {
+          "description": "Finish"
+        },
+        "whiskybase_id": {
+          "description": "Whiskybase kimliği (isteğe bağlı, asla otomatik sorgulanmaz)"
+        },
+        "whiskybase_url": {
+          "description": "Whiskybase bağlantısı (isteğe bağlı, asla otomatik sorgulanmaz)"
+        },
+        "image_url": {
+          "description": "Fotoğraf URL'si"
+        },
+        "label_image_url": {
+          "description": "Etiket fotoğrafı URL'si"
+        },
+        "label_image_discarded": {
+          "description": "Kullanıcının ıskartaya çıkardığı etiket görseli (true) — otomatik/toplu arama bunu YENİDEN doldurmamalı; yalnızca açık bir düzenleme yapar"
+        },
+        "price": {
+          "description": "Satın alma fiyatı"
+        },
+        "current_value": {
+          "description": "Güncel tahmini değer"
+        },
+        "current_value_source": {
+          "description": "Piyasa değerinin kaynağı (örn. \"whisky.de\")"
+        },
+        "current_value_date": {
+          "description": "Fiyat araştırmasının tarihi (YYYY-AA-GG) — current_value ayarlandığında zorunlu"
+        },
+        "currency": {
+          "description": "Para birimi (varsayılan EUR)"
+        },
+        "purchase_date": {
+          "description": "Satın alma tarihi (YYYY-AA-GG)"
+        },
+        "purchase_location": {
+          "description": "Satın alma yeri"
+        },
+        "storage_location": {
+          "description": "Serbest metin depolama konumu (raf yuvasına ek olarak)"
+        },
+        "notes": {
+          "description": "Kişisel notlar"
+        },
+        "favorite": {
+          "description": "Favori"
+        },
+        "rating": {
+          "description": "Kişisel değerlendirme /5"
+        },
+        "barcode": {
+          "description": "Barkod"
+        },
+        "external_id": {
+          "description": "Harici kimlik (başka veritabanı)"
+        },
+        "external_url": {
+          "description": "Harici bağlantı"
+        }
+      }
+    },
+    "update_whisky": {
+      "name": "Viskiyi düzenle",
+      "description": "Mevcut bir viski kaydının bilgilerini düzenler (add_whisky ile aynı alanlar, depolama yuvası hariç).",
+      "fields": {
+        "whisky_id": {
+          "description": "Viski kimliği"
+        },
+        "name": {
+          "description": "Yeni ad"
+        },
+        "distillery": {
+          "description": "Damıtım evi"
+        },
+        "bottler": {
+          "description": "Bağımsız şişeleme tesisi"
+        },
+        "brand": {
+          "description": "Ticari marka"
+        },
+        "expression": {
+          "description": "İfade / şişeleme"
+        },
+        "country": {
+          "description": "Ülke"
+        },
+        "region": {
+          "description": "Bölge"
+        },
+        "whisky_type": {
+          "description": "Viski türü"
+        },
+        "age": {
+          "description": "Yaş"
+        },
+        "abv": {
+          "description": "Hacmen alkol oranı"
+        },
+        "cask_type": {
+          "description": "Fıçı türü"
+        },
+        "finish": {
+          "description": "Finish"
+        },
+        "tasting_notes": {
+          "description": "Tadım notları"
+        },
+        "price": {
+          "description": "Satın alma fiyatı"
+        },
+        "current_value": {
+          "description": "Güncel tahmini değer"
+        },
+        "current_value_source": {
+          "description": "Piyasa değerinin kaynağı (örn. \"whisky.de\")"
+        },
+        "current_value_date": {
+          "description": "Fiyat araştırmasının tarihi (YYYY-AA-GG) — current_value ayarlandığında zorunlu"
+        },
+        "label_image_discarded": {
+          "description": "Kullanıcının ıskartaya çıkardığı etiket görseli (true) — otomatik/toplu arama bunu YENİDEN doldurmamalı; yalnızca açık bir düzenleme yapar"
+        },
+        "label_image_url": {
+          "description": "Etiket fotoğrafı URL'si (boş dize temizler)"
+        },
+        "image_url": {
+          "description": "Fotoğraf URL'si"
+        },
+        "favorite": {
+          "description": "Favori"
+        },
+        "rating": {
+          "description": "Kişisel değerlendirme /5"
+        }
+      }
+    },
+    "remove_whisky": {
+      "name": "Viskiyi kaldır",
+      "description": "Bir viski kaydını ve TÜM şişelerini koleksiyondan kaldırır.",
+      "fields": {
+        "whisky_id": {
+          "description": "Viski kimliği"
+        }
+      }
+    },
+    "add_slot": {
+      "name": "Şişe ekle",
+      "description": "Mevcut bir viskiye başka bir fiziksel şişe ekler.",
+      "fields": {
+        "whisky_id": {
+          "description": "Viski kimliği"
+        },
+        "rack_id": {
+          "description": "Raf kimliği"
+        },
+        "slot": {
+          "description": "Yuva numarası"
+        },
+        "comment": {
+          "description": "Bu şişe için serbest yorum"
+        },
+        "size": {
+          "description": "Şişe formatı"
+        }
+      }
+    },
+    "update_slot": {
+      "name": "Şişeyi düzenle",
+      "description": "Fiziksel bir şişenin formatını veya yorumunu değiştirir.",
+      "fields": {
+        "whisky_id": {
+          "description": "Viski kimliği"
+        },
+        "slot_idx": {
+          "description": "Şişenin depolama yuvaları listesindeki dizini"
+        },
+        "size": {
+          "description": "Şişe formatı"
+        },
+        "comment": {
+          "description": "Serbest yorum"
+        }
+      }
+    },
+    "move_slot": {
+      "name": "Şişeyi taşı",
+      "description": "Fiziksel bir şişeyi başka bir rafa/yuvaya taşır.",
+      "fields": {
+        "whisky_id": {
+          "description": "Viski kimliği"
+        },
+        "slot_idx": {
+          "description": "Taşınacak şişenin dizini"
+        },
+        "rack_id": {
+          "description": "Hedef rafın kimliği"
+        },
+        "slot": {
+          "description": "Hedef yuva numarası"
+        }
+      }
+    },
+    "remove_slot": {
+      "name": "Şişeyi kaldır",
+      "description": "DURUMUNU değiştirmeden TEK bir şişe kaldırır (bir tüketim servisi değil — bunun için open_bottle/finish_bottle kullanın). Bu son şişesiyse viski de otomatik olarak onunla birlikte silinir.",
+      "fields": {
+        "whisky_id": {
+          "description": "Viski kimliği"
+        },
+        "slot_idx": {
+          "description": "Kaldırılacak şişenin dizini"
+        }
+      }
+    },
+    "open_bottle": {
+      "name": "Şişeyi aç",
+      "description": "Bir şişeyi açık olarak işaretler (mühürlü → açık). whiskydb_bottle_opened olayını tetikler.",
+      "fields": {
+        "whisky_id": {
+          "description": "Viski kimliği"
+        },
+        "slot_idx": {
+          "description": "Şişenin dizini (varsayılan 0)"
+        },
+        "opened_date": {
+          "description": "Açılış tarihi (YYYY-AA-GG, varsayılan bugün)"
+        }
+      }
+    },
+    "finish_bottle": {
+      "name": "Şişeyi bitir",
+      "description": "Bir şişeyi bitmiş olarak işaretler (açık → bitmiş). Depolama yuvası SİLİNMEZ: kayıt geçmişiyle birlikte görünür kalır. whiskydb_bottle_finished olayını tetikler.",
+      "fields": {
+        "whisky_id": {
+          "description": "Viski kimliği"
+        },
+        "slot_idx": {
+          "description": "Şişenin dizini (varsayılan 0)"
+        },
+        "finished_date": {
+          "description": "Bitiş tarihi (YYYY-AA-GG, varsayılan bugul)"
+        },
+        "rating": {
+          "description": "Bu viski için kişisel değerlendirme /5"
+        },
+        "comment": {
+          "description": "Bu şişe için tadım yorumu"
+        }
+      }
+    },
+    "update_remaining": {
+      "name": "Doluluk seviyesini güncelle",
+      "description": "AÇIK bir şişenin doluluk seviyesini (%) günceller (manuel takip, örn. tartma veya görsel tahmin). whiskydb_bottle_low olayını YALNIZCA eşik ilk kez aşıldığında tetikler (her çağrıda değil) ve doğrudan bir otomasyon tetikleyicisi olarak kullanılabilir.",
+      "fields": {
+        "whisky_id": {
+          "description": "Viski kimliği"
+        },
+        "slot_idx": {
+          "description": "Şişenin dizini (varsayılan 0)"
+        },
+        "remaining_percent": {
+          "description": "Doluluk seviyesi, 0–100"
+        },
+        "low_threshold": {
+          "description": "whiskydb_bottle_low'un tetiklendiği eşik değerin altı (varsayılan 20)"
+        }
+      }
+    },
+    "add_tasting": {
+      "name": "Tadım ekle",
+      "description": "Tadım günlüğüne (tasting_log) bir kayıt ekler. Tadım bir olaydır, sahiplik değil: bir koleksiyon viskisine bağlanabilir (linked_whisky_id) veya serbest durabilir (numune, bar, arkadaşın şişesi — bkz. source). Koleksiyon sensörlerinde etkisi yoktur; kartın \"🥂 tadımlar\" sekmesinde gösterilir. whiskydb_tasting_added olayını tetikler.",
+      "fields": {
+        "name": {
+          "description": "Tadılan viskinin adı"
+        },
+        "distillery": {
+          "description": "Damıtım evi"
+        },
+        "whisky_type": {
+          "description": "Tür: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Diğer"
+        },
+        "region": {
+          "description": "Bölge"
+        },
+        "country": {
+          "description": "Ülke"
+        },
+        "place": {
+          "description": "Tadım yeri (örn. \"Marc'ın yerinde\", \"Le Malt bar\")"
+        },
+        "tasted_date": {
+          "description": "Tadım tarihi (YYYY-AA-GG, varsayılan bugün)"
+        },
+        "rating": {
+          "description": "Kişisel değerlendirme /5"
+        },
+        "comment": {
+          "description": "Tadım yorumu"
+        },
+        "wishlist": {
+          "description": "Yeniden alım kararı (kalite puanının parçası değil): tekrar, only_at_price, asla"
+        },
+        "wishlist_price": {
+          "description": "EUR cinsinden fiyat limiti — yalnızca wishlist only_at_price olduğunda geçerli (\"yalnızca fiyat <= X ise\")"
+        },
+        "source": {
+          "description": "Tadılan viskinin kaynağı: kendi_şişem, numune, bar, arkadaş, festival, mağaza, diğer"
+        },
+        "linked_whisky_id": {
+          "description": "Bu tadımın bağlandığı koleksiyon viskisinin kimliği (boş = serbest tadım)"
+        },
+        "occasion": {
+          "description": "Durum (örn. doğum günü, kulüp gecesi)"
+        },
+        "company": {
+          "description": "Şirket / tadım grubu"
+        },
+        "glass": {
+          "description": "Kullanılan bardak (örn. Glencairn, lale bardağı)"
+        },
+        "water": {
+          "description": "Eklenen su (evet/hayır)"
+        },
+        "opened_minutes": {
+          "description": "Şişenin tadımdan önce ne kadar süre açık kaldığı (dakika)"
+        },
+        "score_nose": {
+          "description": "Burun puanı, 0–5 arası 0,25 adımlarla"
+        },
+        "score_taste": {
+          "description": "Damak puanı, 0–5 arası 0,25 adımlarla"
+        },
+        "score_finish": {
+          "description": "Finish puanı, 0–5 arası 0,25 adımlarla"
+        },
+        "score_complexity": {
+          "description": "Karmaşıklık/derinlik puanı, 0–5 arası 0,25 adımlarla"
+        },
+        "score_presentation": {
+          "description": "Sunum puanı (şişe, etiket, ambalaj), 0–5 arası 0,25 adımlarla"
+        },
+        "nose_notes": {
+          "description": "Kendi burun notlarınız"
+        },
+        "palate_notes": {
+          "description": "Kendi damak notlarınız"
+        },
+        "finish_notes": {
+          "description": "Kendi finish notlarınız"
+        },
+        "official_notes": {
+          "description": "Resmi / harici tadım notları — kartta açıkça gösterilene kadar gizli (önce kör tadım)"
+        },
+        "official_rating": {
+          "description": "Resmi / harici değerlendirme (/5)"
+        },
+        "notes_revealed": {
+          "description": "Resmi notların gösterilip gösterilmediği"
+        }
+      }
+    },
+    "update_tasting": {
+      "name": "Tadımı güncelle",
+      "description": "Mevcut bir tadım günlüğü kaydının alanlarını günceller (v2.3.0). Yalnızca mevcut anahtarlar değiştirilir; alt puanlar yeniden normalleştirilir ve ağırlıklı toplam (score_total/score_exact: damak %35, finish %25, burun %20, karmaşıklık %12, sunum %8) yeniden hesaplanır. whiskydb_tasting_updated olayını tetikler.",
+      "fields": {
+        "tasting_id": {
+          "description": "Tadım kaydının kimliği"
+        },
+        "name": {
+          "description": "Tadılan viskinin adı"
+        },
+        "distillery": {
+          "description": "Damıtım evi"
+        },
+        "whisky_type": {
+          "description": "Tür: Single Malt, Blended Malt, Blended Whisky, Single Grain, Bourbon, Rye, Tennessee Whiskey, Corn Whiskey, Irish Single Malt, Irish Pot Still, Japanese Whisky, World Whisky, Diğer"
+        },
+        "region": {
+          "description": "Bölge"
+        },
+        "country": {
+          "description": "Ülke"
+        },
+        "place": {
+          "description": "Tadım yeri (örn. \"Marc'ın yerinde\", \"Le Malt bar\")"
+        },
+        "tasted_date": {
+          "description": "Tadım tarihi (YYYY-AA-GG, varsayılan bugün)"
+        },
+        "rating": {
+          "description": "Kişisel değerlendirme /5"
+        },
+        "comment": {
+          "description": "Tadım yorumu"
+        },
+        "wishlist": {
+          "description": "Yeniden alım kararı (kalite puanının parçası değil): tekrar, only_at_price, asla"
+        },
+        "wishlist_price": {
+          "description": "EUR cinsinden fiyat limiti — yalnızca wishlist only_at_price olduğunda geçerli (\"yalnızca fiyat <= X ise\")"
+        },
+        "source": {
+          "description": "Tadılan viskinin kaynağı: kendi_şişem, numune, bar, arkadaş, festival, mağaza, diğer"
+        },
+        "linked_whisky_id": {
+          "description": "Bu tadımın bağlandığı koleksiyon viskisinin kimliği (boş = serbest tadım)"
+        },
+        "occasion": {
+          "description": "Durum (örn. doğum günü, kulüp gecesi)"
+        },
+        "company": {
+          "description": "Şirket / tadım grubu"
+        },
+        "glass": {
+          "description": "Kullanılan bardak (örn. Glencairn, lale bardağı)"
+        },
+        "water": {
+          "description": "Eklenen su (evet/hayır)"
+        },
+        "opened_minutes": {
+          "description": "Şişenin tadımdan önce ne kadar süre açık kaldığı (dakika)"
+        },
+        "score_nose": {
+          "description": "Burun puanı, 0–5 arası 0,25 adımlarla"
+        },
+        "score_taste": {
+          "description": "Damak puanı, 0–5 arası 0,25 adımlarla"
+        },
+        "score_finish": {
+          "description": "Finish puanı, 0–5 arası 0,25 adımlarla"
+        },
+        "score_complexity": {
+          "description": "Karmaşıklık/derinlik puanı, 0–5 arası 0,25 adımlarla"
+        },
+        "score_presentation": {
+          "description": "Sunum puanı (şişe, etiket, ambalaj), 0–5 arası 0,25 adımlarla"
+        },
+        "nose_notes": {
+          "description": "Kendi burun notlarınız"
+        },
+        "palate_notes": {
+          "description": "Kendi damak notlarınız"
+        },
+        "finish_notes": {
+          "description": "Kendi finish notlarınız"
+        },
+        "official_notes": {
+          "description": "Resmi / harici tadım notları — kartta açıkça gösterilene kadar gizli (önce kör tadım)"
+        },
+        "official_rating": {
+          "description": "Resmi / harici değerlendirme (/5)"
+        },
+        "notes_revealed": {
+          "description": "Resmi notların gösterilip gösterilmediği"
+        }
+      }
+    },
+    "remove_tasting": {
+      "name": "Tadımı sil (koleksiyon dışı)",
+      "description": "Tadım günlüğünden bir kaydı siler.",
+      "fields": {
+        "tasting_id": {
+          "description": "Tadım kaydının kimliği"
+        }
+      }
+    },
+    "research_missing": {
+      "name": "Piyasa değerini ve etiketi araştır (toplu)",
+      "description": "v2.7.0 Aşama 2, manuel başlatılır: piyasa değeri kaynağı veya etiket görseli eksik her viski için bir AI metin araştırması çalıştırır (seçeneklerde etkinse web araması) ve YALNIZCA boş alanları doldurur. Satın alma fiyatına asla dokunmaz; bakımı yapılan piyasa değerlerinin veya ıskartaya çıkarılan etiketlerin üzerine asla yazmaz. Seri, 2 sn gecikme. whiskydb_research_done {done, skipped, failed} olayını tetikler."
+    }
+  }
+}

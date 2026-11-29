@@ -32,14 +32,16 @@
           "ai_base_url": "AI 端点",
           "ai_web_search": "AI 网络搜索（市场价值和标签） Mistral 对网页搜索单独计费 — 目前约每 1,000 次搜索 30 美元。",
           "base_currency": "基础货币（ISO-4217）",
-          "fx_rates": "汇率（货币 → 基础货币换算系数）"
+          "fx_rates": "汇率（货币 → 基础货币换算系数）",
+          "agent_id": "托管代理 ID（可选）"
         },
         "data_description": {
           "ai_api_key": "在 console.mistral.ai 创建新密钥。留空则仅支持手动录入。",
           "ai_base_url": "默认：https://api.mistral.ai/v1（Mistral）。本地模型例如 http://localhost:11434/v1（Ollama）。",
           "ai_web_search": "通过网页搜索查找当前零售价格和产品标签照片（仅 Mistral；Mistral 另行计费）。在 Mistral 端点默认开启，本地端点（Ollama/LM Studio）默认关闭。",
           "base_currency": "收藏的本位货币。其他货币的市场价值按汇率表换算，用于传感器和统计。默认 EUR。",
-          "fx_rates": "手动汇率表，例如 {\"SEK\": 0.085, \"NOK\": 0.08}。不实时获取汇率；请手动更新。"
+          "fx_rates": "手动汇率表，例如 {\"SEK\": 0.085, \"NOK\": 0.08}。不实时获取汇率；请手动更新。",
+          "agent_id": "仅当你的 Mistral 套餐拒绝 /v1/conversations（HTTP 403）时才需要：在 Mistral 控制台（Agent Studio）创建带 web_search 工具的代理，并把 agent_id 粘贴到这里。留空 = 标准路径（内联 web_search 的无状态对话）。"
         }
       }
     },

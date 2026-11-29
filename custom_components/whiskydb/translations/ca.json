@@ -32,14 +32,16 @@
           "ai_base_url": "Endpoint d'IA",
           "ai_web_search": "Cerca web amb IA (valor de mercat i etiqueta) — Mistral factura les cerques web a part, actualment uns 30 $ per cada 1.000 cerques.",
           "base_currency": "Moneda base (ISO-4217)",
-          "fx_rates": "Canvis (moneda → factor respecte la moneda base)"
+          "fx_rates": "Canvis (moneda → factor respecte la moneda base)",
+          "agent_id": "ID de l'agent gestionat (opcional)"
         },
         "data_description": {
           "ai_api_key": "Crea una clau nova a console.mistral.ai. Deixa-la buida només per a entrada manual.",
           "ai_base_url": "Per defecte: https://api.mistral.ai/v1 (Mistral). Per a models locals, p. ex. http://localhost:11434/v1 (Ollama).",
           "ai_web_search": "Cerca preus de venda al detall actuals i fotos d'etiquetes de producte mitjançant cerca web (només Mistral; facturat a part per Mistral). Per defecte ACTIVAT a l'endpoint de Mistral, DESACTIVAT als endpoints locals (Ollama/LM Studio).",
           "base_currency": "Moneda base de la col·lecció. Els valors de mercat en altres monedes es converteixen amb la taula de canvis per als sensors i estadístiques. Per defecte EUR.",
-          "fx_rates": "Taula de canvis manual, p. ex. {\"SEK\": 0.085, \"NOK\": 0.08}. Sense consulta FX en viu; actualitza els canvis manualment."
+          "fx_rates": "Taula de canvis manual, p. ex. {\"SEK\": 0.085, \"NOK\": 0.08}. Sense consulta FX en viu; actualitza els canvis manualment.",
+          "agent_id": "Només cal si el teu nivell de Mistral rebutja /v1/conversations (HTTP 403): crea un agent amb l'eina web_search a la consola de Mistral (Agent Studio) i enganxa aquí el seu agent_id. Buit = camí estàndard (conversa sense estat amb web_search en línia)."
         }
       }
     },

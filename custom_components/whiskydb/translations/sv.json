@@ -32,14 +32,16 @@
           "ai_base_url": "AI-slutpunkt",
           "ai_web_search": "AI-webbsökning (marknadsvärde & etikett) — Mistral fakturerar webbsökningar separat, för närvarande cirka 30 USD per 1 000 sökningar.",
           "base_currency": "Hemvaluta (ISO-4217)",
-          "fx_rates": "Växelkurser (valuta → faktor till basvalutan)"
+          "fx_rates": "Växelkurser (valuta → faktor till basvalutan)",
+          "agent_id": "ID för hanterad agent (valfritt)"
         },
         "data_description": {
           "ai_api_key": "Skapa en ny nyckel på console.mistral.ai. Lämna tom för endast manuell inmatning.",
           "ai_base_url": "Standard: https://api.mistral.ai/v1 (Mistral). För lokala modeller t.ex. http://localhost:11434/v1 (Ollama).",
           "ai_web_search": "Söker aktuella butikspriser och produktetikettbilder via webbsökning (endast Mistral; faktureras separat av Mistral). Standard PÅ vid Mistral-slutpunkten, AV vid lokala slutpunkter (Ollama/LM Studio).",
           "base_currency": "Samlingens basvaluta. Marknadsvärden i andra valutor konverteras med växelkurstabellen för sensorer och statistik. Standard EUR.",
-          "fx_rates": "Manuell kurstabell, t.ex. {\"SEK\": 0.085, \"NOK\": 0.08}. Ingen live-FX-hämtning; uppdatera kurserna manuellt."
+          "fx_rates": "Manuell kurstabell, t.ex. {\"SEK\": 0.085, \"NOK\": 0.08}. Ingen live-FX-hämtning; uppdatera kurserna manuellt.",
+          "agent_id": "Behövs bara om ditt Mistral-abonnemang vägrar /v1/conversations (HTTP 403): skapa en agent med web_search-verktyget i Mistral-konsolen (Agent Studio) och klistra in dess agent_id här. Tomt = standardvägen (tillståndslös konversation med inline web_search)."
         }
       }
     },

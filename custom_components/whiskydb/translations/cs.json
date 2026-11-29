@@ -32,14 +32,16 @@
           "ai_base_url": "AI koncový bod",
           "ai_web_search": "AI webové vyhledávání (tržní hodnota & štítek) — Mistral účtuje webová vyhledávání zvlášť, aktuálně cca 30 USD za 1 000 vyhledání.",
           "base_currency": "Domácí měna (ISO-4217)",
-          "fx_rates": "Kurzy (měna → faktor k základní měně)"
+          "fx_rates": "Kurzy (měna → faktor k základní měně)",
+          "agent_id": "ID spravovaného agenta (volitelné)"
         },
         "data_description": {
           "ai_api_key": "Vytvořte nový klíč na console.mistral.ai. Ponechte prázdné pouze pro ruční zadání.",
           "ai_base_url": "Výchozí: https://api.mistral.ai/v1 (Mistral). Pro lokální modely např. http://localhost:11434/v1 (Ollama).",
           "ai_web_search": "Vyhledává aktuální maloobchodní ceny a fotografie štítků produktů přes webové vyhledávání (pouze Mistral; účtováno zvlášť). Ve výchozím stavu ZAPNUTO u koncového bodu Mistral, VYPNUTO u lokálních (Ollama/LM Studio).",
           "base_currency": "Základní měna sbírky. Tržní hodnoty v jiných měnách se pro senzory a statistiky přepočítají podle tabulky kurzů. Výchozí EUR.",
-          "fx_rates": "Ruční tabulka kurzů, např. {\"SEK\": 0.085, \"NOK\": 0.08}. Žádné živé FX stahování; kurzy aktualizujte ručně."
+          "fx_rates": "Ruční tabulka kurzů, např. {\"SEK\": 0.085, \"NOK\": 0.08}. Žádné živé FX stahování; kurzy aktualizujte ručně.",
+          "agent_id": "Potřeba jen tehdy, když tvůj tarif Mistral odmítá /v1/conversations (HTTP 403): vytvoř agenta s nástrojem web_search v konzoli Mistral (Agent Studio) a sem vlož jeho agent_id. Prázdné = standardní cesta (bezstavová konverzace s vloženým web_search)."
         }
       }
     },

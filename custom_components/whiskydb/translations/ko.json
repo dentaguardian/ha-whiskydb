@@ -32,14 +32,16 @@
           "ai_base_url": "AI 엔드포인트",
           "ai_web_search": "AI 웹 검색(시장 가치 및 라벨) Mistral은 웹 검색을 별도로과금합니다 — 현재 1,000회 검색당 약 30달러입니다.",
           "base_currency": "기본 통화 (ISO-4217)",
-          "fx_rates": "환율 (통화 → 기본 통화 대비 계수)"
+          "fx_rates": "환율 (통화 → 기본 통화 대비 계수)",
+          "agent_id": "관리형 에이전트 ID (선택 사항)"
         },
         "data_description": {
           "ai_api_key": "console.mistral.ai에서 새 키를 만드세요. 수동 입력만 사용하려면 비워 두세요.",
           "ai_base_url": "기본값: https://api.mistral.ai/v1 (Mistral). 로컬 모델은 예: http://localhost:11434/v1 (Ollama).",
           "ai_web_search": "웹 검색으로 현재 소매 가격과 제품 라벨 사진을 검색합니다(Mistral만 해당, Mistral이 별도課金). Mistral 엔드포인트에서는 기본 ON, 로컬 엔드포인트(Ollama/LM Studio)에서는 OFF.",
           "base_currency": "컬렉션의 기준 통화입니다. 다른 통화의 시장 가치는 센서 및 통계용 환율표로 환산됩니다. 기본값은 EUR입니다.",
-          "fx_rates": "수동 환율표, 예: {\"SEK\": 0.085, \"NOK\": 0.08}. 실시간 환율 조회는 하지 않으며, 환율은 수동으로 갱신하세요."
+          "fx_rates": "수동 환율표, 예: {\"SEK\": 0.085, \"NOK\": 0.08}. 실시간 환율 조회는 하지 않으며, 환율은 수동으로 갱신하세요.",
+          "agent_id": "Mistral 플랜이 /v1/conversations를 거부할 때만 필요합니다(HTTP 403). Mistral 콘솔(Agent Studio)에서 web_search 도구가 있는 에이전트를 만들고 여기에 agent_id를 붙여넣으세요. 비어 있으면 표준 경로(inline web_search를 사용하는 상태 비저장 대화)를 사용합니다."
         }
       }
     },

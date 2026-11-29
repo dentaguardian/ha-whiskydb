@@ -32,14 +32,16 @@
           "ai_base_url": "Punkt końcowy AI",
           "ai_web_search": "Wyszukiwanie webowe AI (wartość rynkowa i etykieta) Mistral rozlicza wyszukiwania osobno — obecnie ok. 30 $ za 1 000 wyszukiwań.",
           "base_currency": "Waluta bazowa (ISO-4217)",
-          "fx_rates": "Kursy wymiany (waluta → współczynnik do waluty bazowej)"
+          "fx_rates": "Kursy wymiany (waluta → współczynnik do waluty bazowej)",
+          "agent_id": "ID zarządzanego agenta (opcjonalne)"
         },
         "data_description": {
           "ai_api_key": "Utwórz nowy klucz na console.mistral.ai. Zostaw puste, aby używać tylko ręcznego wpisywania.",
           "ai_base_url": "Domyślnie: https://api.mistral.ai/v1 (Mistral). Dla modeli lokalnych np. http://localhost:11434/v1 (Ollama).",
           "ai_web_search": "Wyszukuje aktualne ceny sklepowe i zdjęcia etykiet przez wyszukiwarkę (tylko Mistral; osobno rozliczane przez Mistral). Domyślnie WŁĄCZONE na endpoincie Mistral, WYŁĄCZONE na lokalnych (Ollama/LM Studio).",
           "base_currency": "Waluta kolekcji. Wartości rynkowe w innych walutach są przeliczane według tabeli kursów dla sensorów i statystyk. Domyślnie EUR.",
-          "fx_rates": "Ręczna tabela kursów, np. {\"SEK\": 0.085, \"NOK\": 0.08}. Bez pobierania kursów na żywo; kursy aktualizuj ręcznie."
+          "fx_rates": "Ręczna tabela kursów, np. {\"SEK\": 0.085, \"NOK\": 0.08}. Bez pobierania kursów na żywo; kursy aktualizuj ręcznie.",
+          "agent_id": "Potrzebne tylko wtedy, gdy Twój plan Mistral odrzuca /v1/conversations (HTTP 403): utwórz agenta z narzędziem web_search w konsoli Mistral (Agent Studio) i wklej tu jego agent_id. Puste = ścieżka standardowa (bezstanowa rozmowa z inline web_search)."
         }
       }
     },

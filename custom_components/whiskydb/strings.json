@@ -32,14 +32,16 @@
           "ai_base_url": "AI endpoint",
           "ai_web_search": "AI web search (market value & label) Mistral bills web searches separately — currently about $30 per 1,000 searches.",
           "base_currency": "Base currency (ISO-4217)",
-          "fx_rates": "Exchange rates (currency → factor to base currency)"
+          "fx_rates": "Exchange rates (currency → factor to base currency)",
+          "agent_id": "Managed agent ID (optional)"
         },
         "data_description": {
           "ai_api_key": "Create a new key on console.mistral.ai. Leave empty for manual entry only.",
           "ai_base_url": "Default: https://api.mistral.ai/v1 (Mistral). For local models e.g. http://localhost:11434/v1 (Ollama).",
           "ai_web_search": "Searches current retail prices and product label photos via web search (Mistral only; billed separately by Mistral). Default ON at the Mistral endpoint, OFF at local endpoints (Ollama/LM Studio).",
           "base_currency": "Home currency of the collection. Market values in other currencies are converted using the exchange-rate table for sensors and statistics. Default EUR.",
-          "fx_rates": "Manual rate table, e.g. {\"SEK\": 0.085, \"NOK\": 0.08}. No live FX fetch; update rates manually."
+          "fx_rates": "Manual rate table, e.g. {\"SEK\": 0.085, \"NOK\": 0.08}. No live FX fetch; update rates manually.",
+          "agent_id": "Only needed when your Mistral tier rejects /v1/conversations (HTTP 403): create an agent with the web_search tool in the Mistral console (Agent Studio) and paste its agent_id here. Empty = standard path (stateless conversation with inline web_search tool)."
         }
       }
     },

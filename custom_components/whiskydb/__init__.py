@@ -1033,6 +1033,7 @@ def _parse_ai_whisky_response(raw: str, source: str, finish: str = "") -> tuple[
 async def _ai_analyze_whisky_photo(
     hass: HomeAssistant, image_b64: str, mime_type: str, api_key: str, api_base: str,
     language: str = "de", web_search: bool = False, base_currency: str = DEFAULT_BASE_CURRENCY,
+    agent_id: str = "",
 ) -> tuple[dict | None, str | None]:
     """Analyses a whisky label photo using a vision-capable model.
 
@@ -1087,7 +1088,7 @@ async def _ai_analyze_whisky_photo(
         meta_parts = [result.get("name"), result.get("distillery"), result.get("expression")]
         query = " ".join(str(p) for p in meta_parts if p)
         if query:
-            research = await _ai_agents_research(hass, api_key, api_base, query, language, base_currency)
+            research = await _ai_agents_research(hass, api_key, api_base, query, language, base_currency, agent_id)
             if research:
                 result.update(research)
     _LOGGER.info("WhiskyDB photo: %s", "result found" if result else "nothing usable")
@@ -1097,6 +1098,7 @@ async def _ai_analyze_whisky_photo(
 async def _ai_search_whisky_text(
     hass: HomeAssistant, query: str, api_key: str, api_base: str,
     language: str = "de", web_search: bool = False, base_currency: str = DEFAULT_BASE_CURRENCY,
+    agent_id: str = "",
 ) -> tuple[dict | None, str | None]:
     """AI search by name (without an API key this function is never
     called, see the WebSocket handler). v2.7.1: plain chat/completions call
@@ -1124,7 +1126,7 @@ async def _ai_search_whisky_text(
     # v2.7.1 stage 2: web research (market value + label) via Agents API —
     # merged into the result; fields stay null when it fails (no hallucination)
     if result is not None and web_search:
-        research = await _ai_agents_research(hass, api_key, api_base, query, language, base_currency)
+        research = await _ai_agents_research(hass, api_key, api_base, query, language, base_currency, agent_id)
         if research:
             result.update(research)
     return result, err
@@ -1137,8 +1139,6 @@ async def _ai_search_whisky_text(
 # stateless conversation (store:false) → exactly ONE billed web search, no
 # model-fallback repeats (Mistral bills web searches separately, currently
 # about $30 per 1,000 searches).
-_AI_AGENT_ID: dict = {"agent_id": None, "key": None}
-
 _AI_AGENT_INSTRUCTIONS = """\
 Du bist ein Recherche-Assistent für eine Whisky-Sammlung. Du hast das \
 Websuche-Tool. Antworte AUSSCHLIESSLICH mit einem gültigen JSON-Objekt {} \
@@ -1188,45 +1188,21 @@ def _parse_ai_research_response(raw: str, base_currency: str = DEFAULT_BASE_CURR
 
 async def _ai_agents_research(
     hass: HomeAssistant, api_key: str, api_base: str, query: str, language: str = "de",
-    base_currency: str = DEFAULT_BASE_CURRENCY,
+    base_currency: str = DEFAULT_BASE_CURRENCY, agent_id: str = "",
 ) -> dict | None:
-    """v2.7.1 stage 2: ONE web-search call via Agents/Conversations API.
+    """v2.8.1 stage 2: ONE web-search call via the Conversations API —
+    POST /v1/conversations with inline tools (store:false, NO agent creation).
+    If a managed agent_id is configured (option), POST /v1/agents/completions
+    is used instead (tier without agent/conversation creation rights).
     Mistral endpoint only. Returns mapped research fields or None on ANY
-    failure (400/403/404 incl. free tier without web search, network, parse) —
-    the card stays usable and the fields simply stay null."""
+    failure (400/403/404 incl. tier restrictions, network, parse) — the card
+    stays usable and the fields simply stay null (no hallucination)."""
     base = _base_url(api_base)
     if not _web_search_supported(base) or not api_key or not query.strip():
         return None
     session = async_get_clientsession(hass)
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
 
-    # 1) ensure the research agent exists (created once, cached per API key)
-    agent_id = _AI_AGENT_ID["agent_id"] if _AI_AGENT_ID["key"] == api_key else None
-    if not agent_id:
-        try:
-            async with session.post(
-                f"{base}/agents", json={
-                    "name": "whiskydb-research",
-                    "model": "mistral-small-latest",
-                    "instructions": _AI_AGENT_INSTRUCTIONS,
-                    "tools": [{"type": "web_search"}],
-                    "completion_args": {"temperature": 0.1},
-                }, headers=headers, timeout=20,
-            ) as resp:
-                if resp.status != 200:
-                    snippet = (await resp.text())[:300]
-                    _LOGGER.warning("WhiskyDB research: agent create HTTP %s — body: %.300s", resp.status, snippet)
-                    return None
-                agent_id = (await resp.json(content_type=None)).get("id")
-        except Exception as exc:
-            _LOGGER.warning("WhiskyDB research: agent create failed (%s)", exc)
-            return None
-        if agent_id:
-            _AI_AGENT_ID["agent_id"] = agent_id
-            _AI_AGENT_ID["key"] = api_key
-            _LOGGER.info("WhiskyDB research: agent created (%s)", agent_id)
-
-    # 2) exactly ONE stateless conversation (store:false) = one billed search
     lang_name = _AI_LANGUAGE_NAMES.get((language or "de").split("-")[0].lower(), "Deutsch")
     market_hint = _lang_market_hint(language)
     user_msg = (
@@ -1237,21 +1213,40 @@ async def _ai_agents_research(
         f'sonst null. Antworte AUSSCHLIESSLICH auf {lang_name} mit dem JSON-Objekt '
         "(market_value, market_value_currency, market_value_source, market_value_source_url, label_image_url)."
     )
+    inputs = [
+        {"role": "system", "content": _AI_AGENT_INSTRUCTIONS},
+        {"role": "user", "content": user_msg},
+    ]
+    agent_id = (agent_id or "").strip()
+    if agent_id:
+        # managed agent (created manually in the Mistral console, web_search
+        # tool attached there) — no agent creation needed
+        url = f"{base}/agents/completions"
+        body = {"agent_id": agent_id, "store": False, "inputs": inputs, "temperature": 0.1}
+    else:
+        # v2.8.1: stateless conversation with INLINE tools = exactly ONE billed
+        # web search; no POST /v1/agents (agent create) anymore
+        url = f"{base}/conversations"
+        body = {"model": "mistral-small-latest", "store": False, "inputs": inputs,
+                "tools": [{"type": "web_search"}], "temperature": 0.1}
     try:
-        async with session.post(
-            f"{base}/conversations",
-            json={"agent_id": agent_id, "store": False,
-                  "inputs": [{"role": "user", "content": user_msg}]},
-            headers=headers, timeout=45,
-        ) as resp:
+        async with session.post(url, json=body, headers=headers, timeout=45) as resp:
             if resp.status != 200:
                 snippet = (await resp.text())[:300]
-                _LOGGER.warning("WhiskyDB research: conversations HTTP %s — body: %.300s "
-                                "(fields stay null, no hallucination)", resp.status, snippet)
+                ep = url.rsplit("/", 1)[-1]
+                if resp.status in (400, 403):
+                    _LOGGER.warning(
+                        "WhiskyDB research: %s HTTP %s — body: %.300s | Hinweis: Tier erlaubt "
+                        "keine Conversations-/Agent-Nutzung? agent_id-Option setzen (Managed "
+                        "Agent mit web_search in der Mistral-Konsole anlegen) oder API-Key/"
+                        "Tier prüfen. Felder bleiben null (keine Halluzination).", ep, resp.status, snippet)
+                else:
+                    _LOGGER.warning("WhiskyDB research: %s HTTP %s — body: %.300s "
+                                    "(fields stay null, no hallucination)", ep, resp.status, snippet)
                 return None
             data = await resp.json(content_type=None)
     except Exception as exc:
-        _LOGGER.warning("WhiskyDB research: conversations failed (%s)", exc)
+        _LOGGER.warning("WhiskyDB research: request to %s failed (%s)", url, exc)
         return None
 
     # 3) extract the assistant text from outputs and parse strict JSON
@@ -1375,6 +1370,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         "ai_web_search":  bool(ai_web),
         "base_currency":  base_currency,
         "fx_rates":       fx_rates,
+        "agent_id":       str(entry.options.get("agent_id") or entry.data.get("agent_id") or "").strip(),
     }
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -1403,7 +1399,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         if not gkey:
             connection.send_result(msg["id"], {"result": None, "error": ERR_NO_KEY})
             return
-        result, err = await _ai_analyze_whisky_photo(hass, msg["image_b64"], msg["mime_type"], gkey, gbase, msg.get("language", "de"), web_search=gweb)
+        result, err = await _ai_analyze_whisky_photo(hass, msg["image_b64"], msg["mime_type"], gkey, gbase, msg.get("language", "de"), web_search=gweb, agent_id=hass.data[DOMAIN][entry.entry_id].get("agent_id", ""))
         connection.send_result(msg["id"], {"result": result, "error": err})
 
     websocket_api.async_register_command(hass, ws_analyze_photo)
@@ -1426,7 +1422,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             connection.send_result(msg["id"], {"result": None, "error": None})
             return
         gcur = hass.data[DOMAIN][entry.entry_id].get("base_currency", DEFAULT_BASE_CURRENCY)
-        result, err = await _ai_search_whisky_text(hass, query, gkey, gbase, msg.get("language", "de"), web_search=gweb, base_currency=gcur)
+        result, err = await _ai_search_whisky_text(hass, query, gkey, gbase, msg.get("language", "de"), web_search=gweb, base_currency=gcur, agent_id=hass.data[DOMAIN][entry.entry_id].get("agent_id", ""))
         connection.send_result(msg["id"], {"result": result, "error": err})
 
     websocket_api.async_register_command(hass, ws_search_whisky)
@@ -1458,7 +1454,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             return
         meta = w.get("whisky_meta") or {}
         query = " ".join(str(p) for p in [w.get("name"), meta.get("distillery"), meta.get("expression")] if p)
-        result, err = await _ai_search_whisky_text(hass, query, gkey, gbase, msg.get("language", "de"), web_search=gweb, base_currency=gcur)
+        result, err = await _ai_search_whisky_text(hass, query, gkey, gbase, msg.get("language", "de"), web_search=gweb, base_currency=gcur, agent_id=hass.data[DOMAIN][entry.entry_id].get("agent_id", ""))
         connection.send_result(msg["id"], {"result": result, "error": err})
 
     websocket_api.async_register_command(hass, ws_research_whisky)
@@ -1987,7 +1983,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 skipped.append(w.get("name"))
                 continue
             query = " ".join(str(p) for p in [w.get("name"), meta.get("distillery"), meta.get("expression")] if p)
-            result, err = await _ai_search_whisky_text(hass, query, gkey, gbase, "de", web_search=gweb, base_currency=gcur)
+            result, err = await _ai_search_whisky_text(hass, query, gkey, gbase, "de", web_search=gweb, base_currency=gcur, agent_id=hass.data[DOMAIN][entry.entry_id].get("agent_id", ""))
             if not result:
                 failed.append({"name": w.get("name"), "error": err})
             else:
@@ -2028,6 +2024,8 @@ async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> Non
     base_currency, fx_rates = _entry_currency_cfg(entry)
     hass.data[DOMAIN][entry.entry_id]["base_currency"] = base_currency
     hass.data[DOMAIN][entry.entry_id]["fx_rates"] = fx_rates
+    hass.data[DOMAIN][entry.entry_id]["agent_id"] = str(
+        entry.options.get("agent_id", entry.data.get("agent_id", "")) or "").strip()
     # Key or endpoint changed → re-discover available models
     _AI_MODELS["text"] = _AI_MODELS["vision"] = None
     _AI_MODELS["discovered"] = False

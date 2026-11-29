@@ -32,14 +32,16 @@
           "ai_base_url": "AI-endpoint",
           "ai_web_search": "AI-webzoekopdracht (marktwaarde en etiket) Mistral factureert webzoekopdrachten apart — momenteel ca. $30 per 1.000 zoekopdrachten.",
           "base_currency": "Basisvaluta (ISO-4217)",
-          "fx_rates": "Wisselkoersen (valuta → factor ten opzichte van basisvaluta)"
+          "fx_rates": "Wisselkoersen (valuta → factor ten opzichte van basisvaluta)",
+          "agent_id": "Beheerde agent-ID (optioneel)"
         },
         "data_description": {
           "ai_api_key": "Maak een nieuwe sleutel aan op console.mistral.ai. Laat leeg voor alleen handmatige invoer.",
           "ai_base_url": "Standaard: https://api.mistral.ai/v1 (Mistral). Voor lokale modellen bijv. http://localhost:11434/v1 (Ollama).",
           "ai_web_search": "Zoekt via websearch actuele winkelprijzen en productetiketfoto's (alleen Mistral; door Mistral apart gefactureerd). Standaard AAN op het Mistral-endpoint, UIT op lokale endpoints (Ollama/LM Studio).",
           "base_currency": "Valuta van de verzameling. Marktwaarden in andere valuta worden omgerekend via de wisselkoerstabel voor sensoren en statistieken. Standaard EUR.",
-          "fx_rates": "Handmatige koerstabel, bijv. {\"SEK\": 0.085, \"NOK\": 0.08}. Geen live-FX-ophaling; koersen handmatig bijwerken."
+          "fx_rates": "Handmatige koerstabel, bijv. {\"SEK\": 0.085, \"NOK\": 0.08}. Geen live-FX-ophaling; koersen handmatig bijwerken.",
+          "agent_id": "Alleen nodig als je Mistral-laag /v1/conversations weigert (HTTP 403): maak een agent met de web_search-tool in de Mistral-console (Agent Studio) en plak hier de agent_id. Leeg = standaardpad (statusloze conversatie met inline web_search)."
         }
       }
     },

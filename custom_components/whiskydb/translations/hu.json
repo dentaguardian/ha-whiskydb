@@ -32,14 +32,16 @@
           "ai_base_url": "AI végpont",
           "ai_web_search": "AI webes keresés (piaci érték és címke) — a Mistral a webes kereséseket külön számítja fel, jelenleg kb. 30 USD / 1000 keresés.",
           "base_currency": "Alap pénznem (ISO-4217)",
-          "fx_rates": "Árfolyamok (pénznem → szorzó az alap pénznemhez)"
+          "fx_rates": "Árfolyamok (pénznem → szorzó az alap pénznemhez)",
+          "agent_id": "Felügyelt ügynök azonosítója (opcionális)"
         },
         "data_description": {
           "ai_api_key": "Hozzon létre új kulcsot a console.mistral.ai oldalon. Hagyja üresen, ha csak kézi bevitelt használ.",
           "ai_base_url": "Alapértelmezett: https://api.mistral.ai/v1 (Mistral). Helyi modellekhez pl. http://localhost:11434/v1 (Ollama).",
           "ai_web_search": "Webes kereséssel aktuális kiskereskedelmi árakat és termékcímke-fotókat keres (csak Mistral; a Mistral külön számítja fel). Alapértelmezetten BE a Mistral végpontnál, KI helyi végpontoknál (Ollama/LM Studio).",
           "base_currency": "A gyűjtemény alap pénzneme. A más pénznemben lévő piaci értékeket a szenzorok és statisztikák számára az árfolyamtáblázat alakítja át. Alapértelmezés: EUR.",
-          "fx_rates": "Kézi árfolyamtábla, pl. {\"SEK\": 0.085, \"NOK\": 0.08}. Nincs élő FX-lekérés; az árfolyamokat kézzel frissítse."
+          "fx_rates": "Kézi árfolyamtábla, pl. {\"SEK\": 0.085, \"NOK\": 0.08}. Nincs élő FX-lekérés; az árfolyamokat kézzel frissítse.",
+          "agent_id": "Csak akkor kell, ha a Mistral-csomagod elutasítja a /v1/conversations kérést (HTTP 403): hozz létre egy ügynököt web_search eszközzel a Mistral-konzolon (Agent Studio), és másold ide az agent_id-t. Üres = alapértelmezett út (állapotmentes beszélgetés beágyazott web_search-cel)."
         }
       }
     },

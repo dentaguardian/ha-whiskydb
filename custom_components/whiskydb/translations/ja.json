@@ -32,14 +32,16 @@
           "ai_base_url": "AIエンドポイント",
           "ai_web_search": "AIウェブ検索（市場価値とラベル） Mistralはウェブ検索を別途課金します — 現在、約1,000検索あたり30ドル。",
           "base_currency": "基準通貨（ISO-4217）",
-          "fx_rates": "為替レート（通貨 → 基準通貨への換算係数）"
+          "fx_rates": "為替レート（通貨 → 基準通貨への換算係数）",
+          "agent_id": "マネージドエージェントID（任意）"
         },
         "data_description": {
           "ai_api_key": "console.mistral.aiで新しいキーを作成してください。手動入力のみにする場合は空欄のままにします。",
           "ai_base_url": "デフォルト：https://api.mistral.ai/v1（Mistral）。ローカルモデルは例：http://localhost:11434/v1（Ollama）。",
           "ai_web_search": "ウェブ検索で現在の小売価格と製品ラベル写真を検索します（Mistralのみ。Mistralが別途課金）。MistralエンドポイントではデフォルトON、ローカルエンドポイント（Ollama/LM Studio）ではOFF。",
           "base_currency": "コレクションの基軸通貨。他の通貨の市場価値は、センサーと統計のための為替レート表で換算されます。既定値は EUR です。",
-          "fx_rates": "手動のレート表。例: {\"SEK\": 0.085, \"NOK\": 0.08}。ライブ取得は行わず、レートは手動で更新してください。"
+          "fx_rates": "手動のレート表。例: {\"SEK\": 0.085, \"NOK\": 0.08}。ライブ取得は行わず、レートは手動で更新してください。",
+          "agent_id": "Mistralのプランが /v1/conversations を拒否する場合（HTTP 403）のみ必要です。Mistralコンソール（Agent Studio）で web_search ツール付きのエージェントを作成し、その agent_id をここに貼り付けてください。空 = 標準パス（inline web_search のステートレス会話）。"
         }
       }
     },

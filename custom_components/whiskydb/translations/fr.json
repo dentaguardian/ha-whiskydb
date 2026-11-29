@@ -32,14 +32,16 @@
           "ai_base_url": "Endpoint IA",
           "ai_web_search": "Recherche web IA (valeur de marché et étiquette) Mistral facture les recherches web séparément — actuellement environ 30 $ par 1 000 recherches.",
           "base_currency": "Devise de base (ISO-4217)",
-          "fx_rates": "Taux de change (devise → facteur vers la devise de base)"
+          "fx_rates": "Taux de change (devise → facteur vers la devise de base)",
+          "agent_id": "ID d'agent géré (facultatif)"
         },
         "data_description": {
           "ai_api_key": "Créez une nouvelle clé sur console.mistral.ai. Laissez vide pour une saisie uniquement manuelle.",
           "ai_base_url": "Par défaut : https://api.mistral.ai/v1 (Mistral). Pour des modèles locaux, p. ex. http://localhost:11434/v1 (Ollama).",
           "ai_web_search": "Recherche les prix actuels du commerce et les photos d'étiquette via la recherche web (Mistral uniquement ; facturé séparément par Mistral). Activé par défaut sur l'endpoint Mistral, désactivé sur les endpoints locaux (Ollama/LM Studio).",
           "base_currency": "Devise de la collection. Les valeurs de marché dans d'autres devises sont converties via le tableau de taux de change pour les capteurs et les statistiques. Par défaut EUR.",
-          "fx_rates": "Tableau de taux manuel, ex. {\"SEK\": 0.085, \"NOK\": 0.08}. Sans récupération live des taux ; mets à jour les taux manuellement."
+          "fx_rates": "Tableau de taux manuel, ex. {\"SEK\": 0.085, \"NOK\": 0.08}. Sans récupération live des taux ; mets à jour les taux manuellement.",
+          "agent_id": "Nécessaire uniquement si ton offre Mistral refuse /v1/conversations (HTTP 403) : crée un agent avec l'outil web_search dans la console Mistral (Agent Studio) et colle son agent_id ici. Vide = chemin standard (conversation sans état avec web_search en ligne)."
         }
       }
     },

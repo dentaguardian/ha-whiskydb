@@ -32,14 +32,16 @@
           "ai_base_url": "Điểm cuối AI",
           "ai_web_search": "Tìm kiếm web bằng AI (giá thị trường & nhãn) — Mistral tính phí tìm kiếm web riêng, hiện khoảng 30 USD/1.000 lượt tìm.",
           "base_currency": "Tiền tệ cơ sở (ISO-4217)",
-          "fx_rates": "Tỷ giá (tiền tệ → hệ số so với tiền tệ cơ sở)"
+          "fx_rates": "Tỷ giá (tiền tệ → hệ số so với tiền tệ cơ sở)",
+          "agent_id": "ID tác nhân được quản lý (tùy chọn)"
         },
         "data_description": {
           "ai_api_key": "Tạo khóa mới trên console.mistral.ai. Để trống chỉ khi nhập thủ công.",
           "ai_base_url": "Mặc định: https://api.mistral.ai/v1 (Mistral). Cho mô hình cục bộ, ví dụ http://localhost:11434/v1 (Ollama).",
           "ai_web_search": "Tìm giá bán lẻ hiện tại và ảnh nhãn sản phẩm qua tìm kiếm web (chỉ Mistral; Mistral tính phí riêng). Mặc định BẬT tại điểm cuối Mistral, TẮT tại điểm cuối cục bộ (Ollama/LM Studio).",
           "base_currency": "Tiền tệ cơ sở của bộ sưu tập. Giá thị trường bằng tiền tệ khác được quy đổi theo bảng tỷ giá cho cảm biến và thống kê. Mặc định EUR.",
-          "fx_rates": "Bảng tỷ giá thủ công, vd. {\"SEK\": 0.085, \"NOK\": 0.08}. Không lấy FX trực tiếp; cập nhật tỷ giá thủ công."
+          "fx_rates": "Bảng tỷ giá thủ công, vd. {\"SEK\": 0.085, \"NOK\": 0.08}. Không lấy FX trực tiếp; cập nhật tỷ giá thủ công.",
+          "agent_id": "Chỉ cần khi gói Mistral của bạn từ chối /v1/conversations (HTTP 403): tạo một tác nhân có công cụ web_search trong bảng điều khiển Mistral (Agent Studio) rồi dán agent_id vào đây. Để trống = đường dẫn chuẩn (hội thoại không lưu trạng thái với web_search inline)."
         }
       }
     },

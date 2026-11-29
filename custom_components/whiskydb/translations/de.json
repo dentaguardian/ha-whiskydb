@@ -32,14 +32,16 @@
           "ai_base_url": "KI-Endpunkt",
           "ai_web_search": "KI-Websuche (Marktwert & Etikett) Mistral rechnet Websuchen separat ab — aktuell ca. 30 $ pro 1.000 Suchen.",
           "base_currency": "Basiswährung (ISO-4217)",
-          "fx_rates": "Referenzkurse (Währung → Faktor zur Basiswährung)"
+          "fx_rates": "Referenzkurse (Währung → Faktor zur Basiswährung)",
+          "agent_id": "Managed-Agent-ID (optional)"
         },
         "data_description": {
           "ai_api_key": "Neuen Key auf console.mistral.ai erstellen. Leer lassen für reine manuelle Eingabe.",
           "ai_base_url": "Standard: https://api.mistral.ai/v1 (Mistral). Für lokale Modelle z. B. http://localhost:11434/v1 (Ollama).",
           "ai_web_search": "Recherchiert aktuelle Fachhandelspreise und Produktfoto-Etiketten per Websuche (nur Mistral; bei Mistral separat abgerechnet). Standard AN beim Mistral-Endpunkt, AUS bei lokalen Endpunkten (Ollama/LM Studio).",
           "base_currency": "Heimatwährung der Sammlung. Marktwerte in anderen Währungen werden anhand der Kurstabelle für Sensoren und Statistik umgerechnet. Standard EUR.",
-          "fx_rates": "Manuelle Kurstabelle, z. B. {\"SEK\": 0.085, \"NOK\": 0.08}. Kein Live-FX-Abruf; Kurse manuell pflegen."
+          "fx_rates": "Manuelle Kurstabelle, z. B. {\"SEK\": 0.085, \"NOK\": 0.08}. Kein Live-FX-Abruf; Kurse manuell pflegen.",
+          "agent_id": "Nur nötig, wenn dein Mistral-Tier /v1/conversations ablehnt (HTTP 403): Agent mit web_search-Tool in der Mistral-Konsole (Agent Studio) anlegen und agent_id hier eintragen. Leer = Standardpfad (zustandslose Conversation mit inline web_search-Tool)."
         }
       }
     },

@@ -32,14 +32,16 @@
           "ai_base_url": "Endpoint AI",
           "ai_web_search": "Pencarian web AI (nilai pasar & label) — Mistral menagih pencarian web secara terpisah, saat ini sekitar $30 per 1.000 pencarian.",
           "base_currency": "Mata uang dasar (ISO-4217)",
-          "fx_rates": "Kurs (mata uang → faktor terhadap mata uang dasar)"
+          "fx_rates": "Kurs (mata uang → faktor terhadap mata uang dasar)",
+          "agent_id": "ID agen terkelola (opsional)"
         },
         "data_description": {
           "ai_api_key": "Buat kunci baru di console.mistral.ai. Biarkan kosong hanya untuk entri manual.",
           "ai_base_url": "Default: https://api.mistral.ai/v1 (Mistral). Untuk model lokal, mis. http://localhost:11434/v1 (Ollama).",
           "ai_web_search": "Mencari harga ritel terkini dan foto label produk melalui pencarian web (hanya Mistral; ditagih terpisah oleh Mistral). Default AKTIF di endpoint Mistral, NONAKTIF di endpoint lokal (Ollama/LM Studio).",
           "base_currency": "Mata uang dasar koleksi. Nilai pasar dalam mata uang lain dikonversi dengan tabel kurs untuk sensor dan statistik. Default EUR.",
-          "fx_rates": "Tabel kurs manual, mis. {\"SEK\": 0.085, \"NOK\": 0.08}. Tanpa pengambilan FX langsung; perbarui kurs secara manual."
+          "fx_rates": "Tabel kurs manual, mis. {\"SEK\": 0.085, \"NOK\": 0.08}. Tanpa pengambilan FX langsung; perbarui kurs secara manual.",
+          "agent_id": "Hanya diperlukan jika tier Mistral Anda menolak /v1/conversations (HTTP 403): buat agen dengan alat web_search di konsol Mistral (Agent Studio) lalu tempel agent_id di sini. Kosong = jalur standar (percakapan tanpa status dengan web_search inline)."
         }
       }
     },

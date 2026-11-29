@@ -32,14 +32,16 @@
           "ai_base_url": "AI-päätepiste",
           "ai_web_search": "AI-verkkohaku (markkina-arvo & etiketti) — Mistral laskuttaa verkkohaut erikseen, tällä hetkellä noin 30 USD / 1 000 hakua.",
           "base_currency": "Kotivaluutta (ISO-4217)",
-          "fx_rates": "Kurssit (valuutta → kerroin perusvaluuttaan)"
+          "fx_rates": "Kurssit (valuutta → kerroin perusvaluuttaan)",
+          "agent_id": "Hallitun agentin tunnus (valinnainen)"
         },
         "data_description": {
           "ai_api_key": "Luo uusi avain osoitteessa console.mistral.ai. Jätä tyhjäksi vain manuaalista syöttöä varten.",
           "ai_base_url": "Oletus: https://api.mistral.ai/v1 (Mistral). Paikallisille malleille esim. http://localhost:11434/v1 (Ollama).",
           "ai_web_search": "Hakee ajankohtaisia kauppojen hintoja ja tuote-etikettikuvia verkkohaulla (vain Mistral; laskutetaan erikseen Mistralin toimesta). Oletuksena PÄÄLLÄ Mistral-päätepisteessä, POIS paikallisissa päätepisteissä (Ollama/LM Studio).",
           "base_currency": "Kokoelman perusvaluutta. Muissa valuutoissa olevat markkina-arvot muunnetaan kurssitaulukolla sensoreita ja tilastoja varten. Oletus EUR.",
-          "fx_rates": "Manuaalinen kurssitaulukko, esim. {\"SEK\": 0.085, \"NOK\": 0.08}. Ei live-FX-hakua; päivitä kurssit manuaalisesti."
+          "fx_rates": "Manuaalinen kurssitaulukko, esim. {\"SEK\": 0.085, \"NOK\": 0.08}. Ei live-FX-hakua; päivitä kurssit manuaalisesti.",
+          "agent_id": "Tarvitaan vain, jos Mistral-tilisi estää /v1/conversations-kutsut (HTTP 403): luo agentti web_search-työkalulla Mistralin konsolissa (Agent Studio) ja liitä sen agent_id tähän. Tyhjä = oletuspolku (tilaton keskustelu inline-web_searchilla)."
         }
       }
     },

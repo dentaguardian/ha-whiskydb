@@ -32,14 +32,16 @@
           "ai_base_url": "AI uç noktası",
           "ai_web_search": "AI web araması (piyasa değeri ve etiket) — Mistral web aramalarını ayrı faturalandırır, şu anda 1.000 arama başına yaklaşık 30 USD.",
           "base_currency": "Ana para birimi (ISO-4217)",
-          "fx_rates": "Kurlar (para birimi → ana para birimine oran)"
+          "fx_rates": "Kurlar (para birimi → ana para birimine oran)",
+          "agent_id": "Yönetilen ajan kimliği (isteğe bağlı)"
         },
         "data_description": {
           "ai_api_key": "console.mistral.ai adresinde yeni bir anahtar oluşturun. Yalnızca manuel giriş için boş bırakın.",
           "ai_base_url": "Varsayılan: https://api.mistral.ai/v1 (Mistral). Yerel modeller için örn. http://localhost:11434/v1 (Ollama).",
           "ai_web_search": "Web aramasıyla güncel perakende satış fiyatlarını ve ürün etiketi fotoğraflarını arar (yalnızca Mistral; Mistral tarafından ayrı faturalandırılır). Mistral uç noktasında varsayılan AÇIK, yerel uç noktalarda (Ollama/LM Studio) KAPALI.",
           "base_currency": "Koleksiyonun temel para birimi. Diğer para birimlerindeki piyasa değerleri sensörler ve istatistikler için kur tablosuyla dönüştürülür. Varsayılan EUR.",
-          "fx_rates": "Manuel kur tablosu, örn. {\"SEK\": 0.085, \"NOK\": 0.08}. Canlı FX çekimi yok; kurları elle güncelleyin."
+          "fx_rates": "Manuel kur tablosu, örn. {\"SEK\": 0.085, \"NOK\": 0.08}. Canlı FX çekimi yok; kurları elle güncelleyin.",
+          "agent_id": "Yalnızca Mistral katmanınız /v1/conversations isteğini reddederse (HTTP 403) gerekir: Mistral konsolunda (Agent Studio) web_search aracına sahip bir ajan oluşturun ve agent_id'sini buraya yapıştırın. Boş = standart yol (satır içi web_search içeren durumsuz görüşme)."
         }
       }
     },

@@ -111,6 +111,9 @@ class WhiskyDBOptionsFlow(config_entries.OptionsFlow):
                         # v2.8.0: base currency + manual reference rates
                         "base_currency": _clean_currency(user_input.get("base_currency"), DEFAULT_BASE_CURRENCY),
                         "fx_rates": fx,
+                        # v2.8.1: managed agent id (fallback for tiers without
+                        # agent/conversation creation rights)
+                        "agent_id": str(user_input.get("agent_id") or "").strip(),
                     },
                 )
 
@@ -140,6 +143,10 @@ class WhiskyDBOptionsFlow(config_entries.OptionsFlow):
             current_fx_text = ", ".join(f"{k}={v}" for k, v in sorted(current_fx.items()))
         else:
             current_fx_text = str(current_fx)
+        current_agent = str(
+            self._config_entry.options.get("agent_id")
+            or self._config_entry.data.get("agent_id") or ""
+        ).strip()
 
         return self.async_show_form(
             step_id="init",
@@ -151,5 +158,6 @@ class WhiskyDBOptionsFlow(config_entries.OptionsFlow):
                 # v2.8.0: base currency (ISO-4217) + editable reference rates
                 vol.Optional("base_currency", default=current_base_cur): str,
                 vol.Optional("fx_rates", default=current_fx_text): str,
+                vol.Optional("agent_id", default=current_agent): str,
             }),
         )

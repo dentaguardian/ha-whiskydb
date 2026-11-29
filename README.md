@@ -110,6 +110,12 @@ The options also include (v2.8.0):
   for `fi`) and reports the price in the shop's currency together with its
   ISO-4217 code; the card shows the bottle's currency plus the converted value
   in the base currency.
+- **Managed agent ID** (v2.8.1, optional) – only needed when your Mistral tier
+  rejects the research endpoint with HTTP 403 ("Creating agents is not
+  available…"): in the Mistral console (console.mistral.ai) open **Agent
+  Studio**, create an agent with the **web_search** tool, and paste its
+  `agent_id` here. Empty = standard path (stateless conversation with inline
+  web_search tool).
 
 **AI answer language:** label recognition and AI search respond automatically
 in the language set in Home Assistant under *Settings → General → Language*.
@@ -235,6 +241,13 @@ Example response:
 ```
 
 `error` is `null` on success; on failure the fields stay `null` (never guessed).
+
+## What changed in v2.8.1
+
+- **Stage-2 research on the Conversations API** (fix for live log `agent create HTTP 403 … code 3000`): the `POST /v1/agents` agent creation is removed completely. The market-value/label research now calls `POST /v1/conversations` directly with inline `tools: [{"type": "web_search"}]`, `store: false` — still exactly ONE billed web search per research action. The chat-completions fallback without tools (fields null instead of hallucination) is unchanged as the last stage.
+- **New option `agent_id` (optional)** for tiers that also block `/v1/conversations`: when set, `POST /v1/agents/completions` is used with that managed agent (no agent creation needed). How to get one: Mistral console (console.mistral.ai) → Agent Studio → create an agent with the `web_search` tool → copy its `agent_id` into the WhiskyDB options.
+- **Sharper error logs**: HTTP 400/403 from the research endpoint now log a clear hint (tier allows no agent/conversation usage? → set the `agent_id` option or check API key/tier) plus the response body — never silently null.
+- manifest 2.8.1, card stays 1.9.0 (no card change)
 
 ## What changed in v2.8.0
 

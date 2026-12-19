@@ -246,35 +246,33 @@ Example response:
 
 ## What changed in v2.9.0 — purchase value & whisky-journey statistics (card 1.9.4)
 
-Requested by Dean (18.12.2026).
-
 - **New sensor `sensor.whiskydb_purchase_value`** – total purchase value of
   ALL bottles (`price` × slot count, every status), converted to the base
   currency exactly like `collection_value` (reference-rate table, missing rate
   → raw value). Attributes: `by_status` (`sealed` / `opened` / `finished`),
   `stock` (sealed + opened), `price_coverage` (`with_price` / `total` — slots
   of records that have a purchase price / all slots) and `base_currency`.
-  On Dean's collection (stand 18.12.: 70 slots, 61 with price): state ≈
-  **2.721,83 EUR**, `by_status` ≈ stock 1.659,65 / finished 1.062,18,
-  `price_coverage` 61 / 70. Pure read of stored prices — no new websocket
-  command, no migration, the DB fingerprint is untouched.
+  Worked example (maintainer's collection, 2026-12-18: 70 slots, 61 with a
+  purchase price): state ≈ **2,721.83 EUR**, `by_status` ≈ stock 1,659.65 /
+  finished 1,062.18, `price_coverage` 61 / 70. Pure read of stored prices —
+  no new websocket command, no migration, the DB fingerprint is untouched.
 - **⚠️ Breaking: `sensor.whiskydb_collection_value` now counts SEALED bottles
   only** (market value is only tracked for sealed bottles; before v2.9.0 the
   opened bottles were included). The `current_value`-or-`price` fallback per
   record is unchanged, `by_currency` follows the same sealed-only rule, and
   `average_price` is now the value per SEALED bottle (`value / sealed slots`).
-  On Dean's collection the state drops from 2.093,31 to ≈ **1.638,78 EUR**
-  (the 7 opened bottles fall out: 392,58 EUR market value + 61,95 EUR
-  price-fallback of the Whistler). `whiskydb_total` / `_opened` / `_sealed` /
+  In the worked example the state drops from 2,093.31 to about **1,638.78 EUR**
+  (the 7 opened bottles fall out: 392.58 EUR market value + 61.95 EUR price
+  fallback of the Whistler). `whiskydb_total` / `_opened` / `_sealed` /
   `_finished` / `_distilleries` / `_average_age` are unchanged. Automations
   that used `collection_value` as "value of the remaining stock" should switch
   to the new `whiskydb_purchase_value` (all bottles) or read the opened share
   separately.
-- **Card 1.9.4**: the statistics modal gets a new **Kaufwert** block —
-  Voll / Angebrochen / Leer / Bestand / Gesamt, plus a coverage hint
-  ("x / y mit Kaufpreis"), computed client-side from `get_data` with the same
-  definitions as the new sensor (FX conversion included); all values escaped.
-  New i18n keys in all 27 card language dicts; integration i18n
+- **Card 1.9.4**: the statistics modal gets a new purchase value block
+  (full / opened / finished / stock / total), plus a coverage hint
+  ("x / y with purchase price"), computed client-side from `get_data` with the
+  same definitions as the new sensor (FX conversion included); all values
+  escaped. New i18n keys in all 27 card language dicts; integration i18n
   (`strings.json` + all 28 `translations/*.json`) carries the new sensor and
   the adjusted collection-value description.
 - manifest 2.9.0, card 1.9.4 (cache buster `?v=2.9.0`)
@@ -410,7 +408,7 @@ Hotfix for a **NameError in all text-based AI functions** (`whiskydb/search_whis
 
 Fix for the broken **photo analysis** (text search was unaffected):
 
-- `pixtral-12b` is deprecated (02.11.2025) and retired (31.12.2025) at Mistral — removed from the vision model lists; the current multimodal models are `mistral-medium-latest` / `mistral-small-latest`.
+- `pixtral-12b` is deprecated (2025-11-02) and retired (2025-12-31) at Mistral — removed from the vision model lists; the current multimodal models are `mistral-medium-latest` / `mistral-small-latest`.
 - The image is now sent per model in two variants: first the nested `image_url` object (OpenAI/Ollama standard), and on HTTP 400 one retry with the plain-string variant that Mistral expects (`"image_url": "data:...;base64,..."`) — only then the next model. Foreign endpoints stay compatible.
 - Error logging now includes the response body (first ~300 chars) on any non-200, so 400s are unambiguously explainable.
 
@@ -420,7 +418,7 @@ Fix for the broken **photo analysis** (text search was unaffected):
 
 - New optional tasting fields `wishlist` (`again` / `only_at_price` / `never`, validated) and `wishlist_price` (price limit, only relevant for `only_at_price`), accepted by `add_tasting` / `update_tasting` and editable in the tasting form; shown as a row in the tasting detail.
 - **Effective recommendation per whisky**: among several tastings of the same whisky (linked or free, grouped by linked id or name+distillery), the temporally newest tasting WITH a verdict is the current recommendation; newer tastings without a verdict don't change it, older verdicts remain visible as history in the tasting detail.
-- **Wishlist overview** at the top of the 🥂 Verkostungen tab: one row per whisky with name, distillery, effective verdict badge, price limit, decision date and a jump link to the tasting — grouped into "Zu kaufen" (not owned) and "Wieder kaufen" (owned). `never` stays in the tasting detail only (the overview is a shopping list, not a graveyard). Plus a verdict filter in the tab toolbar.
+- **Wishlist overview** at the top of the 🥂 Tastings tab: one row per whisky with name, distillery, effective verdict badge, price limit, decision date and a jump link to the tasting — grouped into "To buy" (not owned) and "Buy again" (owned). `never` stays in the tasting detail only (the overview is a shopping list, not a graveyard). Plus a verdict filter in the tab toolbar.
 - 12-language i18n for all new strings and service fields. Card 1.6.0 → 1.7.0.
 
 ## What changed in v2.5.0
@@ -433,15 +431,15 @@ Fix for the broken **photo analysis** (text search was unaffected):
 
 - New fields `current_value_source` (e.g. `whisky.de`) and `current_value_date` (YYYY-MM-DD) on whisky records, editable via card form and `add_whisky`/`update_whisky`. Rule enforced by the backend: **`current_value` requires `current_value_date`**. Only regular retail prices count as market value (whisky.de, whisky.com, whiskyfass.de, Whisky-Erlebnis-OL — no promo/portal low prices; noted in the form).
 - **€/dram per bottle** (2.5 cl rule: price ÷ (volume_ml ÷ 25)) in the detail view, with transparent basis: purchase price when present, otherwise market value (e.g. a gifted bottle shows €/dram on market basis).
-- **Statistics panel**: purchase value vs. market value of the remaining stock, plus the derived delta in € and % — computed only, never stored. The market sum only covers records that actually have a `current_value`, and the coverage is shown (`davon mit Marktwert: 14 / 40`).
+- **Statistics panel**: purchase value vs. market value of the remaining stock, plus the derived delta in € and % — computed only, never stored. The market sum only covers records that actually have a `current_value`, and the coverage is shown (`of which with market value: 14 / 40`).
 - The existing `sensor.whiskydb_collection_value` and all services keep their behavior (no breaking change). The migration of researched market prices out of `price` into `current_value` is a separate, explicitly approved data step.
 
 ## What changed in v2.3.0
 
 The tasting diary is now a **first-class, separate flow** — tastings are events, not possessions:
 
-- New card tab **🥂 Verkostungen** shows only the tasting diary (`tasting_log`), newest first (optionally best first), with a source filter (own bottle / sample / bar / at friends' / festival / shop / other). The **🥂 Getrunkene** tab now shows only emptied possessions (finished bottles and samples of your own collection) — no more mixing, no double display.
-- The **🥂 Verkostung** button is always visible in the card header (not buried in a tab), and the tasting form is its own dialog — clearly separated from adding a bottle to the collection.
+- New card tab **🥂 Tastings** shows only the tasting diary (`tasting_log`), newest first (optionally best first), with a source filter (own bottle / sample / bar / at friends' / festival / shop / other). The **🥂 Finished** tab now shows only emptied possessions (finished bottles and samples of your own collection) — no more mixing, no double display.
+- The **🥂 Tasting** button is always visible in the card header (not buried in a tab), and the tasting form is its own dialog — clearly separated from adding a bottle to the collection.
 - Tastings can be **linked to a collection whisky** (`linked_whisky_id`) or stand completely free, and now capture the full tasting context: occasion, company, glass, water added, how long the bottle had been open (`opened_minutes`), and structured own notes (nose / palate / finish).
 - **New rating schema**: five sub-scores 0–5 in 0.25 steps (nose 20 %, taste 35 %, finish 25 %, complexity 12 %, presentation 8 %); the weighted total is stored as `score_total` (rounded to 0.25, ties up) and `score_exact`. Bottles aggregate the `score_total` of all their linked tastings (`Ø exact → rounded`, with count and per-dimension means in the detail view). The star display is replaced by a `X.XX / 5` badge; the legacy `rating` field is kept untouched for old data. Sorting: higher = better.
 - **Blind tasting**: official/external notes (`official_notes`, `official_rating`) are hidden in the card until explicitly revealed per tasting (`notes_revealed`).

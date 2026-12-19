@@ -67,7 +67,10 @@
         "name": "WhiskyDB Αποστακτήρια"
       },
       "whiskydb_collection_value": {
-        "name": "WhiskyDB Αξία συλλογής"
+        "name": "WhiskyDB Αξία συλλογής (μόνο σφραγισμένα)"
+      },
+      "whiskydb_purchase_value": {
+        "name": "WhiskyDB Αξία αγοράς"
       },
       "whiskydb_average_age": {
         "name": "WhiskyDB Μέση ηλικία"

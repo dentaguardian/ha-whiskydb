@@ -67,7 +67,10 @@
         "name": "WhiskyDB โรงกลั่น"
       },
       "whiskydb_collection_value": {
-        "name": "WhiskyDB มูลค่าคอลเลกชัน"
+        "name": "WhiskyDB มูลค่าคอลเลกชัน (เฉพาะขวดที่ยังปิดผนึก)"
+      },
+      "whiskydb_purchase_value": {
+        "name": "WhiskyDB มูลค่าการซื้อ"
       },
       "whiskydb_average_age": {
         "name": "WhiskyDB อายุเฉลี่ย"

@@ -1,4 +1,4 @@
-"""WhiskyDB sensors — seven global sensors.
+"""WhiskyDB sensors — eight global sensors (v2.9.0: + purchase_value).
 
   sensor.whiskydb_total              total number of bottles (physical copies)
   sensor.whiskydb_opened             opened bottles (+ "bottles" attribute:
@@ -7,10 +7,15 @@
   sensor.whiskydb_sealed             sealed bottles
   sensor.whiskydb_finished           finished bottles
   sensor.whiskydb_distilleries       number of distinct distilleries represented
-  sensor.whiskydb_collection_value    value of the REMAINING STOCK (sealed +
-                                     opened; "finished" bottles have no
-                                     residual value and are excluded from the
-                                     total)
+  sensor.whiskydb_collection_value    MARKET value of the SEALED stock only
+                                     (v2.9.0: opened bottles no longer count —
+                                     market value is only tracked for sealed
+                                     bottles; "finished" bottles have no
+                                     residual value either)
+  sensor.whiskydb_purchase_value      PURCHASE value of ALL bottles (price x
+                                     slot count, every status, converted to
+                                     the base currency) — the total cost of
+                                     the personal whisky journey (v2.9.0)
   sensor.whiskydb_average_age         average age (years), per RECORD (not
                                      weighted by bottle count); records
                                      without a numeric age are ignored
@@ -101,9 +106,12 @@ def _opened_bottles(data: dict) -> list[dict]:
 
 
 def _collection_value(data: dict, base: str = DEFAULT_BASE_CURRENCY, fx: dict | None = None) -> float:
-    """Value of the remaining stock in the BASE currency: per-bottle values are
-    converted with the reference-rate table (v2.8.0); a missing rate falls back
-    to the raw value (treated as base)."""
+    """Market value of the SEALED stock in the BASE currency (v2.9.0: only sealed
+    slots count — opened and finished bottles are excluded; before v2.9.0 the
+    opened bottles were included). Per record the value is `current_value`,
+    falling back to `price`; per-bottle values are converted with the
+    reference-rate table (v2.8.0); a missing rate falls back to the raw value
+    (treated as base)."""
     fx = fx or {}
     total = 0.0
     for w in _whiskies(data):
@@ -115,22 +123,65 @@ def _collection_value(data: dict, base: str = DEFAULT_BASE_CURRENCY, fx: dict | 
             rate = fx.get(cur)
             if rate:
                 unit = unit * rate
-        n = sum(1 for s in w.get("slots", []) if s.get("bottle_status", "sealed") != "finished")
+        n = sum(1 for s in w.get("slots", []) if s.get("bottle_status", "sealed") == "sealed")
         total += unit * n
     return round(total, 2)
 
 
 def _value_by_currency(data: dict) -> dict:
-    """Raw value per bottle currency (transparency attribute, v2.8.0)."""
+    """Raw market value per bottle currency (transparency attribute, v2.8.0;
+    v2.9.0: sealed slots only, matching _collection_value)."""
     out: dict = {}
     for w in _whiskies(data):
         unit = float(w.get("current_value") or 0) or float(w.get("price") or 0)
         if unit <= 0:
             continue
-        n = sum(1 for s in w.get("slots", []) if s.get("bottle_status", "sealed") != "finished")
+        n = sum(1 for s in w.get("slots", []) if s.get("bottle_status", "sealed") == "sealed")
         cur = str(w.get("currency") or DEFAULT_BASE_CURRENCY).upper()
         out[cur] = round(out.get(cur, 0.0) + unit * n, 2)
     return out
+
+
+def _purchase_stats(data: dict, base: str = DEFAULT_BASE_CURRENCY, fx: dict | None = None) -> dict:
+    """Purchase value (price x slot count) of ALL bottles in the BASE currency,
+    split by bottle status (v2.9.0). FX conversion is exactly like
+    _collection_value: a missing rate falls back to the raw value (treated as
+    base). Slots with an unknown status count toward the total and the
+    coverage, but not toward any status bucket.
+
+    Returns {"by_status": {sealed, opened, finished}, "stock": sealed+opened,
+             "total": all slots, "price_coverage": {"with_price": n, "total": m}}
+    — price_coverage counts SLOTS of records that have a price / all slots.
+    """
+    fx = fx or {}
+    raw = {"sealed": 0.0, "opened": 0.0, "finished": 0.0}
+    total = 0.0
+    with_price = 0
+    all_slots = 0
+    for w in _whiskies(data):
+        slots = w.get("slots", []) or []
+        all_slots += len(slots)
+        price = float(w.get("price") or 0)
+        if price <= 0:
+            continue
+        with_price += len(slots)
+        cur = str(w.get("currency") or base).upper()
+        unit = price
+        if cur != base:
+            rate = fx.get(cur)
+            if rate:
+                unit = unit * rate
+        for s in slots:
+            total += unit
+            st = s.get("bottle_status", "sealed")
+            if st in raw:
+                raw[st] += unit
+    return {
+        "by_status": {k: round(v, 2) for k, v in raw.items()},
+        "stock": round(raw["sealed"] + raw["opened"], 2),
+        "total": round(total, 2),
+        "price_coverage": {"with_price": with_price, "total": all_slots},
+    }
 
 
 def _average_age(data: dict) -> float:
@@ -151,7 +202,7 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Sets up the seven global WhiskyDB sensors."""
+    """Sets up the eight global WhiskyDB sensors."""
     entry_data = hass.data[DOMAIN][entry.entry_id]
     async_add_entities([
         WhiskyTotalSensor(hass, entry, entry_data),
@@ -160,6 +211,7 @@ async def async_setup_entry(
         WhiskyFinishedSensor(hass, entry, entry_data),
         WhiskyDistilleriesSensor(hass, entry, entry_data),
         WhiskyCollectionValueSensor(hass, entry, entry_data),
+        WhiskyPurchaseValueSensor(hass, entry, entry_data),
         WhiskyAverageAgeSensor(hass, entry, entry_data),
     ], True)
 
@@ -307,7 +359,9 @@ class WhiskyDistilleriesSensor(WhiskyBaseSensor):
 
 
 class WhiskyCollectionValueSensor(WhiskyBaseSensor):
-    """Value of the remaining stock (sealed + opened bottles, finished excluded)."""
+    """Market value of the SEALED stock (v2.9.0: sealed bottles only — opened
+    and finished bottles are excluded; before v2.9.0 opened bottles were
+    included in the total)."""
 
     _attr_icon = "mdi:currency-eur"
 
@@ -329,13 +383,47 @@ class WhiskyCollectionValueSensor(WhiskyBaseSensor):
     def extra_state_attributes(self) -> dict:
         d = self._data
         base, fx = _entry_currency_cfg(self._entry)
-        n = len(_whiskies(d))
+        # v2.9.0: average_price is now per SEALED bottle (value / sealed slots)
+        n = _count_by_status(d, "sealed")
         avg = round(self.native_value / n, 2) if n else 0.0
         # v2.8.0: base currency + per-currency breakdown for transparency
         return {
             "average_price": avg,
             "base_currency": base,
             "by_currency": _value_by_currency(d),
+        }
+
+
+class WhiskyPurchaseValueSensor(WhiskyBaseSensor):
+    """Total PURCHASE value of ALL bottles (price x slot count, every status)
+    in the base currency — the total cost of the personal whisky journey
+    (v2.9.0). Pure read of stored prices, no new websocket command."""
+
+    _attr_icon = "mdi:cash-multiple"
+
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self._attr_unique_id = f"{DOMAIN}_purchase_value"
+        # unit follows the configured base currency (like collection_value)
+        base, _fx = _entry_currency_cfg(self._entry)
+        self._attr_native_unit_of_measurement = base
+        self._attr_translation_key = f"{DOMAIN}_purchase_value"
+        self.entity_id = f"sensor.{self._attr_unique_id}"
+
+    @property
+    def native_value(self) -> float:
+        base, fx = _entry_currency_cfg(self._entry)
+        return _purchase_stats(self._data, base, fx)["total"]
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        base, fx = _entry_currency_cfg(self._entry)
+        stats = _purchase_stats(self._data, base, fx)
+        return {
+            "by_status": stats["by_status"],
+            "stock": stats["stock"],
+            "price_coverage": stats["price_coverage"],
+            "base_currency": base,
         }
 
 

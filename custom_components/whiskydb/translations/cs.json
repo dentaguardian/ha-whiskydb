@@ -67,7 +67,10 @@
         "name": "WhiskyDB Palírny"
       },
       "whiskydb_collection_value": {
-        "name": "WhiskyDB Hodnota sbírky"
+        "name": "WhiskyDB Hodnota sbírky (pouze neotevřené)"
+      },
+      "whiskydb_purchase_value": {
+        "name": "WhiskyDB Pořizovací hodnota"
       },
       "whiskydb_average_age": {
         "name": "WhiskyDB Průměrné stáří"

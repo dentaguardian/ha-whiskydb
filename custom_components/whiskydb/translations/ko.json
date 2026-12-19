@@ -67,7 +67,10 @@
         "name": "WhiskyDB 증류소"
       },
       "whiskydb_collection_value": {
-        "name": "WhiskyDB 컬렉션 가치"
+        "name": "WhiskyDB 컬렉션 가치 (봉인된 병만)"
+      },
+      "whiskydb_purchase_value": {
+        "name": "WhiskyDB 구매 가치"
       },
       "whiskydb_average_age": {
         "name": "WhiskyDB 평균 숙성 연수"

@@ -67,7 +67,10 @@
         "name": "WhiskyDB Damıtım evleri"
       },
       "whiskydb_collection_value": {
-        "name": "WhiskyDB Koleksiyon değeri"
+        "name": "WhiskyDB Koleksiyon değeri (yalnızca kapalı şişeler)"
+      },
+      "whiskydb_purchase_value": {
+        "name": "WhiskyDB Alış değeri"
       },
       "whiskydb_average_age": {
         "name": "WhiskyDB Ortalama yaş"

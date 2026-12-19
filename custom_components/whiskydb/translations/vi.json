@@ -67,7 +67,10 @@
         "name": "WhiskyDB Nhà chưng cất"
       },
       "whiskydb_collection_value": {
-        "name": "WhiskyDB Giá trị bộ sưu tập"
+        "name": "WhiskyDB Giá trị bộ sưu tập (chỉ chai chưa mở)"
+      },
+      "whiskydb_purchase_value": {
+        "name": "WhiskyDB Giá trị mua"
       },
       "whiskydb_average_age": {
         "name": "WhiskyDB Tuổi trung bình"

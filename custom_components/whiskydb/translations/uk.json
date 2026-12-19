@@ -67,7 +67,10 @@
         "name": "WhiskyDB Винокурні"
       },
       "whiskydb_collection_value": {
-        "name": "WhiskyDB Вартість колекції"
+        "name": "WhiskyDB Вартість колекції (лише запечатані)"
+      },
+      "whiskydb_purchase_value": {
+        "name": "WhiskyDB Вартість покупки"
       },
       "whiskydb_average_age": {
         "name": "WhiskyDB Середній вік"

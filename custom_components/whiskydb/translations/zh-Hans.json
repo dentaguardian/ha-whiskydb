@@ -67,7 +67,10 @@
         "name": "WhiskyDB 蒸馏厂"
       },
       "whiskydb_collection_value": {
-        "name": "WhiskyDB 藏品价值"
+        "name": "WhiskyDB 藏品价值（仅未开封）"
+      },
+      "whiskydb_purchase_value": {
+        "name": "WhiskyDB 购买总值"
       },
       "whiskydb_average_age": {
         "name": "WhiskyDB 平均酒龄"

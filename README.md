@@ -47,7 +47,7 @@ See [LICENSE](LICENSE) — all original authors remain credited.
 - 🍾 **Bottle management** – multiple bottles per whisky record, status sealed/opened/finished, opening dates, fill level in %
 - 🥂 **Tasting journal** – whiskies you merely tasted, without owning a bottle (bar, friends, tastings)
 - 🤖 **AI support** (optional) – upload a label photo → the data sheet is filled in automatically; free-text search ("Islay, peated, around €60")
-- 📊 **7 sensors** – `whiskydb_total`, `_opened`, `_sealed`, `_finished`, `_distilleries`, `_collection_value`, `_average_age`, including breakdown attributes (country, region, distillery, type, peat)
+- 📊 **8 sensors** – `whiskydb_total`, `_opened`, `_sealed`, `_finished`, `_distilleries`, `_collection_value`, `_purchase_value`, `_average_age`, including breakdown attributes (country, region, distillery, type, peat)
 - ⚡ **Events for automations** – `whiskydb_bottle_opened`, `whiskydb_bottle_finished`, `whiskydb_bottle_low` (fill level below threshold), `whiskydb_tasting_added`, `whiskydb_updated`
 - 🃏 **Lovelace card** – registered automatically as a resource by the integration (`/whiskydb/whisky-card.js`)
 
@@ -100,8 +100,10 @@ Both can be changed at any time later via *Configure* in the integration setting
 The options also include (v2.8.0):
 
 - **Base currency** (ISO-4217, default `EUR`) – home currency of the collection.
-  The `sensor.whiskydb_collection_value` state and its attributes
-  (`base_currency`, `by_currency`) are given in this currency.
+  The `sensor.whiskydb_collection_value` (sealed bottles only, since v2.9.0) and
+  `sensor.whiskydb_purchase_value` states and their attributes
+  (`base_currency`, `by_currency` / `by_status`, `stock`, `price_coverage`)
+  are given in this currency.
 - **Exchange rates** – editable table `currency → factor to the base currency`,
   prefilled with reference rates for SEK, NOK, DKK, TRY, CZK, ILS, THB, IDR,
   VND, INR, HUF, PLN, GBP (as of 2026-11). No live FX fetch — update the rates
@@ -241,6 +243,41 @@ Example response:
 ```
 
 `error` is `null` on success; on failure the fields stay `null` (never guessed).
+
+## What changed in v2.9.0 — purchase value & whisky-journey statistics (card 1.9.4)
+
+Requested by Dean (18.12.2026).
+
+- **New sensor `sensor.whiskydb_purchase_value`** – total purchase value of
+  ALL bottles (`price` × slot count, every status), converted to the base
+  currency exactly like `collection_value` (reference-rate table, missing rate
+  → raw value). Attributes: `by_status` (`sealed` / `opened` / `finished`),
+  `stock` (sealed + opened), `price_coverage` (`with_price` / `total` — slots
+  of records that have a purchase price / all slots) and `base_currency`.
+  On Dean's collection (stand 18.12.: 70 slots, 61 with price): state ≈
+  **2.721,83 EUR**, `by_status` ≈ stock 1.659,65 / finished 1.062,18,
+  `price_coverage` 61 / 70. Pure read of stored prices — no new websocket
+  command, no migration, the DB fingerprint is untouched.
+- **⚠️ Breaking: `sensor.whiskydb_collection_value` now counts SEALED bottles
+  only** (market value is only tracked for sealed bottles; before v2.9.0 the
+  opened bottles were included). The `current_value`-or-`price` fallback per
+  record is unchanged, `by_currency` follows the same sealed-only rule, and
+  `average_price` is now the value per SEALED bottle (`value / sealed slots`).
+  On Dean's collection the state drops from 2.093,31 to ≈ **1.638,78 EUR**
+  (the 7 opened bottles fall out: 392,58 EUR market value + 61,95 EUR
+  price-fallback of the Whistler). `whiskydb_total` / `_opened` / `_sealed` /
+  `_finished` / `_distilleries` / `_average_age` are unchanged. Automations
+  that used `collection_value` as "value of the remaining stock" should switch
+  to the new `whiskydb_purchase_value` (all bottles) or read the opened share
+  separately.
+- **Card 1.9.4**: the statistics modal gets a new **Kaufwert** block —
+  Voll / Angebrochen / Leer / Bestand / Gesamt, plus a coverage hint
+  ("x / y mit Kaufpreis"), computed client-side from `get_data` with the same
+  definitions as the new sensor (FX conversion included); all values escaped.
+  New i18n keys in all 27 card language dicts; integration i18n
+  (`strings.json` + all 28 `translations/*.json`) carries the new sensor and
+  the adjusted collection-value description.
+- manifest 2.9.0, card 1.9.4 (cache buster `?v=2.9.0`)
 
 ## What changed in v2.8.6 — swipe direction fix + modal button styles (card 1.9.3)
 

@@ -67,7 +67,10 @@
         "name": "WhiskyDB Tislaamot"
       },
       "whiskydb_collection_value": {
-        "name": "WhiskyDB Kokoelman arvo"
+        "name": "WhiskyDB Kokoelman arvo (vain sinetöidyt)"
+      },
+      "whiskydb_purchase_value": {
+        "name": "WhiskyDB Ostosarvo"
       },
       "whiskydb_average_age": {
         "name": "WhiskyDB Keskimääräinen ikä"

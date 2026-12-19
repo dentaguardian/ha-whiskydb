@@ -67,7 +67,10 @@
         "name": "WhiskyDB Destylarnie"
       },
       "whiskydb_collection_value": {
-        "name": "WhiskyDB Wartość kolekcji"
+        "name": "WhiskyDB Wartość kolekcji (tylko zapieczętowane)"
+      },
+      "whiskydb_purchase_value": {
+        "name": "WhiskyDB Wartość zakupu"
       },
       "whiskydb_average_age": {
         "name": "WhiskyDB Średni wiek"

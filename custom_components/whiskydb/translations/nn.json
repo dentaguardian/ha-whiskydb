@@ -67,7 +67,10 @@
         "name": "WhiskyDB Destillerier"
       },
       "whiskydb_collection_value": {
-        "name": "WhiskyDB Samlingens verdi"
+        "name": "WhiskyDB Samlingens verdi (kun forseglde)"
+      },
+      "whiskydb_purchase_value": {
+        "name": "WhiskyDB Kjøpsverdi"
       },
       "whiskydb_average_age": {
         "name": "WhiskyDB Gjennomsnittsalder"

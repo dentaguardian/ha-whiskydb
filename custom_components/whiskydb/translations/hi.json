@@ -67,7 +67,10 @@
         "name": "Wहिस्क्य्डB दिस्तिलेरियान"
       },
       "whiskydb_collection_value": {
-        "name": "Wहिस्क्य्डB संग्रह क मूल्य"
+        "name": "WhiskyDB संग्रह का मूल्य (केवल सीलबंद)"
+      },
+      "whiskydb_purchase_value": {
+        "name": "WhiskyDB खरीद मूल्य"
       },
       "whiskydb_average_age": {
         "name": "Wहिस्क्य्डB औसत आयु"

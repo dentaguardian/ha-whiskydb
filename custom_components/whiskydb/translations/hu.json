@@ -67,7 +67,10 @@
         "name": "WhiskyDB lepárlók"
       },
       "whiskydb_collection_value": {
-        "name": "WhiskyDB Gyűjtemény értéke"
+        "name": "WhiskyDB Gyűjtemény értéke (csak bontatlan)"
+      },
+      "whiskydb_purchase_value": {
+        "name": "WhiskyDB Vételi érték"
       },
       "whiskydb_average_age": {
         "name": "WhiskyDB Átlagos kor"

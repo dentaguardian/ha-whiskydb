@@ -67,7 +67,10 @@
         "name": "WhiskyDB Destil·leries"
       },
       "whiskydb_collection_value": {
-        "name": "WhiskyDB Valor de la col·lecció"
+        "name": "WhiskyDB Valor de la col·lecció (només segellades)"
+      },
+      "whiskydb_purchase_value": {
+        "name": "WhiskyDB Valor de compra"
       },
       "whiskydb_average_age": {
         "name": "WhiskyDB Edat mitjana"

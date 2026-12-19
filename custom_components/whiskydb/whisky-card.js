@@ -9,7 +9,7 @@
 // can be tested with Node (see tests/), without a browser or HA.
 
 const DOMAIN = "whiskydb";
-const VERSION = "1.9.3";
+const VERSION = "1.9.4";
 
 // ── i18n: multilingual UI (German source strings) ──
 // Language dictionaries: German source string -> translation.
@@ -121,6 +121,12 @@ const CARD_I18N = {
   "Kaufort": "Purchase location",
   "Kaufpreis": "Purchase price",
   "Kaufwert (Bestand)": "Purchase value (stock)",
+  "Kaufwert": "Purchase value",
+  "Voll": "Full",
+  "Angebrochen": "Opened",
+  "Bestand": "Stock",
+  "Gesamt": "Total",
+  "mit Kaufpreis": "with purchase price",
   "Kein Bild hinterlegt": "No image stored",
   "Kein Exemplar.": "No bottle.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "No AI API key configured — set it in the integration settings or enter the data manually.",
@@ -396,6 +402,12 @@ const CARD_I18N = {
   "Kaufort": "Lugar de compra",
   "Kaufpreis": "Precio de compra",
   "Kaufwert (Bestand)": "Valor de compra (existencias)",
+  "Kaufwert": "Valor de compra",
+  "Voll": "Llena",
+  "Angebrochen": "Abierta",
+  "Bestand": "Existencias",
+  "Gesamt": "Total",
+  "mit Kaufpreis": "con precio de compra",
   "Kein Bild hinterlegt": "Sin imagen guardada",
   "Kein Exemplar.": "Sin botella.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "No hay clave de API de IA configurada — introdúcela en los ajustes de la integración o escribe los datos a mano.",
@@ -671,6 +683,12 @@ const CARD_I18N = {
   "Kaufort": "Lieu d'achat",
   "Kaufpreis": "Prix d'achat",
   "Kaufwert (Bestand)": "Valeur d'achat (stock)",
+  "Kaufwert": "Valeur d'achat",
+  "Voll": "Pleine",
+  "Angebrochen": "Entamée",
+  "Bestand": "Stock",
+  "Gesamt": "Total",
+  "mit Kaufpreis": "avec prix d'achat",
   "Kein Bild hinterlegt": "Aucune image enregistrée",
   "Kein Exemplar.": "Aucun exemplaire.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Aucune clé d'API IA configurée — renseigne-la dans les paramètres de l'intégration ou saisis les données à la main.",
@@ -946,6 +964,12 @@ const CARD_I18N = {
   "Kaufort": "Luogo di acquisto",
   "Kaufpreis": "Prezzo di acquisto",
   "Kaufwert (Bestand)": "Valore d'acquisto (scorte)",
+  "Kaufwert": "Valore d'acquisto",
+  "Voll": "Piena",
+  "Angebrochen": "Aperta",
+  "Bestand": "Scorte",
+  "Gesamt": "Totale",
+  "mit Kaufpreis": "con prezzo d'acquisto",
   "Kein Bild hinterlegt": "Nessuna immagine salvata",
   "Kein Exemplar.": "Nessuna bottiglia.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Nessuna chiave API IA configurata — inseriscila nelle impostazioni dell'integrazione oppure compila i dati a mano.",
@@ -1221,6 +1245,12 @@ const CARD_I18N = {
   "Kaufort": "購入場所",
   "Kaufpreis": "購入価格",
   "Kaufwert (Bestand)": "購入価額（在庫）",
+  "Kaufwert": "購入価額",
+  "Voll": "満杯",
+  "Angebrochen": "開封済み",
+  "Bestand": "在庫",
+  "Gesamt": "合計",
+  "mit Kaufpreis": "購入価格あり",
   "Kein Bild hinterlegt": "画像がありません",
   "Kein Exemplar.": "ボトルなし。",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "AIのAPIキーが未設定です — 統合の設定で登録するか、手動で入力してください。",
@@ -1496,6 +1526,12 @@ const CARD_I18N = {
   "Kaufort": "구매 장소",
   "Kaufpreis": "구매 가격",
   "Kaufwert (Bestand)": "구매 가치(재고)",
+  "Kaufwert": "구매 가치",
+  "Voll": "가득 참",
+  "Angebrochen": "개봉함",
+  "Bestand": "재고",
+  "Gesamt": "합계",
+  "mit Kaufpreis": "구매가 있음",
   "Kein Bild hinterlegt": "저장된 이미지 없음",
   "Kein Exemplar.": "병이 없습니다.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "AI API 키가 설정되지 않았습니다 — 통합 설정에서 입력하거나 직접 입력해 주세요.",
@@ -1771,6 +1807,12 @@ const CARD_I18N = {
   "Kaufort": "Aankooplocatie",
   "Kaufpreis": "Aankooprijs",
   "Kaufwert (Bestand)": "Aankoopwaarde (voorraad)",
+  "Kaufwert": "Aankoopwaarde",
+  "Voll": "Vol",
+  "Angebrochen": "Aangebroken",
+  "Bestand": "Voorraad",
+  "Gesamt": "Totaal",
+  "mit Kaufpreis": "met aankoopprijs",
   "Kein Bild hinterlegt": "Geen afbeelding opgeslagen",
   "Kein Exemplar.": "Geen fles.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Geen AI-API-sleutel ingesteld — stel die in bij de integratie-instellingen of vul de gegevens handmatig in.",
@@ -2046,6 +2088,12 @@ const CARD_I18N = {
   "Kaufort": "Miejsce zakupu",
   "Kaufpreis": "Cena zakupu",
   "Kaufwert (Bestand)": "Wartość zakupu (stan)",
+  "Kaufwert": "Wartość zakupu",
+  "Voll": "Pełna",
+  "Angebrochen": "Otwarta",
+  "Bestand": "Stan",
+  "Gesamt": "Razem",
+  "mit Kaufpreis": "z ceną zakupu",
   "Kein Bild hinterlegt": "Brak zapisanego obrazu",
   "Kein Exemplar.": "Brak butelki.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Brak skonfigurowanego klucza API dla AI — ustaw go w ustawieniach integracji lub wprowadź dane ręcznie.",
@@ -2321,6 +2369,12 @@ const CARD_I18N = {
   "Kaufort": "Local de compra",
   "Kaufpreis": "Preço de compra",
   "Kaufwert (Bestand)": "Valor de compra (estoque)",
+  "Kaufwert": "Valor de compra",
+  "Voll": "Cheia",
+  "Angebrochen": "Aberta",
+  "Bestand": "Estoque",
+  "Gesamt": "Total",
+  "mit Kaufpreis": "com preço de compra",
   "Kein Bild hinterlegt": "Nenhuma imagem salva",
   "Kein Exemplar.": "Sem garrafa.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Nenhuma chave de API de IA configurada — cadastre-a nas configurações da integração ou insira os dados manualmente.",
@@ -2596,6 +2650,12 @@ const CARD_I18N = {
   "Kaufort": "购买地点",
   "Kaufpreis": "购买价格",
   "Kaufwert (Bestand)": "购买总值（库存）",
+  "Kaufwert": "购买总值",
+  "Voll": "满瓶",
+  "Angebrochen": "已开封",
+  "Bestand": "库存",
+  "Gesamt": "总计",
+  "mit Kaufpreis": "有购买价",
   "Kein Bild hinterlegt": "未保存图片",
   "Kein Exemplar.": "暂无瓶记录。",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "未配置 AI API 密钥 — 请在集成设置中填写,或手动输入数据。",
@@ -2871,6 +2931,12 @@ const CARD_I18N = {
   "Kaufort": "購買地點",
   "Kaufpreis": "購買價格",
   "Kaufwert (Bestand)": "購買總值（庫存）",
+  "Kaufwert": "購買總值",
+  "Voll": "滿瓶",
+  "Angebrochen": "已開封",
+  "Bestand": "庫存",
+  "Gesamt": "總計",
+  "mit Kaufpreis": "有購買價",
   "Kein Bild hinterlegt": "未儲存圖片",
   "Kein Exemplar.": "暫無瓶紀錄。",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "尚未設定 AI API 金鑰 — 請在整合設定中填寫,或手動輸入資料。",
@@ -3146,6 +3212,12 @@ const CARD_I18N = {
   "Kaufort": "Inköpsställe",
   "Kaufpreis": "Inköpspris",
   "Kaufwert (Bestand)": "Inköpsvärde (bestånd)",
+  "Kaufwert": "Inköpsvärde",
+  "Voll": "Full",
+  "Angebrochen": "Öppnad",
+  "Bestand": "Lager",
+  "Gesamt": "Totalt",
+  "mit Kaufpreis": "med inköpspris",
   "Kein Bild hinterlegt": "Ingen bild sparad",
   "Kein Exemplar.": "Ingen flaska.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Ingen AI-API-nyckel konfigurerad — ange den i integrationens inställningar eller mata in data manuellt.",
@@ -3421,6 +3493,12 @@ const CARD_I18N = {
   "Kaufort": "Købssted",
   "Kaufpreis": "Købspris",
   "Kaufwert (Bestand)": "Købsværdi (bestand)",
+  "Kaufwert": "Købsværdi",
+  "Voll": "Fuld",
+  "Angebrochen": "Åbnet",
+  "Bestand": "Lager",
+  "Gesamt": "I alt",
+  "mit Kaufpreis": "med købspris",
   "Kein Bild hinterlegt": "Intet billede gemt",
   "Kein Exemplar.": "Ingen flaske.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Ingen AI-API-nøgle konfigureret — angiv den i integrationens indstillinger, eller indtast dataene manuelt.",
@@ -3696,6 +3774,12 @@ const CARD_I18N = {
   "Kaufort": "Kjøpssted",
   "Kaufpreis": "Kjøpspris",
   "Kaufwert (Bestand)": "Kjøpsverdi (bestand)",
+  "Kaufwert": "Kjøpsverdi",
+  "Voll": "Full",
+  "Angebrochen": "Åpnet",
+  "Bestand": "Lager",
+  "Gesamt": "Totalt",
+  "mit Kaufpreis": "med kjøpspris",
   "Kein Bild hinterlegt": "Ingen bilde lagret",
   "Kein Exemplar.": "Ingen flaske.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Ingen AI-API-nøkkel konfigurert — angi den i integrasjonens innstillinger, eller skriv inn dataene manuelt.",
@@ -3971,6 +4055,12 @@ const CARD_I18N = {
   "Kaufort": "Kjøpssted",
   "Kaufpreis": "Kjøpspris",
   "Kaufwert (Bestand)": "Kjøpsverdi (bestand)",
+  "Kaufwert": "Kjøpsverdi",
+  "Voll": "Full",
+  "Angebrochen": "Opna",
+  "Bestand": "Lager",
+  "Gesamt": "Totalt",
+  "mit Kaufpreis": "med kjøpspris",
   "Kein Bild hinterlegt": "Ingen bilde lagret",
   "Kein Exemplar.": "Ingen flaske.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Ingen AI-API-nøkkel konfigurert — angi den i integrasjonens innstillingar, eller skriv inn dataa manuelt.",
@@ -4246,6 +4336,12 @@ const CARD_I18N = {
   "Kaufort": "Ostopaikka",
   "Kaufpreis": "Ostohinta",
   "Kaufwert (Bestand)": "Ostoarvo (varasto)",
+  "Kaufwert": "Ostosarvo",
+  "Voll": "Täysi",
+  "Angebrochen": "Avattu",
+  "Bestand": "Varasto",
+  "Gesamt": "Yhteensä",
+  "mit Kaufpreis": "ostohinnalla",
   "Kein Bild hinterlegt": "Kuvaa ei tallennettu",
   "Kein Exemplar.": "Ei pulloa.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Tekoälyn API-avainta ei ole määritetty — aseta se integraation asetuksissa tai syötä tiedot käsin.",
@@ -4521,6 +4617,12 @@ const CARD_I18N = {
   "Kaufort": "Satın alma yeri",
   "Kaufpreis": "Satın alma fiyatı",
   "Kaufwert (Bestand)": "Alım değeri (stok)",
+  "Kaufwert": "Alış değeri",
+  "Voll": "Dolu",
+  "Angebrochen": "Açılmış",
+  "Bestand": "Stok",
+  "Gesamt": "Toplam",
+  "mit Kaufpreis": "alış fiyatıyla",
   "Kein Bild hinterlegt": "Görsel saklanmadı",
   "Kein Exemplar.": "Şişe yok.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "AI API anahtarı yapılandırılmamış — entegrasyon ayarlarında tanımlayın veya verileri elle girin.",
@@ -4796,6 +4898,12 @@ const CARD_I18N = {
   "Kaufort": "Místo nákupu",
   "Kaufpreis": "Kupní cena",
   "Kaufwert (Bestand)": "Kupní hodnota (zásoba)",
+  "Kaufwert": "Pořizovací hodnota",
+  "Voll": "Plná",
+  "Angebrochen": "Otevřená",
+  "Bestand": "Zásoba",
+  "Gesamt": "Celkem",
+  "mit Kaufpreis": "s kupní cenou",
   "Kein Bild hinterlegt": "Žádný obrázek uložen",
   "Kein Exemplar.": "Žádná lahev.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Není nakonfigurován API klíč AI — nastavte ho v nastavení integrace nebo zadejte data ručně.",
@@ -5071,6 +5179,12 @@ const CARD_I18N = {
   "Kaufort": "Место покупки",
   "Kaufpreis": "Цена покупки",
   "Kaufwert (Bestand)": "Стоимость покупки (запас)",
+  "Kaufwert": "Стоимость покупки",
+  "Voll": "Полная",
+  "Angebrochen": "Открытая",
+  "Bestand": "Запас",
+  "Gesamt": "Итого",
+  "mit Kaufpreis": "с ценой покупки",
   "Kein Bild hinterlegt": "Нет сохранённого изображения",
   "Kein Exemplar.": "Нет бутылки.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "API-ключ ИИ не настроен — укажите его в настройках интеграции или введите данные вручную.",
@@ -5346,6 +5460,12 @@ const CARD_I18N = {
   "Kaufort": "Місце покупки",
   "Kaufpreis": "Ціна покупки",
   "Kaufwert (Bestand)": "Вартість покупки (запас)",
+  "Kaufwert": "Вартість покупки",
+  "Voll": "Повна",
+  "Angebrochen": "Відкрита",
+  "Bestand": "Запас",
+  "Gesamt": "Разом",
+  "mit Kaufpreis": "з ціною покупки",
   "Kein Bild hinterlegt": "Немає збереженого зображення",
   "Kein Exemplar.": "Немає пляшки.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "API-ключ ШІ не налаштовано — вкажіть його в налаштуваннях інтеграції або введіть дані вручну.",
@@ -5621,6 +5741,12 @@ const CARD_I18N = {
   "Kaufort": "Vásárlás helye",
   "Kaufpreis": "Vételár",
   "Kaufwert (Bestand)": "Vételi érték (készlet)",
+  "Kaufwert": "Vételi érték",
+  "Voll": "Teli",
+  "Angebrochen": "Felbontott",
+  "Bestand": "Készlet",
+  "Gesamt": "Összesen",
+  "mit Kaufpreis": "vételi árral",
   "Kein Bild hinterlegt": "Nincs mentett kép",
   "Kein Exemplar.": "Nincs palack.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Nincs konfigurálva AI API-kulcs — állítsa be az integráció beállításaiban, vagy adja meg kézzel az adatokat.",
@@ -5896,6 +6022,12 @@ const CARD_I18N = {
   "Kaufort": "Lloc de compra",
   "Kaufpreis": "Preu de compra",
   "Kaufwert (Bestand)": "Valor de compra (estoc)",
+  "Kaufwert": "Valor de compra",
+  "Voll": "Plena",
+  "Angebrochen": "Oberta",
+  "Bestand": "Estoc",
+  "Gesamt": "Total",
+  "mit Kaufpreis": "amb preu de compra",
   "Kein Bild hinterlegt": "No hi ha cap imatge desada",
   "Kein Exemplar.": "Cap ampolla.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "No hi ha cap clau API d'IA configurada — configura-la a la configuració de la integració o introdueix les dades manualment.",
@@ -6171,6 +6303,12 @@ const CARD_I18N = {
   "Kaufort": "Τόπος αγοράς",
   "Kaufpreis": "Τιμή αγοράς",
   "Kaufwert (Bestand)": "Αξία αγοράς (απόθεμα)",
+  "Kaufwert": "Αξία αγοράς",
+  "Voll": "Γεμάτη",
+  "Angebrochen": "Ανοιγμένη",
+  "Bestand": "Απόθεμα",
+  "Gesamt": "Σύνολο",
+  "mit Kaufpreis": "με τιμή αγοράς",
   "Kein Bild hinterlegt": "Δεν έχει αποθηκευτεί εικόνα",
   "Kein Exemplar.": "Κανένα μπουκάλι.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Δεν έχει ρυθμιστεί κλειδί API AI — ορίστε το στις ρυθμίσεις της ενσωμάτωσης ή εισαγάγετε τα δεδομένα χειροκίνητα.",
@@ -6446,6 +6584,12 @@ const CARD_I18N = {
   "Kaufort": "Tempat beli",
   "Kaufpreis": "Harga beli",
   "Kaufwert (Bestand)": "Nilai beli (stok)",
+  "Kaufwert": "Nilai pembelian",
+  "Voll": "Penuh",
+  "Angebrochen": "Sudah dibuka",
+  "Bestand": "Stok",
+  "Gesamt": "Total",
+  "mit Kaufpreis": "dengan harga beli",
   "Kein Bild hinterlegt": "Tidak ada gambar tersimpan",
   "Kein Exemplar.": "Tidak ada botol.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Tidak ada kunci API AI yang dikonfigurasi — atur di pengaturan integrasi atau masukkan data secara manual.",
@@ -6721,6 +6865,12 @@ const CARD_I18N = {
   "Kaufort": "Nơi mua",
   "Kaufpreis": "Giá mua",
   "Kaufwert (Bestand)": "Giá trị mua (tồn kho)",
+  "Kaufwert": "Giá trị mua",
+  "Voll": "Đầy",
+  "Angebrochen": "Đã mở",
+  "Bestand": "Tồn kho",
+  "Gesamt": "Tổng",
+  "mit Kaufpreis": "có giá mua",
   "Kein Bild hinterlegt": "Chưa lưu ảnh nào",
   "Kein Exemplar.": "Không có chai.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "Chưa cấu hình khóa API AI — đặt trong cài đặt tích hợp hoặc nhập dữ liệu thủ công.",
@@ -6996,6 +7146,12 @@ const CARD_I18N = {
   "Kaufort": "สถานที่ซื้อ",
   "Kaufpreis": "ราคาซื้อ",
   "Kaufwert (Bestand)": "มูลค่าซื้อ (สต็อก)",
+  "Kaufwert": "มูลค่าการซื้อ",
+  "Voll": "เต็มขวด",
+  "Angebrochen": "เปิดแล้ว",
+  "Bestand": "สต็อก",
+  "Gesamt": "รวม",
+  "mit Kaufpreis": "มีราคาซื้อ",
   "Kein Bild hinterlegt": "ไม่มีรูปภาพที่บันทึก",
   "Kein Exemplar.": "ไม่มีขวด",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "ยังไม่ได้ตั้งค่าคีย์ API ของ AI — ตั้งค่าในการตั้งค่าการรวมระบบหรือป้อนข้อมูลด้วยตนเอง",
@@ -7271,6 +7427,12 @@ const CARD_I18N = {
   "Kaufort": "खरेएद स्थान",
   "Kaufpreis": "खरेएद मूल्य",
   "Kaufwert (Bestand)": "खरेएद मूल्य (स्तोक)",
+  "Kaufwert": "खरीद मूल्य",
+  "Voll": "भरी हुई",
+  "Angebrochen": "खोली गई",
+  "Bestand": "भंडार",
+  "Gesamt": "कुल",
+  "mit Kaufpreis": "खरीद मूल्य के साथ",
   "Kein Bild hinterlegt": "कोई इमेज जमा नहेएन",
   "Kein Exemplar.": "कोई एxएम्प्लर नहेएन.",
   "Kein KI-API-Key konfiguriert — hinterlege ihn in den Einstellungen der Integration oder gib die Daten von Hand ein.": "कोई KI API कुन्जि कनfइगर नहेएन — इसे इन्तिग्रेशन कि सेतिन्ग्स में रखें य देत हाथ से दर्ज करें.",
@@ -8009,6 +8171,45 @@ function valueStats(whiskies, opts) {
   return { purchaseValue: purchase, marketValue: market, marketCount, marketTotal: list.length, delta, deltaPct };
 }
 
+/**
+ * Purchase value of ALL bottles (v2.9.0) — same definition as the new HA
+ * sensor sensor.whiskydb_purchase_value: `price` x slot count per record,
+ * converted to the base currency exactly like the other value aggregates
+ * (convertToBase; a missing rate keeps the raw value). Split by bottle
+ * status; coverage counts the SLOTS of records that have a price.
+ * -> { byStatus: {sealed, opened, finished}, stock, total,
+ *      coverage: { withPrice, total } }
+ */
+function purchaseStats(whiskies, opts) {
+  if (opts && opts.base) _cardSetLocaleContext(opts.base, opts.fx);
+  const list = whiskies || [];
+  const byStatus = { sealed: 0, opened: 0, finished: 0 };
+  let total = 0, withPrice = 0, allSlots = 0;
+  for (const w of list) {
+    const slots = w.slots || [];
+    allSlots += slots.length;
+    const price = Number(w.price) || 0;
+    if (price <= 0) continue;
+    withPrice += slots.length;
+    const cur = String(w.currency || CARD_BASE_CURRENCY || "EUR").toUpperCase();
+    const pc = convertToBase(price, cur);
+    const unit = pc === null ? price : pc;
+    for (const s of slots) {
+      total += unit;
+      const st = s.bottle_status || "sealed";
+      if (st === "sealed" || st === "opened" || st === "finished") byStatus[st] += unit;
+    }
+  }
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const sealed = r2(byStatus.sealed), opened = r2(byStatus.opened), finished = r2(byStatus.finished);
+  return {
+    byStatus: { sealed, opened, finished },
+    stock: r2(byStatus.sealed + byStatus.opened),
+    total: r2(total),
+    coverage: { withPrice, total: allSlots },
+  };
+}
+
 // ── Wishlist (v2.6.0) ────────────────────────────────────────────────────────
 // A verdict lives ON a tasting (linked or free). Tastings of the same whisky
 // are grouped by identity: linked_whisky_id when linked, otherwise the
@@ -8367,6 +8568,7 @@ function computeStats(whiskies, opts) {
       return p === true ? tr("torfig") : p === false ? tr("nicht torfig") : null;
     }),
     ...valueStats(list),
+    purchase: purchaseStats(list), // v2.9.0: Kaufwert je Status (sensor.whiskydb_purchase_value)
   };
 }
 
@@ -8657,6 +8859,21 @@ class WhiskyCard extends HTMLElement {
           <span class="wc-detail-value">${fmtMoney(s.marketValue, CARD_BASE_CURRENCY)} · ${tr("davon mit Marktwert")}: ${s.marketCount} / ${s.marketTotal}</span></div>
         <div class="wc-detail-row"><span class="wc-detail-label">${tr("Differenz (Markt − Kauf)")}</span>
           <span class="wc-detail-value">${s.delta >= 0 ? "+" : ""}${fmtMoney(s.delta, CARD_BASE_CURRENCY)}${s.deltaPct !== null ? ` (${s.deltaPct >= 0 ? "+" : ""}${fmtNum(s.deltaPct, 1)} %)` : ""}</span></div>
+      </fieldset>
+      <fieldset class="wc-section">
+        <legend>💰 ${tr("Kaufwert")}</legend>
+        <div class="wc-detail-row"><span class="wc-detail-label">${tr("Voll")}</span>
+          <span class="wc-detail-value">${escapeHtml(fmtMoney(s.purchase.byStatus.sealed, CARD_BASE_CURRENCY))}</span></div>
+        <div class="wc-detail-row"><span class="wc-detail-label">${tr("Angebrochen")}</span>
+          <span class="wc-detail-value">${escapeHtml(fmtMoney(s.purchase.byStatus.opened, CARD_BASE_CURRENCY))}</span></div>
+        <div class="wc-detail-row"><span class="wc-detail-label">${tr("Leer")}</span>
+          <span class="wc-detail-value">${escapeHtml(fmtMoney(s.purchase.byStatus.finished, CARD_BASE_CURRENCY))}</span></div>
+        <div class="wc-detail-row"><span class="wc-detail-label">${tr("Bestand")}</span>
+          <span class="wc-detail-value">${escapeHtml(fmtMoney(s.purchase.stock, CARD_BASE_CURRENCY))}</span></div>
+        <div class="wc-detail-row"><span class="wc-detail-label">${tr("Gesamt")}</span>
+          <span class="wc-detail-value">${escapeHtml(fmtMoney(s.purchase.total, CARD_BASE_CURRENCY))}</span></div>
+        <div class="wc-detail-row"><span class="wc-detail-label">${tr("mit Kaufpreis")}</span>
+          <span class="wc-detail-value">${escapeHtml(String(s.purchase.coverage.withPrice))} / ${escapeHtml(String(s.purchase.coverage.total))}</span></div>
       </fieldset>
       ${barsBlock(tr("Nach Land"), s.byCountry)}
       ${barsBlock(tr("Nach Region"), s.byRegion)}
@@ -9860,7 +10077,7 @@ if (typeof module !== "undefined" && module.exports) {
     TASTING_SOURCES, TASTING_SOURCE_LABELS, SCORE_DIMS, SCORE_WEIGHTS,
     roundQuarterUp, computeTastingScore, tastingScoreBadge,
     whiskyTastingAggregate, sortTastings, filterTastings, possessionKind,
-    dramPrice, valueStats, fmtNum, fmtDate, fmtMoney, convertToBase, _cardSetLocaleContext, _cardLangTag,
+    dramPrice, valueStats, purchaseStats, fmtNum, fmtDate, fmtMoney, convertToBase, _cardSetLocaleContext, _cardLangTag,
     _setCardLang: (l) => { CARD_LANG = l; }, _getCardLang: () => CARD_LANG,
     safeUrl, escapeHtml, swipeDismissDecision,
     WISHLIST_VALUES, WISHLIST_LABELS, whiskyKeyOf, effectiveVerdicts,

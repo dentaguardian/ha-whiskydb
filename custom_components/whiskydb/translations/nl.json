@@ -67,7 +67,10 @@
         "name": "WhiskyDB Distilleerderijen"
       },
       "whiskydb_collection_value": {
-        "name": "WhiskyDB Collectiewaarde"
+        "name": "WhiskyDB Collectiewaarde (alleen verzegeld)"
+      },
+      "whiskydb_purchase_value": {
+        "name": "WhiskyDB Aankoopwaarde"
       },
       "whiskydb_average_age": {
         "name": "WhiskyDB Gemiddelde leeftijd"

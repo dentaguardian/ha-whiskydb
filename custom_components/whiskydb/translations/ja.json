@@ -67,7 +67,10 @@
         "name": "WhiskyDB 蒸留所"
       },
       "whiskydb_collection_value": {
-        "name": "WhiskyDB コレクション価値"
+        "name": "WhiskyDB コレクション価値（未開封のみ）"
+      },
+      "whiskydb_purchase_value": {
+        "name": "WhiskyDB 購入価額"
       },
       "whiskydb_average_age": {
         "name": "WhiskyDB 平均熟成年数"

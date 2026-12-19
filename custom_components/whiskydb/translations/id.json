@@ -67,7 +67,10 @@
         "name": "WhiskyDB Penyulingan"
       },
       "whiskydb_collection_value": {
-        "name": "WhiskyDB Nilai koleksi"
+        "name": "WhiskyDB Nilai koleksi (hanya yang tersegel)"
+      },
+      "whiskydb_purchase_value": {
+        "name": "WhiskyDB Nilai pembelian"
       },
       "whiskydb_average_age": {
         "name": "WhiskyDB Usia rata-rata"

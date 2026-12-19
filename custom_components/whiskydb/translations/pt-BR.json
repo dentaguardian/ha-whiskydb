@@ -67,7 +67,10 @@
         "name": "WhiskyDB Destilarias"
       },
       "whiskydb_collection_value": {
-        "name": "WhiskyDB Valor da coleção"
+        "name": "WhiskyDB Valor da coleção (somente lacradas)"
+      },
+      "whiskydb_purchase_value": {
+        "name": "WhiskyDB Valor de compra"
       },
       "whiskydb_average_age": {
         "name": "WhiskyDB Idade média"

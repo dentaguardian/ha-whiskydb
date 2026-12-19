@@ -48,5 +48,33 @@
     "error": {
       "invalid_key": "Invalid format — the API key must not contain spaces and must be at least 20 characters long"
     }
-  }
+  },
+    "entity": {
+      "sensor": {
+        "whiskydb_total": {
+          "name": "WhiskyDB Total bottles"
+        },
+        "whiskydb_opened": {
+          "name": "WhiskyDB Opened"
+        },
+        "whiskydb_sealed": {
+          "name": "WhiskyDB Sealed"
+        },
+        "whiskydb_finished": {
+          "name": "WhiskyDB Finished"
+        },
+        "whiskydb_distilleries": {
+          "name": "WhiskyDB Distilleries"
+        },
+        "whiskydb_collection_value": {
+          "name": "WhiskyDB Collection value (sealed only)"
+        },
+        "whiskydb_purchase_value": {
+          "name": "WhiskyDB Purchase value"
+        },
+        "whiskydb_average_age": {
+          "name": "WhiskyDB Average age"
+        }
+      }
+    }
 }

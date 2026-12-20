@@ -8111,8 +8111,8 @@ function filterTastings(log, filters) {
 
 /**
  * Possession kind for the "🥂 Getrunkene" tab: "sample" when any of the
- * record's slots sits in a cellar whose name contains "sample" (Dean keeps
- * his samples in their own cellar, e.g. "Samples" / rack "Sample-Box"),
+ * record's slots sits in a cellar whose name contains "sample" (samples are
+ * kept in their own cellar, e.g. "Samples" / rack "Sample-Box"),
  * otherwise "bottle".
  */
 function possessionKind(w, cellars) {

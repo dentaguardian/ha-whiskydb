@@ -295,7 +295,6 @@ Example response:
   background). The X button got a 36px hit area (top/right 12px) and a subtler
   resting look. In-card rules like `.wc-slot-actions .wc-btn` still win by
   source order.
-- Found during Dean's real-device test — thank you!
 - manifest 2.8.6, card 1.9.3 (cache buster `?v=2.8.6`)
 
 ## What changed in v2.8.5 — modal close overhaul + responsive fixes (card 1.9.2)
@@ -314,7 +313,6 @@ Example response:
   centered, no wide gray box), long text values wrap with `overflow-wrap: anywhere`
   + `white-space: pre-wrap` (max ~65ch line length), `hyphens: auto` follows the
   card language via the modal's `lang` attribute.
-- Found during the first real-user test with Laura — thank you!
 - manifest 2.8.5, card 1.9.2 (cache buster `?v=2.8.5`)
 
 ## What changed in v2.8.4
